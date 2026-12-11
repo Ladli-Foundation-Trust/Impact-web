@@ -1,0 +1,226 @@
+'use client';
+
+import { Award, BadgeCheck, Lock, Medal, ShieldCheck, Star, Trophy } from 'lucide-react';
+import { LEVELS, PRIZES, TRUST, TRUST_STATS } from '@/config/content';
+import Reveal from '@/components/fx/Reveal';
+import CountUp from '@/components/fx/CountUp';
+import { useInView } from '@/components/fx/hooks';
+import { highlight } from '@/components/fx/Highlight';
+import { cn } from '@/lib/cn';
+import { formatNumber } from '@/lib/format';
+
+// `highlight`: part of the title to mark with the highlighter pen;
+// `highlightTone`: 'yellow' (default) or 'pink'.
+export function SectionHeading({ eyebrow, title, intro, center = false, className, highlight: part, highlightTone = 'yellow' }) {
+  return (
+    <Reveal className={cn('max-w-2xl', center && 'mx-auto text-center', className)}>
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <h2 className="h-section mt-2">{highlight(title, part, { tone: highlightTone })}</h2>
+      {intro && <p className="mt-3 text-[15px] leading-relaxed text-light-text-muted sm:text-[16px]">{intro}</p>}
+    </Reveal>
+  );
+}
+
+// One icon + one unlock animation per level (same set as the calculator).
+const LEVEL_FX = [
+  { Icon: Star, anim: 'unlock-pop' },
+  { Icon: BadgeCheck, anim: 'unlock-flip' },
+  { Icon: Medal, anim: 'unlock-drop' },
+  { Icon: Award, anim: 'unlock-spin' },
+  { Icon: Trophy, anim: 'unlock-burst', gold: true },
+];
+
+// Reward ladder as a staircase that unlocks from the bottom up. Desktop:
+// five rising steps, each step's pillar fills upward, then the level's
+// badge plays its own unlock animation. Mobile: a vertical ladder with
+// level 1 at the bottom. Without `count` (marketing pages) every level
+// unlocks in turn when scrolled into view; with `count` (dashboard) only
+// reached levels unlock and the next one shows how close you are.
+export function LevelLadder({ levels = LEVELS, count = null }) {
+  const [ref, inView] = useInView({ threshold: 0.2 });
+  const preview = count == null;
+  const last = levels.length - 1;
+
+  const state = levels.map((level, i) => {
+    const below = i === 0 ? 0 : levels[i - 1].min;
+    const reached = preview || count >= level.min;
+    const isNext = !preview && !reached && count >= below;
+    return {
+      reached,
+      isNext,
+      frac: reached ? 1 : isNext ? Math.max(0, count - below) / (level.min - below) : 0,
+      isCurrent: !preview && reached && (i === last || count < levels[i + 1].min),
+    };
+  });
+  const reachedCount = state.filter((s) => s.reached).length;
+  const nextFrac = state.find((s) => s.isNext)?.frac || 0;
+  const railPct = reachedCount === 0 ? 0 : Math.min(100, ((reachedCount - 1 + (reachedCount <= last ? nextFrac : 0)) / last) * 100);
+
+  return (
+    <div ref={ref} className="relative">
+      {/* Mobile rail, filling from the bottom */}
+      <div className="absolute bottom-8 left-[22px] top-8 w-[3px] -translate-x-1/2 overflow-hidden rounded-full bg-light-border lg:hidden" aria-hidden="true">
+        <div className="absolute inset-x-0 bottom-0 rounded-full bg-primary transition-[height] duration-[1800ms] ease-out" style={{ height: inView ? `${railPct}%` : 0 }} />
+      </div>
+
+      <ol className="relative flex flex-col-reverse gap-4 lg:grid lg:grid-cols-5 lg:items-end lg:gap-3">
+        {levels.map((level, i) => {
+          const s = state[i];
+          const on = inView && s.reached;
+          const fx = LEVEL_FX[i] || LEVEL_FX[0];
+          const delay = preview ? 200 + i * 320 : 150 + i * 200;
+          return (
+            <li
+              key={level.key || level.name}
+              className="relative flex gap-4 lg:flex-col lg:gap-3"
+              style={{ '--tier-delay': `${delay}ms` }}
+            >
+              <span
+                className={cn(
+                  'relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-4 ring-white transition-colors duration-500 lg:mx-auto',
+                  on ? cn(fx.anim, fx.gold ? 'bg-amber text-white' : 'bg-primary text-white') : 'bg-light-surface text-light-text-muted',
+                  on && s.isCurrent && 'tier-current',
+                )}
+              >
+                {on ? <fx.Icon size={20} /> : <Lock size={16} />}
+              </span>
+
+              <div
+                className={cn(
+                  'tier card card-hover relative flex-1 p-4 lg:min-h-[200px]',
+                  on && 'is-on',
+                  fx.gold && 'tier-gold',
+                  on && (fx.gold ? 'border-amber/50' : 'border-primary/30'),
+                )}
+              >
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-light-text-muted">Level {i + 1}</span>
+                    {on && s.isCurrent && (
+                      <span className="tier-tag rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">You&apos;re here</span>
+                    )}
+                    {on && !preview && !s.isCurrent && <BadgeCheck size={18} className="text-primary" aria-label="Reached" />}
+                  </div>
+                  <p className={cn('mt-1 text-[30px] font-extrabold leading-none transition-colors duration-500', on ? (fx.gold ? 'text-amber' : 'text-primary') : 'text-light-text-muted')}>
+                    {formatNumber(level.min)}
+                  </p>
+                  <p className="text-[12px] font-medium text-light-text-muted">people skilled</p>
+                  <p className={cn('mt-3 text-[15px] font-bold', on ? 'text-light-text' : 'text-light-text-muted')}>{level.name}</p>
+                  <p className="mt-1 text-[13px] leading-snug text-light-text-muted">{level.reward}</p>
+                  {s.isNext && (
+                    <p className="mt-3 text-[12px] font-semibold text-primary">
+                      {formatNumber(count)} / {formatNumber(level.min)} · {formatNumber(level.min - count)} to go
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Desktop step: taller for each level, fills from the bottom */}
+              <div className="relative hidden overflow-hidden rounded-t-xl bg-primary/5 lg:block" style={{ height: 24 + i * 26 }} aria-hidden="true">
+                <div
+                  className={cn('ladder-pillar absolute inset-0 origin-bottom', fx.gold ? 'bg-amber' : 'bg-primary')}
+                  style={{ transform: `scaleY(${inView ? s.frac : 0})` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      {/* Floor the steps stand on */}
+      <div className="hidden h-[3px] rounded-full bg-light-border lg:block" aria-hidden="true" />
+    </div>
+  );
+}
+
+const cashNumber = (cash) => Number(String(cash).replace(/[^\d]/g, '')) || 0;
+
+// Prize cards; the cash card border gets a slow gold shimmer.
+export function PrizeCards({ track, compact = false }) {
+  const rows = track ? PRIZES.filter((p) => p.track === track) : PRIZES;
+  return (
+    <div className={cn('grid gap-3 sm:grid-cols-2', !compact && 'lg:grid-cols-3')}>
+      {rows.map((p, i) => (
+        <Reveal key={`${p.track}-${p.prize}`} delay={i * 70} variant="scale">
+          <div className={cn('h-full rounded-xl p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lift', i < 3 || p.prize === '1st' ? 'shimmer-border' : 'card')}>
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-light-text-muted">{p.track}</p>
+            <p className="mt-1 text-[15px] font-bold text-light-text">{p.prize}</p>
+            <p className="mt-3 text-[30px] font-extrabold leading-none text-light-text">
+              <CountUp value={cashNumber(p.cash)} prefix="₹" />
+            </p>
+            <p className="mt-3 text-[13px] leading-snug text-light-text-muted">{p.also}</p>
+          </div>
+        </Reveal>
+      ))}
+    </div>
+  );
+}
+
+// Compact table version (used where space is tight).
+export function PrizeTable({ track }) {
+  const rows = track ? PRIZES.filter((p) => p.track === track) : PRIZES;
+  return (
+    <div className="card overflow-hidden">
+      <table className="w-full text-left text-[14px]">
+        <thead className="bg-light-surface text-[12px] uppercase tracking-wide text-light-text-muted">
+          <tr>
+            {!track && <th className="px-4 py-3 font-semibold">Track</th>}
+            <th className="px-4 py-3 font-semibold">Prize</th>
+            <th className="px-4 py-3 text-right font-semibold">Cash</th>
+            <th className="hidden px-4 py-3 font-semibold md:table-cell">Also gets</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((p) => (
+            <tr key={`${p.track}-${p.prize}`} className="border-t border-light-border align-top transition hover:bg-light-surface/60">
+              {!track && <td className="px-4 py-3 font-medium text-light-text-muted">{p.track}</td>}
+              <td className="px-4 py-3 font-semibold text-light-text">
+                {p.prize}
+                <span className="mt-1 block text-[12px] font-normal text-light-text-muted md:hidden">{p.also}</span>
+              </td>
+              <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-light-text">{p.cash}</td>
+              <td className="hidden px-4 py-3 text-light-text-muted md:table-cell">{p.also}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function TrustStrip() {
+  return (
+    <Reveal className="card grid gap-6 p-6 md:grid-cols-[1.2fr_1fr] md:p-8">
+      <div>
+        <p className="eyebrow">Why people trust us</p>
+        <p className="mt-2 text-[20px] font-bold leading-snug text-light-text">
+          Ladli Foundation Trust has run free skilling programmes for over a decade.
+        </p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {TRUST.map((t) => (
+            <li key={t} className="chip bg-light-surface text-light-text">
+              <ShieldCheck size={14} className="text-primary" /> {t}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <dl className="grid grid-cols-3 gap-2 self-center sm:gap-3">
+        {TRUST_STATS.map((s) => (
+          <div key={s.label} className="rounded-lg bg-light-surface p-3 text-center">
+            <dt className="sr-only">{s.label}</dt>
+            <dd className="text-[20px] font-extrabold text-primary sm:text-[22px]">{s.value}</dd>
+            <dd className="text-[11px] leading-tight text-light-text-muted">{s.label}</dd>
+          </div>
+        ))}
+      </dl>
+    </Reveal>
+  );
+}
+
+export function SafetyNote({ className }) {
+  return (
+    <p className={cn('flex items-start gap-2 rounded-lg bg-amber-dim px-4 py-3 text-[13px] font-medium text-light-text', className)}>
+      <Award size={16} className="mt-0.5 shrink-0 text-amber" />
+      The course is 100% free. We never ask for money, OTPs or bank details, and neither will a genuine Impact Ambassador.
+    </p>
+  );
+}

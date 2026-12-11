@@ -1,0 +1,56 @@
+import './globals.css';
+import { Poppins } from 'next/font/google';
+import { AuthProvider } from '@/components/AuthProvider';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import ScrollProgress from '@/components/fx/ScrollProgress';
+import StickyCta from '@/components/fx/StickyCta';
+import { IMPACT_SITE_URL } from '@/config/site';
+import { ageRange } from '@/config/content';
+import { getAgeBand } from '@/lib/campaign';
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-poppins',
+});
+
+// Description carries the live age band from the admin settings.
+export async function generateMetadata() {
+  const band = await getAgeBand();
+  return {
+    metadataBase: new URL(IMPACT_SITE_URL),
+    title: {
+      default: 'Skill for All Challenge · ₹1,73,000 prize pool',
+      template: '%s · Skill for All Challenge',
+    },
+    description:
+      `Learn a free Adobe course, earn a certificate, then skill others or make the best reel. ₹1,73,000 prize pool by Ladli Foundation Trust. Ages ${ageRange(band)}. Closes 15 Jan 2027.`,
+    openGraph: {
+      title: 'Skill for All Challenge · ₹1,73,000 prize pool',
+      description: 'Tum seekho. Doston ko sikhao. ₹51,000 jeeto. Free Adobe courses by Ladli Foundation.',
+      siteName: 'Skill for All Challenge',
+      type: 'website',
+    },
+    referrer: 'no-referrer',
+  };
+}
+
+export const viewport = { themeColor: '#813287' };
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" className={poppins.variable}>
+      <body className="flex min-h-screen flex-col">
+        <AuthProvider>
+          <ScrollProgress />
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <StickyCta />
+        </AuthProvider>
+      </body>
+    </html>
+  );
+}

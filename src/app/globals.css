@@ -1,0 +1,419 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  background-color: theme('colors.light-bg');
+  color: theme('colors.light-text');
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+body {
+  font-family:
+    var(--font-poppins, Arial), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+}
+
+/* Anchor targets land below the sticky header. */
+[id] {
+  scroll-margin-top: 84px;
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  /* Gradient only on buttons; numbers and progress stay solid. */
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary to-primary-dark px-6 py-3 text-[15px] font-semibold text-white shadow-primary-cta transition duration-200 hover:-translate-y-0.5 hover:shadow-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-y-0 disabled:pointer-events-none disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-primary/30 bg-white px-6 py-3 text-[15px] font-semibold text-primary transition duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:bg-primary/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-60;
+  }
+  .btn-light {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-[15px] font-semibold text-primary-dark shadow-white-cta transition duration-200 hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
+  }
+  .btn-ghost-light {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-6 py-3 text-[15px] font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
+  }
+  .card {
+    @apply rounded-xl border border-light-border bg-white;
+  }
+  .card-hover {
+    @apply transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift;
+  }
+  .eyebrow {
+    @apply text-[12px] font-bold uppercase tracking-[0.12em] text-accent-dark;
+  }
+  .h-section {
+    @apply text-[26px] font-extrabold leading-tight tracking-[-0.6px] text-light-text sm:text-[34px];
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold;
+  }
+}
+
+/* ── Scroll reveal (components/fx/Reveal) ───────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal[data-variant='scale'] {
+  transform: scale(0.94);
+}
+.reveal[data-variant='left'] {
+  transform: translateX(-24px);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Text highlighters (components/fx/Highlight) ───────────────────────
+   Play when an ancestor is `.is-visible` (Reveal) or `.hl-play` (heroes). */
+.hl-marker {
+  --hl: rgba(255, 210, 63, 0.6);
+  background-image: linear-gradient(transparent 55%, var(--hl) 55%, var(--hl) 92%, transparent 92%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  padding: 0 0.1em;
+  margin: 0 -0.04em;
+  border-radius: 0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hl-yellow { --hl: rgba(255, 210, 63, 0.6); }
+.hl-pink { --hl: rgba(240, 91, 131, 0.26); }
+.hl-on-dark { --hl: rgba(240, 91, 131, 0.6); }
+.is-visible .hl-marker,
+.hl-play .hl-marker {
+  animation: hl-sweep 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--hl-delay, 350ms) forwards;
+}
+@keyframes hl-sweep {
+  to { background-size: 100% 100%; }
+}
+
+.hl-swoosh path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.is-visible .hl-swoosh path,
+.hl-play .hl-swoosh path {
+  animation: hl-draw 0.8s cubic-bezier(0.6, 0, 0.3, 1) var(--hl-delay, 600ms) forwards;
+}
+@keyframes hl-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Adobe brand tag: white pill, Adobe red, slight tilt, drops in. */
+.brand-tag {
+  display: inline-block;
+  margin: 0 0.06em;
+  padding: 0 0.28em 0.06em;
+  border-radius: 0.28em;
+  background: #fff;
+  color: #fa0f00;
+  line-height: 1.15;
+  transform: rotate(-2deg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.brand-tag:hover { transform: rotate(1deg) scale(1.04); }
+.hl-play .brand-tag,
+.is-visible .brand-tag {
+  animation: tag-drop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1.2) var(--tag-delay, 250ms) backwards;
+}
+.brand-tag-light {
+  box-shadow: 0 6px 18px rgba(26, 26, 46, 0.14);
+  outline: 1px solid #e5e7eb;
+}
+@keyframes tag-drop {
+  0% { opacity: 0; transform: translateY(-18px) rotate(-14deg) scale(0.7); }
+  70% { opacity: 1; transform: translateY(2px) rotate(1deg) scale(1.04); }
+  100% { opacity: 1; transform: rotate(-2deg); }
+}
+
+/* Headline lines rising in, staggered with --d. */
+.line-up {
+  animation: line-up 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+@keyframes line-up {
+  from { opacity: 0; transform: translateY(28px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Rotating word rolls up into place. */
+.word-flip {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  animation: word-flip 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes word-flip {
+  from { opacity: 0; transform: translateY(55%) rotateX(-70deg); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Blinking "live" chip, as on the Skillforall offer chip. */
+.offer-blink { animation: offer-blink 1.4s ease-in-out infinite; }
+@keyframes offer-blink {
+  0%, 100% { background-color: rgba(255, 255, 255, 0.1); box-shadow: 0 0 0 0 rgba(240, 91, 131, 0); }
+  50% { background-color: rgba(240, 91, 131, 0.28); box-shadow: 0 0 0 6px rgba(240, 91, 131, 0.12); }
+}
+
+/* ── Aurora hero background ─────────────────────────────────────────── */
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+/* Subtle dotted texture over dark sections. */
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.dot-grid-dark {
+  background-image: radial-gradient(rgba(129, 50, 135, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Gold shimmer border for prize cards (border only, never on numbers). */
+.shimmer-border {
+  position: relative;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(110deg, #f3e3b5 0%, #f0a500 25%, #fff3cf 50%, #f0a500 75%, #f3e3b5 100%) border-box;
+  background-size: 100% 100%, 300% 100%;
+  animation: border-shimmer 6s linear infinite;
+}
+@keyframes border-shimmer {
+  from { background-position: 0 0, 150% 0; }
+  to { background-position: 0 0, -150% 0; }
+}
+
+/* Marquee fade edges. */
+.mask-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* 3D tilt card (components/fx/Tilt). */
+.tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out, box-shadow 0.3s ease;
+}
+.tilt-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(240, 91, 131, 0.16), transparent 45%);
+}
+.tilt:hover .tilt-glow {
+  opacity: 1;
+}
+
+/* ── Impact calculator slider ───────────────────────────────────────
+   The real range input is invisible on top (drag + keyboard); the track,
+   nodes and thumb underneath are drawn. Its 30px thumb matches the 15px
+   inset of the drawn track so they line up. */
+.impact-range-ghost {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  background: transparent;
+}
+.impact-range-ghost:active { cursor: grabbing; }
+.impact-range-ghost::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 30px;
+  height: 30px;
+}
+.impact-range-ghost::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border: 0;
+}
+.slider-fill {
+  transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.16) 0 8px,
+    transparent 8px 16px
+  );
+  background-size: 22.6px 22.6px;
+  animation: stripes-move 0.9s linear infinite;
+}
+@keyframes stripes-move {
+  to { background-position: 22.6px 0; }
+}
+.slider-thumb { transition: left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.thumb-core { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.impact-range-ghost:hover ~ div .thumb-core,
+.impact-range-ghost:active ~ div .thumb-core {
+  --tw-scale-x: 1.15;
+  --tw-scale-y: 1.15;
+}
+.impact-range-ghost:focus-visible ~ div .thumb-core {
+  box-shadow: 0 0 0 5px rgba(129, 50, 135, 0.3);
+}
+.thumb-halo { animation: halo 2s ease-out infinite; }
+@keyframes halo {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
+}
+.slider-node { transition: background-color 0.3s, border-color 0.3s; }
+.slider-node.is-on { animation: node-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.4); }
+@keyframes node-pop {
+  0% { transform: translate(-50%, -50%) scale(0.5); }
+  60% { transform: translate(-50%, -50%) scale(1.5); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+.levelup-toast { animation: toast-up 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; pointer-events: none; }
+@keyframes toast-up {
+  0% { opacity: 0; transform: translateY(10px) scale(0.85); }
+  15% { opacity: 1; transform: translateY(0) scale(1.05); }
+  25% { transform: scale(1); }
+  75% { opacity: 1; transform: translateY(-4px); }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+
+/* ── Impact calculator ladder (fills bottom → top) ─────────────────── */
+.tier::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(129, 50, 135, 0.06);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--tier-delay, 0ms);
+}
+.tier-gold::before { background: rgba(240, 165, 0, 0.1); }
+.tier.is-on::before { transform: scaleY(1); }
+.tier .tier-tag { animation: pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.tier-current { box-shadow: 0 0 0 4px rgba(129, 50, 135, 0.15); }
+.tier-gold .tier-current { box-shadow: 0 0 0 4px rgba(240, 165, 0, 0.22); }
+
+/* Level ladder step pillars (Blocks.LevelLadder). */
+.ladder-pillar {
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(var(--tier-delay, 0ms) - 150ms);
+}
+
+/* One unlock animation per rung. */
+.unlock-pop, .unlock-flip, .unlock-drop, .unlock-spin, .unlock-burst, .unlock-crown {
+  animation-delay: var(--tier-delay, 0ms);
+  animation-fill-mode: backwards;
+}
+.unlock-pop { animation-name: u-pop; animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1.5); }
+@keyframes u-pop {
+  0% { transform: scale(0.3); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+.unlock-flip { animation-name: u-flip; animation-duration: 0.6s; animation-timing-function: ease-out; }
+@keyframes u-flip {
+  0% { transform: perspective(200px) rotateY(180deg) scale(0.8); }
+  100% { transform: perspective(200px) rotateY(0) scale(1); }
+}
+.unlock-drop { animation-name: u-drop; animation-duration: 0.65s; animation-timing-function: ease-out; }
+@keyframes u-drop {
+  0% { transform: translateY(-22px); opacity: 0; }
+  50% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(-7px); }
+  85% { transform: translateY(0); }
+  93% { transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+.unlock-spin { animation-name: u-spin; animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes u-spin {
+  0% { transform: rotate(-300deg) scale(0.4); }
+  100% { transform: rotate(0) scale(1); }
+}
+.unlock-burst { animation-name: u-burst; animation-duration: 0.8s; animation-timing-function: ease-out; }
+@keyframes u-burst {
+  0% { transform: scale(0.4); box-shadow: 0 0 0 0 rgba(240, 165, 0, 0.6), 0 0 0 0 rgba(240, 91, 131, 0.5); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); box-shadow: 0 0 0 16px rgba(240, 165, 0, 0), 0 0 0 28px rgba(240, 91, 131, 0); }
+}
+.unlock-crown {
+  animation-name: u-crown, crown-glow;
+  animation-duration: 0.8s, 2.4s;
+  animation-delay: var(--tier-delay, 0ms), calc(var(--tier-delay, 0ms) + 0.8s);
+  animation-iteration-count: 1, infinite;
+  animation-timing-function: ease-out, ease-in-out;
+}
+@keyframes u-crown {
+  0% { transform: translateY(-16px) rotate(-25deg) scale(0.5); }
+  45% { transform: translateY(0) rotate(14deg) scale(1.2); }
+  65% { transform: rotate(-8deg); }
+  82% { transform: rotate(4deg); }
+  100% { transform: rotate(0) scale(1); }
+}
+@keyframes crown-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(240, 165, 0, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(240, 165, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .animate-marquee {
+    animation: none !important;
+  }
+  .hl-marker { background-size: 100% 100%; }
+  .hl-swoosh path { stroke-dashoffset: 0; }
+  .offer-blink { animation: none !important; }
+}

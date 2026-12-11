@@ -1,0 +1,228 @@
+import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowRight, BookOpen, ChevronDown, Film, Users } from 'lucide-react';
+import adobeLogo from '@/assets/adobeLogo.png';
+import { COURSES, DATES, PRIZE_POOL, STEPS, TRACKS, faqFor } from '@/config/content';
+import { coursesUrl, registerUrl } from '@/config/site';
+import { getAgeBand } from '@/lib/campaign';
+import { LevelLadder, PrizeCards, SafetyNote, SectionHeading, TrustStrip } from '@/components/Blocks';
+import { HomeCounters, HomeLeaderboards } from '@/components/HomeLive';
+import Hero from '@/components/home/Hero';
+import HookMarquee from '@/components/home/HookMarquee';
+import ActivityTicker from '@/components/home/ActivityTicker';
+import ImpactCalculator from '@/components/home/ImpactCalculator';
+import Timeline from '@/components/home/Timeline';
+import Reveal from '@/components/fx/Reveal';
+import Tilt from '@/components/fx/Tilt';
+import ShareButton from '@/components/fx/ShareButton';
+import { BrandTag, Mark, Swoosh } from '@/components/fx/Highlight';
+
+// Re-render at most every 60 s so the age band follows /admin/settings.
+export const revalidate = 60;
+
+const TRACK_ICONS = { ambassador: Users, reel: Film };
+const TRACK_TONES = {
+  ambassador: 'bg-primary text-white',
+  reel: 'bg-accent text-white',
+};
+
+export default async function HomePage() {
+  const FAQ = faqFor(await getAgeBand());
+  return (
+    <>
+      <Hero />
+
+      {/* Live counters + activity */}
+      <section className="container-x relative z-10 -mt-12 space-y-3">
+        <HomeCounters />
+        <ActivityTicker />
+      </section>
+
+      <div className="mt-12"><HookMarquee /></div>
+
+      {/* Steps */}
+      <section className="container-x mt-20" id="how">
+        <SectionHeading
+          eyebrow="How it works"
+          title="Five steps to your free certificate"
+          highlight="free certificate"
+          intro="No design or computer experience needed. Learn on your phone, at your own pace. Your certificate unlocks both competitions."
+        />
+        <ol className="relative mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {STEPS.map((s, i) => (
+            <Reveal as="li" key={s.title} delay={i * 90} className="card card-hover relative p-5">
+              <span className="absolute -top-4 left-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-[15px] font-extrabold text-white shadow-primary-cta">
+                {i + 1}
+              </span>
+              <p className="mt-4 text-[15px] font-bold text-light-text">{s.title}</p>
+              <p className="mt-1 text-[13px] leading-snug text-light-text-muted">{s.body}</p>
+            </Reveal>
+          ))}
+        </ol>
+        <Reveal className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href={registerUrl()} className="btn-primary">Start step 1: register free <ArrowRight size={18} /></a>
+          <a href={coursesUrl} className="btn-secondary">See the 6 courses</a>
+        </Reveal>
+      </section>
+
+      {/* Two ways to win */}
+      <section className="container-x mt-24">
+        <SectionHeading
+          eyebrow="Then choose your path"
+          title="Two ways to win"
+          highlight="win"
+          highlightTone="pink"
+          intro="Once you are certified, your dashboard shows two cards: Make my reel and Become an Impact Ambassador. Pick one or both. One reel can even carry your referral code."
+        />
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          {TRACKS.map((t, i) => {
+            const Icon = TRACK_ICONS[t.key];
+            return (
+              <Reveal key={t.key} delay={i * 120} variant="scale">
+                <Tilt className="h-full rounded-xl">
+                  <Link href={t.href} className="card group flex h-full flex-col p-6 transition hover:border-primary/40 hover:shadow-glow">
+                    <span className={`inline-flex h-12 w-12 items-center justify-center rounded-xl ${TRACK_TONES[t.key]}`}>
+                      <Icon size={24} />
+                    </span>
+                    <p className="mt-5 text-[21px] font-bold text-light-text">{t.title}</p>
+                    <p className="mt-1 text-[14px] font-bold text-accent-dark">{t.cash} in cash prizes</p>
+                    <p className="mt-3 flex-1 text-[14px] leading-relaxed text-light-text-muted">{t.blurb}</p>
+                    <span className="mt-5 inline-flex items-center gap-1 text-[14px] font-semibold text-primary">
+                      {t.cta} <ArrowRight size={16} className="transition group-hover:translate-x-1" />
+                    </span>
+                  </Link>
+                </Tilt>
+              </Reveal>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Calculator */}
+      <section className="mt-24 bg-light-surface py-20" id="calculator">
+        <div className="container-x">
+          <SectionHeading
+            eyebrow="Impact calculator"
+            title="Slide to see what you could win"
+            highlight="you could win"
+            intro="Every person you skill adds 1 point and 1 volunteering hour. Rewards stack as you climb."
+            center
+          />
+          <Reveal className="mt-10"><ImpactCalculator /></Reveal>
+        </div>
+      </section>
+
+      {/* Ladder */}
+      <section className="container-x mt-24">
+        <SectionHeading
+          eyebrow="The Impact ladder"
+          title="Skill 100. Skill 1,000. Skill 3,500. Get honoured by Ladli Foundation."
+          highlight="Skill 3,500."
+          intro="Rewards stack: each level keeps everything from the levels below it."
+        />
+        <div className="mt-10"><LevelLadder /></div>
+      </section>
+
+      {/* Leaderboards */}
+      <section className="container-x mt-24" id="leaderboard">
+        <SectionHeading
+          eyebrow="Live leaderboard"
+          title="Who is skilling the most people?"
+          highlight="the most people"
+          highlightTone="pink"
+          intro={`Official top-10 lists are posted every Monday from ${DATES.firstLeaderboard}.`}
+        />
+        <div className="mt-10"><HomeLeaderboards /></div>
+      </section>
+
+      {/* Courses */}
+      <section className="container-x mt-24">
+        <Reveal className="card grid gap-8 overflow-hidden p-6 md:grid-cols-[1fr_1.3fr] md:p-10">
+          <div>
+            <Image src={adobeLogo} alt="Adobe" style={{ height: 34, width: 'auto' }} />
+            <h2 className="h-section mt-4">
+              The 6 <Mark>free</Mark> <BrandTag className="brand-tag-light" /> courses
+            </h2>
+            <p className="mt-3 text-[15px] text-light-text-muted">
+              Finish any one of them, with its quizzes and assignments, to earn your free Adobe certificate.
+            </p>
+            <a href={coursesUrl} className="btn-primary mt-6">Browse courses</a>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {COURSES.map((c, i) => (
+              <Reveal as="li" key={c} delay={i * 60}>
+                <a href={coursesUrl} className="flex h-full items-start gap-3 rounded-lg bg-light-surface p-4 text-[14px] font-semibold text-light-text transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lift">
+                  <BookOpen size={18} className="mt-0.5 shrink-0 text-primary" /> {c}
+                </a>
+              </Reveal>
+            ))}
+          </ul>
+        </Reveal>
+      </section>
+
+      {/* Prizes */}
+      <section className="container-x mt-24" id="prizes">
+        <SectionHeading
+          eyebrow="Prizes"
+          title={`${PRIZE_POOL} in cash, plus certificates and features`}
+          highlight={`${PRIZE_POOL} in cash`}
+          intro="A person who wins in both tracks receives both prizes."
+        />
+        <div className="mt-10"><PrizeCards /></div>
+      </section>
+
+      {/* Timeline */}
+      <section className="container-x mt-24">
+        <SectionHeading eyebrow="Key dates" title="8 Dec 2026 to 26 Jan 2027" />
+        <div className="mt-10"><Timeline /></div>
+      </section>
+
+      {/* FAQ teaser */}
+      <section className="container-x mt-24">
+        <SectionHeading eyebrow="Quick answers" title="Before you start" />
+        <div className="mt-8 grid gap-3 md:grid-cols-2">
+          {FAQ.slice(0, 4).map((f, i) => (
+            <Reveal key={f.q} delay={i * 70}>
+              <details className="card group h-full p-5 transition open:shadow-lift">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-3 text-[15px] font-semibold text-light-text">
+                  {f.q}
+                  <ChevronDown size={18} className="mt-0.5 shrink-0 text-primary transition group-open:rotate-180" />
+                </summary>
+                <p className="mt-3 text-[14px] leading-relaxed text-light-text-muted">{f.a}</p>
+              </details>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal className="mt-4">
+          <Link href="/rules" className="inline-flex items-center gap-1 text-[14px] font-semibold text-primary">All rules &amp; FAQ <ArrowRight size={15} /></Link>
+        </Reveal>
+      </section>
+
+      <section className="container-x mt-24 space-y-4">
+        <TrustStrip />
+        <SafetyNote />
+      </section>
+
+      {/* Final CTA */}
+      <section className="container-x mt-16">
+        <Reveal variant="scale" className="relative isolate overflow-hidden rounded-2xl bg-primary px-6 py-12 text-center text-white md:px-12">
+          <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+            <div className="aurora-blob -left-20 -top-20 h-64 w-64 animate-blob bg-accent" />
+            <div className="aurora-blob -bottom-24 -right-10 h-72 w-72 animate-blob bg-primary-dark" style={{ animationDelay: '-8s' }} />
+            <div className="dot-grid absolute inset-0 opacity-40" />
+          </div>
+          <h2 className="text-[28px] font-extrabold leading-[1.25] tracking-[-0.8px] sm:text-[38px]">
+            Ek <span className="text-[#FFD23F]">certificate.</span> Phir{' '}
+            <Swoosh color="#FFD23F" className="text-[#FFD23F]">100 logon</Swoosh> ko sikhao.
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-[15px] text-white/85">Stage pe sammaan tumhara. Start with a free course today.</p>
+          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <a href={registerUrl()} className="btn-light">Register free <ArrowRight size={18} /></a>
+            <Link href="/dashboard" className="btn-ghost-light">Open my Impact dashboard</Link>
+            <ShareButton light />
+          </div>
+        </Reveal>
+      </section>
+    </>
+  );
+}
