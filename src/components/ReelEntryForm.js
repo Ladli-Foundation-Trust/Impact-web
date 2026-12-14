@@ -214,8 +214,8 @@ export default function ReelEntryForm() {
         <p>
           You are under 18, so a parent has to agree before you can enter a reel.
           {info.consent.status === 'pending'
-            ? ` We sent them a consent link by SMS (${info.consent.parentPhoneMasked}). Ask them to open it.`
-            : ' Add their mobile number on your dashboard and we will send them a consent link by SMS.'}{' '}
+            ? ` We emailed them a consent link (${info.consent.parentEmailMasked}). Ask them to open it.`
+            : ' Add their email address on your dashboard and we will email them a consent link.'}{' '}
           Keep filming in the meantime.
         </p>
         <Link href="/dashboard#consent" className="btn-primary mt-4">{info.consent.status === 'pending' ? 'Resend the link' : 'Add a parent’s number'}</Link>

@@ -69,30 +69,30 @@ export function CertificateCard({ me }) {
 }
 
 // G1–G5: under-18s need a parent's consent before a reel or an ambassador
-// code. Add or resend the parent's number here (the backend sends the SMS).
+// code. Add or resend the parent's email here (the backend sends the email).
 export function ConsentCard({ me, onUpdated }) {
   const c = me.consent || {};
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   if (!c.required || c.ok) return null;
 
   const submit = async (e) => {
     e.preventDefault();
-    const digits = phone.replace(/\D/g, '').slice(-10);
-    if (digits.length !== 10) {
-      setMsg({ error: 'Enter your parent’s 10-digit mobile number.' });
+    const parentEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(parentEmail)) {
+      setMsg({ error: 'Enter your parent’s email address.' });
       return;
     }
     setBusy(true);
     setMsg(null);
     try {
-      const res = await savePreferences({ parentPhone: digits });
-      setPhone('');
-      setMsg({ ok: 'Done. We sent your parent an SMS with the consent link.' });
+      const res = await savePreferences({ parentEmail });
+      setEmail('');
+      setMsg({ ok: 'Done. We emailed your parent the consent link (ask them to check spam too).' });
       onUpdated?.(res.summary);
     } catch (err) {
-      setMsg({ error: err.message || 'Could not save the number. Please try again.' });
+      setMsg({ error: err.message || 'Could not save the email. Please try again.' });
     } finally {
       setBusy(false);
     }
@@ -109,20 +109,21 @@ export function ConsentCard({ me, onUpdated }) {
       </p>
       {c.status === 'pending' && (
         <p className="mt-2 text-[14px] text-light-text">
-          We sent a consent link by SMS to <span className="font-semibold">{c.parentPhoneMasked}</span>
-          {c.requestedAt ? ` on ${formatDate(c.requestedAt)}` : ''}. Ask them to open it. Wrong number or no SMS? Send it again below.
+          We emailed a consent link to <span className="font-semibold">{c.parentEmailMasked}</span>
+          {c.requestedAt ? ` on ${formatDate(c.requestedAt)}` : ''}. Ask them to open it. Wrong address or no email? Send it again below.
         </p>
       )}
       <form onSubmit={submit} noValidate className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <label htmlFor="parent-phone" className="sr-only">Parent&apos;s mobile number</label>
+        <label htmlFor="parent-email" className="sr-only">Parent&apos;s email address</label>
         <input
-          id="parent-phone"
-          inputMode="numeric"
+          id="parent-email"
+          type="email"
+          inputMode="email"
           autoComplete="off"
-          maxLength={14}
-          placeholder="Parent's 10-digit mobile"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
+          maxLength={254}
+          placeholder="Parent's email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           className="w-full rounded-[10px] border border-light-border bg-white px-3 py-2.5 text-[14px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:max-w-[260px]"
         />
         <button type="submit" disabled={busy} className="btn-primary">

@@ -12,7 +12,7 @@ export const fetchInvite = (code) => apiClient.get(`/impact/invite/${encodeURICo
 export const fetchMyImpact = () => apiClient.get('/impact/me').then(data);
 // Stage 4 of the journey: 'reel' | 'ambassador'. Returns the fresh /impact/me.
 export const choosePath = (path) => apiClient.post('/impact/me/paths', { path }).then(data);
-// { parentPhone?: '10 digits', language?: 'en'|'hi' }
+// { parentEmail?: string, language?: 'en'|'hi' }
 // → { consentRequested, summary }
 export const savePreferences = (body) => apiClient.patch('/impact/me/preferences', body).then(data);
 export const fetchMyReferrals = (page = 1) =>

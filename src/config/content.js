@@ -13,7 +13,7 @@
 //   • after the certificate the participant chooses a path (Best Reel,
 //     Impact Ambassador or both); a referral code works only after they
 //     choose Impact Ambassador
-//   • under 18: a parent gives consent (SMS link) before a reel entry or an
+//   • under 18: a parent gives consent (email link) before a reel entry or an
 //     ambassador code
 //
 // Numbers that the backend also enforces (dates, age band, levels, minimums)
@@ -171,9 +171,9 @@ export const rulesFor = (band = AGE_BAND) => ({
   general: [
     'One account per person. Your name must match your government ID.',
     `Entrants and the learners they skill must be ${band.min} to ${band.max} years old on 15 Dec 2026.`,
-    'Under 18? You can register and learn right away. A parent must give consent, through the link we send them by SMS, before you can submit a reel or become an Impact Ambassador.',
+    'Under 18? You can register and learn right away. A parent must give consent, through the link we email them, before you can submit a reel or become an Impact Ambassador.',
     'Your certificate unlocks two paths: Best Reel and Impact Ambassador. Choose one or both on your dashboard.',
-    'We message you about your progress by SMS and email, in Hindi or English as you chose, and never between 9 pm and 9 am.',
+    'We message you about your progress by email and dashboard notifications, in Hindi or English as you chose, and never between 9 pm and 9 am.',
     'Prizes are paid by bank transfer after an ID check, to the winner\'s own account.',
     'Prize money is subject to applicable taxes.',
     'Ladli Foundation staff, jury members and their families cannot win cash prizes.',
@@ -226,7 +226,7 @@ export const faqFor = (band = AGE_BAND) => [
   },
   {
     q: 'I am under 18. Can I take part?',
-    a: `Yes, if you are at least ${band.min}. Register and learn right away. Add a parent's mobile number when you sign up, and they get an SMS link to give consent. You can submit a reel or become an Impact Ambassador once they do.`,
+    a: `Yes, if you are at least ${band.min}. Register and learn right away. Add a parent's email address when you sign up, and they get an email link to give consent. You can submit a reel or become an Impact Ambassador once they do.`,
   },
   {
     q: 'My friend already signed up without my code. Can they add it now?',

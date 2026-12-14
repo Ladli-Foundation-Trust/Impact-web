@@ -1,7 +1,7 @@
 'use client';
 
-// Message preferences from the journey PDF (R3–R5): language for SMS
-// and email. Parent consent has its own
+// Message preferences from the journey PDF (R3–R5): language for email
+// and in-app notifications. Parent consent has its own
 // card (JourneyCards.ConsentCard).
 
 import { useEffect, useState } from 'react';
@@ -45,7 +45,7 @@ export default function Preferences({ me, onUpdated }) {
           <Languages size={18} className="text-primary" />
           <div>
             <p className="text-[14px] font-semibold text-light-text">Language</p>
-            <p className="text-[12px] text-light-text-muted">SMS and email</p>
+            <p className="text-[12px] text-light-text-muted">Email and notifications</p>
           </div>
         </div>
         <div className="inline-flex rounded-full bg-light-surface p-1" role="radiogroup" aria-label="Message language">
