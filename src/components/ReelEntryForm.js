@@ -78,7 +78,7 @@ function EntrySummary({ entry, certificates, onEdit, canEdit }) {
           <Lock size={14} /> {entry.status === 'submitted' ? 'Entries are closed.' : 'The jury has reviewed your entry, so it can’t be changed.'}
         </p>
       )}
-      <p className="mt-4 text-[13px] text-light-text-muted">Keep the reel public until results on 26 Jan.</p>
+      <p className="mt-4 text-[13px] text-light-text-muted">Keep the reel public until results are announced.</p>
     </div>
   );
 }
@@ -180,7 +180,7 @@ export default function ReelEntryForm() {
   if (form.state === 'closed') {
     return (
       <Notice Icon={Lock} title="Best Reel entries are closed">
-        <p>Entries closed on {formatDate(form.closesAt)}. Winners are announced on 26 Jan.</p>
+        <p>Entries closed on {formatDate(form.closesAt)}. Winners are announced after verification.</p>
       </Notice>
     );
   }
@@ -201,7 +201,7 @@ export default function ReelEntryForm() {
     return (
       <Notice Icon={AlertTriangle} title={`Best Reel is for ages ${info.ageMin}–${info.ageMax}`} tone="amber">
         <p>
-          Entrants must be {info.ageMin} to {info.ageMax} years old on 8 Dec 2026. If the date of birth on your Skillforall
+          Entrants must be {info.ageMin} to {info.ageMax} years old on 15 Dec 2026. If the date of birth on your Skillforall
           profile is wrong, correct it there and come back.
         </p>
       </Notice>

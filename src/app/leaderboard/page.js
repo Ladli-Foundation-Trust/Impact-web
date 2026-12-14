@@ -13,7 +13,7 @@ export default function LeaderboardPage() {
         eyebrow="Leaderboard"
         title="Who is skilling India?"
         highlight="skilling India"
-        intro="Public boards show first name, last initial and college only. Official top-10 lists are posted every Monday from 14 Dec, and final results after verification on 26 Jan."
+        intro="Public boards show first name, last initial and college only. Final results are announced after verification."
       >
         <ShareButton label="Share the leaderboard" />
       </PageHero>

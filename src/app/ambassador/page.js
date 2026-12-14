@@ -16,9 +16,9 @@ export const revalidate = 60;
 const HOW = [
   { Icon: CheckCircle2, title: 'Get certified', body: 'Finish any one free course and earn your free Adobe certificate.' },
   { Icon: UserPlus, title: 'Become an ambassador', body: 'On your dashboard, choose "Become an Impact Ambassador". Your code and link start working right away. Under 18? A parent gives consent first.' },
-  { Icon: Share2, title: 'Share your link', body: 'Send your link on WhatsApp, download your poster and QR, or run a Skill Hour in a class, community centre or at home.' },
+  { Icon: Share2, title: 'Share your link', body: 'Send your link on WhatsApp, or download your poster and QR code to share.' },
   { Icon: Users, title: 'Help them finish', body: 'A person counts only when they earn their certificate. Your dashboard shows who has signed up, who is learning and who is done.' },
-  { Icon: Clock, title: 'Climb the board', body: 'Counts update every few minutes. Official top-10 lists go up every Monday, with an Ambassador of the Week.' },
+  { Icon: Clock, title: 'Climb the board', body: 'Counts update every few minutes. The top 10 ambassadors win cash prizes.' },
 ];
 
 export default async function AmbassadorPage() {
@@ -27,7 +27,7 @@ export default async function AmbassadorPage() {
     <>
       <PageHero
         tone="dark"
-        eyebrow="Track 1 · ₹1,25,000 in cash"
+        eyebrow="Track 1 · ₹2,25,000 in cash"
         title="Become an Impact Ambassador"
         highlight="Impact Ambassador"
         intro={`For certified young people aged ${ageRange(band)} who go on to skill others with their personal referral code. The ambassador who skills the most people is honoured by Ladli Foundation at the awards event.`}
@@ -59,7 +59,7 @@ export default async function AmbassadorPage() {
       <section className="container-x mt-20">
         <SectionHeading
           eyebrow="Rewards ladder"
-          title="Rewards unlock at 100, 500, 1,000, 2,000 and 3,500 people skilled"
+          title="Rewards unlock at 10, 100, 500, 1,000 and 2,000 people skilled"
           intro="Rewards stack: each level keeps everything from the levels below it. Each verified person skilled adds 1 hour to your Volunteering Certificate."
         />
         <div className="mt-10"><LevelLadder /></div>
@@ -95,13 +95,12 @@ export default async function AmbassadorPage() {
           </p>
         </div>
         <div>
-          <SectionHeading eyebrow="Cash prizes" title="Top ranks and the Impact Hero race" />
+          <SectionHeading eyebrow="Cash prizes" title="The top 10 ambassadors win" />
           <div className="mt-6"><PrizeCards track="Impact Ambassador" compact /></div>
           <ul className="mt-4 space-y-2 text-[13px] text-light-text-muted">
-            <li>Rank 1, the National Impact Ambassador, needs at least 5,000 verified people skilled. If no one reaches 5,000, the title is not awarded.</li>
-            <li>Ranks 2 and 3 go to the next highest verified counts.</li>
+            <li>Rank 1, the National Impact Ambassador, needs at least 3,000 verified people skilled. If no one reaches 3,000, the title is not awarded.</li>
+            <li>Ranks 2 to 10 go to the next highest verified counts.</li>
             <li>Tie-break: the ambassador who reached the tied count first wins.</li>
-            <li>Impact Hero cash goes to the first 20 ambassadors whose 3,500th learner is verified, in the order they reached 3,500.</li>
           </ul>
         </div>
       </section>

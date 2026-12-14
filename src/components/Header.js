@@ -12,6 +12,7 @@ import { cn } from '@/lib/cn';
 const NAV = [
   { href: '/ambassador', label: 'Impact Ambassador' },
   { href: '/best-reel', label: 'Best Reel' },
+  { href: '/teach-for-impact', label: 'Teach for Impact' },
   { href: '/leaderboard', label: 'Leaderboard' },
   { href: '/winners', label: 'Hall of Fame' },
   { href: '/rules', label: 'Rules & FAQ' },
@@ -98,23 +99,24 @@ export default function Header() {
         scrolled ? 'border-light-border shadow-[0_6px_20px_-12px_rgba(26,26,46,0.25)]' : 'border-transparent',
       )}
     >
-      <div className="container-x flex h-16 items-center justify-between gap-4">
-        <Brand />
-        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
+      {/* Wider than container-x: logo + 6 links + bell + account need ~1250px. */}
+      <div className="mx-auto flex h-16 w-full max-w-[1360px] items-center justify-between gap-6 px-4 sm:px-6">
+        <div className="shrink-0"><Brand /></div>
+        <nav className="hidden flex-1 items-center justify-center gap-1 xl:flex" aria-label="Main">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
               className={cn(
-                'group relative rounded-full px-3 py-2 text-[14px] font-medium transition',
+                'group relative shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13.5px] font-medium leading-none transition 2xl:px-3 2xl:text-[14px]',
                 isActive(item.href) ? 'text-primary' : 'text-light-text-muted hover:text-light-text',
               )}
             >
               {item.label}
               <span
                 className={cn(
-                  'absolute inset-x-3 -bottom-0.5 h-[2px] origin-left rounded-full bg-primary transition-transform duration-300',
+                  'absolute inset-x-2.5 bottom-0 h-[2px] 2xl:inset-x-3 origin-left rounded-full bg-primary transition-transform duration-300',
                   isActive(item.href) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
                 )}
                 aria-hidden="true"
@@ -122,7 +124,7 @@ export default function Header() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-3">
           {ready && !isAuthed && (
             <Link href={accountLink.href} className="btn-primary hidden px-5 py-2.5 text-[14px] sm:inline-flex">
               {accountLink.label}

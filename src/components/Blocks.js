@@ -134,23 +134,57 @@ export function LevelLadder({ levels = LEVELS, count = null }) {
 
 const cashNumber = (cash) => Number(String(cash).replace(/[^\d]/g, '')) || 0;
 
-// Prize cards; the cash card border gets a slow gold shimmer.
-export function PrizeCards({ track, compact = false }) {
-  const rows = track ? PRIZES.filter((p) => p.track === track) : PRIZES;
+// Prize cards for one track: ranks 1–3 as cards (rank 1 gets a slow gold
+// shimmer), ranks 4–10 as a compact list under them.
+function TrackPrizes({ track, compact, showTrack }) {
+  const rows = PRIZES.filter((p) => p.track === track);
+  const top = rows.filter((p) => p.rank <= 3);
+  const rest = rows.filter((p) => p.rank > 3);
+  const total = rows.reduce((sum, p) => sum + cashNumber(p.cash), 0);
   return (
-    <div className={cn('grid gap-3 sm:grid-cols-2', !compact && 'lg:grid-cols-3')}>
-      {rows.map((p, i) => (
-        <Reveal key={`${p.track}-${p.prize}`} delay={i * 70} variant="scale">
-          <div className={cn('h-full rounded-xl p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lift', i < 3 || p.prize === '1st' ? 'shimmer-border' : 'card')}>
-            <p className="text-[12px] font-semibold uppercase tracking-wide text-light-text-muted">{p.track}</p>
-            <p className="mt-1 text-[15px] font-bold text-light-text">{p.prize}</p>
-            <p className="mt-3 text-[30px] font-extrabold leading-none text-light-text">
-              <CountUp value={cashNumber(p.cash)} prefix="₹" />
-            </p>
-            <p className="mt-3 text-[13px] leading-snug text-light-text-muted">{p.also}</p>
-          </div>
+    <div>
+      {showTrack && (
+        <p className="mb-3 text-[16px] font-bold text-light-text">
+          {track} <span className="font-semibold text-light-text-muted">· ₹{total.toLocaleString('en-IN')} in all</span>
+        </p>
+      )}
+      <div className={cn('grid gap-3 sm:grid-cols-2', !compact && 'lg:grid-cols-3')}>
+        {top.map((p, i) => (
+          <Reveal key={`${p.track}-${p.prize}`} delay={i * 70} variant="scale">
+            <div className={cn('h-full rounded-xl p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lift', p.rank === 1 ? 'shimmer-border' : 'card')}>
+              <p className="text-[12px] font-semibold uppercase tracking-wide text-light-text-muted">{p.track}</p>
+              <p className="mt-1 text-[15px] font-bold text-light-text">{p.prize}</p>
+              <p className="mt-3 text-[30px] font-extrabold leading-none text-light-text">
+                <CountUp value={cashNumber(p.cash)} prefix="₹" />
+              </p>
+              {p.also ? <p className="mt-3 text-[13px] leading-snug text-light-text-muted">{p.also}</p> : null}
+            </div>
+          </Reveal>
+        ))}
+      </div>
+      {rest.length > 0 && (
+        <Reveal className="mt-3">
+          <ol className="card grid gap-x-6 gap-y-1 p-4 sm:grid-cols-2 lg:grid-cols-4">
+            {rest.map((p) => (
+              <li key={`${p.track}-${p.prize}`} className="flex items-center justify-between gap-3 py-1 text-[14px]">
+                <span className="text-light-text-muted">{p.prize}</span>
+                <span className="font-bold text-light-text">{p.cash}</span>
+              </li>
+            ))}
+          </ol>
         </Reveal>
-      ))}
+      )}
+    </div>
+  );
+}
+
+export function PrizeCards({ track, compact = false }) {
+  if (track) return <TrackPrizes track={track} compact={compact} />;
+  return (
+    <div className="space-y-10">
+      <TrackPrizes track="Impact Ambassador" compact={compact} showTrack />
+      <TrackPrizes track="Best Reel" compact={compact} showTrack />
+      <TrackPrizes track="Teach for Impact" compact={compact} showTrack />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Award, CalendarClock, Crown, Film, Search, Trophy } from 'lucide-react';
+import { Award, CalendarClock, Crown, Film, GraduationCap, Search, Trophy } from 'lucide-react';
 import { fetchWinners } from '@/api/public';
 import { useLeaderboard } from '@/components/Leaderboards';
 import Reveal from '@/components/fx/Reveal';
@@ -12,8 +12,9 @@ const TRACKS = {
   ambassador: { label: 'Impact Ambassador', Icon: Crown, tone: 'bg-primary text-white' },
   hero: { label: 'Impact Hero', Icon: Trophy, tone: 'bg-amber text-white' },
   reel: { label: 'Best Reel', Icon: Film, tone: 'bg-accent text-white' },
+  teacher: { label: 'Teach for Impact', Icon: GraduationCap, tone: 'bg-amber text-white' },
 };
-const ORDER = ['ambassador', 'reel', 'hero'];
+const ORDER = ['ambassador', 'teacher', 'reel', 'hero'];
 
 function Winners({ winners }) {
   const groups = ORDER.map((k) => [k, winners.filter((w) => w.track === k)]).filter(([, list]) => list.length);
@@ -64,7 +65,7 @@ function ImpactWall({ wall, loading }) {
         <div>
           <p className="eyebrow">Impact Wall</p>
           <h2 className="h-section mt-1">Every ambassador who reached a level</h2>
-          <p className="mt-2 text-[14px] text-light-text-muted">Skill 100 people to put your name here. {wall.length ? `${formatNumber(wall.length)} names so far.` : ''}</p>
+          <p className="mt-2 text-[14px] text-light-text-muted">Skill 10 people to put your name here. {wall.length ? `${formatNumber(wall.length)} names so far.` : ''}</p>
         </div>
         <label className="relative block sm:w-72">
           <span className="sr-only">Search the Impact Wall</span>
@@ -87,7 +88,7 @@ function ImpactWall({ wall, loading }) {
         <div className="card mt-6 p-10 text-center">
           <Award size={28} className="mx-auto text-primary" />
           <p className="mt-3 text-[16px] font-bold text-light-text">The wall is waiting for its first name</p>
-          <p className="mt-1 text-[14px] text-light-text-muted">Get certified, become an Impact Ambassador, and skill 100 people to be the first.</p>
+          <p className="mt-1 text-[14px] text-light-text-muted">Get certified, become an Impact Ambassador, and skill 10 people to be the first.</p>
         </div>
       ) : list.length === 0 ? (
         <p className="mt-6 text-[14px] text-light-text-muted">No one matches &ldquo;{q}&rdquo;.</p>
@@ -138,8 +139,8 @@ export default function HallOfFame() {
             <div className="aurora-blob -bottom-20 -right-10 h-64 w-64 animate-blob bg-accent" style={{ animationDelay: '-7s' }} />
           </div>
           <CalendarClock size={30} className="mx-auto text-amber" />
-          <p className="mt-3 text-[26px] font-extrabold sm:text-[32px]">Winners announced on 26 Jan 2027</p>
-          <p className="mt-2 text-[15px] text-white/85">Republic Day. Counts close on 15 Jan, and every top entry is verified from 16 to 22 Jan.</p>
+          <p className="mt-3 text-[26px] font-extrabold sm:text-[32px]">Winners announced after verification</p>
+          <p className="mt-2 text-[15px] text-white/85">Counts close on 28 Feb 2027, and every top entry is verified before results.</p>
         </Reveal>
       )}
       <ImpactWall wall={board.data?.wall || []} loading={board.loading} />

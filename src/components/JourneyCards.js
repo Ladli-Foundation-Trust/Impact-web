@@ -145,7 +145,7 @@ export function ChoosePath({ me, onChosen, closed, locked }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const consentOk = me.consent?.ok !== false;
-  const prizes = { reel: inr(me.campaign?.reelPrize, '₹31,000'), ambassador: inr(me.campaign?.ambassadorPrize, '₹51,000') };
+  const prizes = { reel: inr(me.campaign?.reelPrize, '₹20,000'), ambassador: inr(me.campaign?.ambassadorPrize, '₹1,00,000') };
   const chosen = me.paths || {};
   const none = !chosen.reel && !chosen.ambassador;
 
@@ -195,11 +195,11 @@ export function ChoosePath({ me, onChosen, closed, locked }) {
                 {isOn ? (
                   p.key === 'reel' ? (
                     <div className="grid gap-2 sm:grid-cols-2">
-                      <a href="/dashboard?path=reel#starter-kit" className="btn-secondary w-full">Starter kit</a>
+                      <a href="/dashboard?path=reel#entry" className="btn-secondary w-full">My reel entry</a>
                       <Link href="/best-reel/submit" className="btn-primary w-full">{me.reelEntered ? 'View my entry' : 'Submit my reel'}</Link>
                     </div>
                   ) : (
-                    <a href="/dashboard?path=ambassador#toolkit" className="btn-secondary w-full">Open my toolkit</a>
+                    <a href="/dashboard?path=ambassador#ambassador" className="btn-secondary w-full">Open my dashboard</a>
                   )
                 ) : locked ? (
                   <span className="btn-secondary w-full cursor-default opacity-70"><Lock size={15} /> Unlocks with your certificate</span>

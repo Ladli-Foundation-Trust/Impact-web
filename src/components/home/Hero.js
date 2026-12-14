@@ -10,12 +10,12 @@ import { useAuth } from '@/components/AuthProvider';
 import { ageRange } from '@/config/content';
 import { registerUrl } from '@/config/site';
 
-const PHRASES = ['Tum seekho.', 'Doston ko sikhao.', '₹51,000 jeeto.'];
+const PHRASES = ['Tum seekho.', 'Doston ko sikhao.', '₹1,00,000 jeeto.'];
 
 const PRIZES = [
-  ['₹51,000', 'National Impact Ambassador'],
-  ['₹31,000', 'Best Reel'],
-  ['₹2,100', 'each for the first 20 to skill 3,500'],
+  ['₹1,00,000', 'National Impact Ambassador'],
+  ['₹20,000', 'Best Reel, 1st'],
+  ['Top 10', 'win cash in each track'],
 ];
 
 const CTA =
@@ -50,7 +50,7 @@ export default function Hero() {
 
           <p className="line-up mt-6 max-w-lg text-[16px] leading-relaxed text-white/80 sm:text-[17px]" style={{ '--d': '280ms' }}>
             Earn your certificate, then skill your friends or make the best reel. Ages {ageRange(band)}. Prize pool of{' '}
-            <span className="font-bold text-white"><CountUp value={173000} prefix="₹" duration={2000} /></span>.
+            <span className="font-bold text-white"><CountUp value={275000} prefix="₹" duration={2000} /></span>.
           </p>
 
           <div className="line-up mt-8 flex flex-wrap items-center gap-x-6 gap-y-4" style={{ '--d': '380ms' }}>

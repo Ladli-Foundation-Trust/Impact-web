@@ -11,7 +11,7 @@ import { BadgesSection, DocumentsSection, WinningsSection } from '@/components/D
 import { LevelLadder, SafetyNote } from '@/components/Blocks';
 import { CertificateCard, ChoosePath, ConsentCard } from '@/components/JourneyCards';
 import ReelKit from '@/components/journey/ReelKit';
-import { AmbassadorBoardSection, FairPlay, Learners, SkillHour, Templates } from '@/components/journey/AmbassadorKit';
+import { AmbassadorBoardSection, FairPlay, Learners } from '@/components/journey/AmbassadorKit';
 import PosterStudio from '@/components/journey/PosterStudio';
 import Preferences from '@/components/journey/Preferences';
 import { HASHTAGS, campaignOf, fmtDate } from '@/lib/challenge';
@@ -66,7 +66,7 @@ function NextLevel({ me }) {
       <div className="card p-5">
         <p className="text-[15px] font-bold text-light-text">You&apos;re an {current?.name}! 🎉</p>
         <p className="mt-1 text-[14px] text-light-text-muted">
-          Keep going: the National Impact Ambassador (rank 1) needs at least {formatNumber(me.campaign.rankMinimum || 5000)} people skilled.
+          Keep going: the National Impact Ambassador (rank 1) needs at least {formatNumber(me.campaign.rankMinimum || 3000)} people skilled.
         </p>
       </div>
     );
@@ -132,7 +132,7 @@ function postersFor(me, reel) {
       label: me.level?.current?.name || 'Level badge',
       locked: me.ambassadorActive && me.level?.current
         ? null
-        : `Unlocks at ${campaign.levels[0]?.name || 'the first level'} (${formatNumber(campaign.levels[0]?.min || 100)} people skilled)`,
+        : `Unlocks at ${campaign.levels[0]?.name || 'the first level'} (${formatNumber(campaign.levels[0]?.min || 10)} people skilled)`,
       data: {
         name: me.fullName,
         level: me.level?.current?.name,
@@ -181,7 +181,7 @@ function NotCertified({ me, onUpdated }) {
           <p className="text-[20px] font-bold text-light-text">Finish one course to unlock both competitions</p>
           <p className="mt-1 text-[14px] text-light-text-muted">
             {me.nextStep?.label ? <><span className="font-semibold text-light-text">Next step: {me.nextStep.label}.</span> </> : null}
-            Your free Adobe certificate unlocks Best Reel (up to ₹31,000) and Impact Ambassador (up to ₹51,000). Choose one or
+            Your free Adobe certificate unlocks Best Reel (top 10 win, up to ₹20,000) and Impact Ambassador (top 10 win, up to ₹1,00,000). Choose one or
             both here, and as an ambassador your code <span className="font-bold tracking-wider text-light-text">{me.referralCode}</span> starts
             working. 20 minutes a day is enough.
           </p>
@@ -204,7 +204,7 @@ function NotCertified({ me, onUpdated }) {
 }
 
 // Message links say which track and section to open:
-// /dashboard?path=reel#hooks, /dashboard?path=ambassador#learners. Both
+// /dashboard?path=reel#judging, /dashboard?path=ambassador#learners. Both
 // tracks have a leaderboard; the reel one is #reel-leaderboard.
 function readTarget() {
   if (typeof window === 'undefined') return { path: null, hash: '' };
@@ -212,7 +212,9 @@ function readTarget() {
   let hash = decodeURIComponent(window.location.hash.slice(1));
   if (hash === 'leaderboard' && path === 'reel') hash = 'reel-leaderboard';
   if (hash === 'track-reel') hash = 'reel';
-  if (hash === 'track-ambassador') hash = 'toolkit';
+  // Removed kits and the old section names from earlier messages.
+  if (['track-ambassador', 'toolkit', 'templates', 'skill-hour'].includes(hash)) hash = 'ambassador';
+  if (['starter-kit', 'hooks'].includes(hash)) hash = 'judging';
   return { path: ['reel', 'ambassador'].includes(path) ? path : null, hash };
 }
 
@@ -324,14 +326,14 @@ export default function Dashboard() {
   }, [me, target, activeTab, reel, board]);
 
   // A path was just chosen: show the fresh summary, celebrate, and open
-  // that track (the reel starter kit or the ambassador toolkit).
+  // that track (the reel entry or the ambassador dashboard).
   const onChosen = useCallback((summary, key) => {
     if (summary) setMe(summary);
     setConfettiDone(false);
     setCelebrate((c) => c || 1);
     setChosen(key);
     setTab(key);
-    const id = key === 'reel' ? 'reel' : 'toolkit';
+    const id = key === 'reel' ? 'reel' : 'ambassador';
     window.history.replaceState(null, '', `/dashboard?path=${key}#${id}`);
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
   }, []);
@@ -373,7 +375,7 @@ export default function Dashboard() {
             <p className="mt-1 text-[14px] text-light-text-muted">Next step: <span className="font-semibold text-light-text">{me.nextStep.label}</span></p>
           ) : null}
           {me.invitedBy ? (
-            <p className="mt-1 text-[13px] text-light-text-muted">You joined through <span className="font-semibold text-light-text">{me.invitedBy}</span>, an Impact Ambassador.</p>
+            <p className="mt-1 text-[13px] text-light-text-muted">You joined through <span className="font-semibold text-light-text">{me.invitedBy}</span>, {me.invitedByKind === 'teacher' ? 'your teacher' : 'an Impact Ambassador'}.</p>
           ) : null}
         </div>
         <div className="flex items-center gap-2">
@@ -395,7 +397,7 @@ export default function Dashboard() {
 
       {closed && (
         <p className="mt-6 rounded-lg bg-amber-dim px-4 py-3 text-[14px] font-medium text-light-text">
-          The challenge closed on 15 Jan 2027. Counts are being verified; winners are announced on 26 Jan.
+          The challenge closed on 28 Feb 2027. Counts are being verified; winners are announced after verification.
         </p>
       )}
 
@@ -404,7 +406,7 @@ export default function Dashboard() {
         <p role="status" className="mt-6 rounded-lg bg-primary/10 px-4 py-3 text-[15px] font-semibold text-primary-dark">
           {chosen === 'ambassador'
             ? `🎉 Welcome, Impact Ambassador! ${me.ambassadorActive ? 'Your code and link are live. Share them below.' : 'Your code starts working once a parent gives consent.'}`
-            : '🎉 You’re in Best Reel! Your starter kit is below: pick a hook, film, post, then submit the link.'}
+            : '🎉 You’re in Best Reel! Film your reel, post it publicly, then submit the link below.'}
         </p>
       ) : celebrate > 0 && (
         <p role="status" className="mt-6 rounded-lg bg-primary/10 px-4 py-3 text-[15px] font-semibold text-primary-dark">
@@ -421,7 +423,7 @@ export default function Dashboard() {
           <div className="space-y-6">
             {!me.prizeEligible && (
               <p className="rounded-lg bg-amber-dim px-4 py-3 text-[14px] text-light-text">
-                Cash prizes are for participants aged {me.campaign.ageMin}–{me.campaign.ageMax} on 8 Dec 2026 (check the
+                Cash prizes are for participants aged {me.campaign.ageMin}–{me.campaign.ageMax} on 15 Dec 2026 (check the
                 date of birth on your profile). You can still take part and earn certificates and badges.
               </p>
             )}
@@ -453,7 +455,7 @@ export default function Dashboard() {
             {activeTab === 'reel' && <ReelKit me={me} reel={reel} reelError={reelError} board={board} />}
 
             {activeTab === 'ambassador' && !me.ambassadorActive && (
-              <div id="toolkit" className="card flex scroll-mt-24 items-start gap-3 p-5">
+              <div id="ambassador" className="card flex scroll-mt-24 items-start gap-3 p-5">
                 <ShieldCheck size={20} className="mt-0.5 shrink-0 text-amber" />
                 <p className="text-[14px] text-light-text">
                   Your Impact Ambassador code starts working as soon as a parent gives consent. See the box at the top of this page.
@@ -462,8 +464,8 @@ export default function Dashboard() {
             )}
 
             {activeTab === 'ambassador' && me.ambassadorActive && (
-              <div id="toolkit" className="scroll-mt-24 space-y-6">
-                <p className="text-[18px] font-bold text-light-text">Your Impact Ambassador toolkit</p>
+              <div id="ambassador" className="scroll-mt-24 space-y-6">
+                <p className="text-[18px] font-bold text-light-text">Your Impact Ambassador dashboard</p>
                 <ShareKit code={me.referralCode} firstName={me.firstName} />
 
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -476,8 +478,6 @@ export default function Dashboard() {
 
                 <NextLevel me={me} />
                 <Learners code={me.referralCode} />
-                <Templates code={me.referralCode} />
-                <SkillHour />
 
                 <div id="levels" className="scroll-mt-24">
                   <p className="mb-3 text-[16px] font-bold text-light-text">Your reward ladder</p>

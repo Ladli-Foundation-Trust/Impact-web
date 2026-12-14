@@ -190,7 +190,7 @@ function ReelDetail({ reel, onSaved, onNext, hasNext }) {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="text-[20px] font-bold text-light-text">{u.fullName || 'Unknown entrant'}</p>
-                <p className="text-[13px] text-light-text-muted">{[u.state, age != null ? `age ${age} on 8 Dec` : null].filter(Boolean).join(' · ')}</p>
+                <p className="text-[13px] text-light-text-muted">{[u.state, age != null ? `age ${age} on 15 Dec` : null].filter(Boolean).join(' · ')}</p>
               </div>
               <span className={cn('rounded-full px-3 py-1 text-[12px] font-semibold', STATUS_TONE[reel.status])}>{STATUS_LABEL[reel.status]}</span>
             </div>
@@ -456,8 +456,8 @@ export default function JuryScreen() {
             </div>
           )}
           <p className="mt-3 text-[12px] leading-relaxed text-light-text-muted">
-            Plan: jury marks every valid reel (70). The top 50 get up to 30 engagement marks. The jury picks the final top 3
-            from the top 10 (sort by &quot;Highest total&quot;).
+            Plan: jury marks every valid reel (70). The top 50 get up to 30 engagement marks. The jury picks the final top 10
+            (sort by &quot;Highest total&quot;).
           </p>
         </div>
 

@@ -16,12 +16,18 @@ export const registerUrl = (code) => {
   if (code) params.set('ref', code);
   return `${MAIN_SITE_URL}/register?${params.toString()}`;
 };
+// Teach for Impact teachers register on the main site too (one unified
+// signup: the Finish step asks Teacher / Student or other user).
+export const teacherRegisterUrl = () => `${MAIN_SITE_URL}/register?type=teacher&utm_source=teach-for-impact`;
 export const coursesUrl = `${MAIN_SITE_URL}/courses?utm_source=impact`;
 export const learningUrl = `${MAIN_SITE_URL}/learning`;
 
 // The link an ambassador shares. Lands on /r/CODE here, which shows who
 // invited the visitor and sends them to signup with the code filled in.
 export const inviteUrl = (code) => `${IMPACT_SITE_URL}/r/${encodeURIComponent(code)}`;
+
+// A teacher's class link (Teach for Impact): /t/TFI-XXXXXX.
+export const teacherInviteUrl = (code) => `${IMPACT_SITE_URL}/t/${encodeURIComponent(code)}`;
 
 export const googleAuthUrl = () => {
   const origin = typeof window !== 'undefined' ? window.location.origin : IMPACT_SITE_URL;

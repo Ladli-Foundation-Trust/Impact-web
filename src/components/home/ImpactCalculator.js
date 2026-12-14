@@ -12,7 +12,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { cn } from '@/lib/cn';
 
 // The slider runs over STEPS positions; each rung sits an equal distance
-// apart, so 100 and 5,000 are both easy to reach (a straight 0–6,000 scale
+// apart, so 10 and 3,000 are both easy to reach (a straight 0–3,600 scale
 // would squash the first rungs into the left edge).
 const STEPS = 1000;
 const short = (v) => (v >= 1000 ? `${(v / 1000).toLocaleString('en-IN', { maximumFractionDigits: 1 })}k` : String(v));
@@ -70,7 +70,7 @@ export default function ImpactCalculator() {
   const tiers = useMemo(
     () => [
       ...levels,
-      { key: 'ranks', name: 'National Impact Ambassador race', min: rankMin, reward: 'Finish at rank 1 with this many or more for ₹51,000 (ranks 2 and 3 win ₹21,000 and ₹11,000)' },
+      { key: 'ranks', name: 'National Impact Ambassador race', min: rankMin, reward: 'Finish at rank 1 with this many or more for ₹1,00,000 (ranks 2 to 10 win ₹45,000 down to ₹4,000)' },
     ],
     [levels, rankMin],
   );
@@ -98,7 +98,7 @@ export default function ImpactCalculator() {
       {/* ── Left: the slider ───────────────────────────────────────── */}
       <div className="card p-6 shadow-lift sm:p-8">
         <label htmlFor={`${id}-r`} className="text-[15px] font-semibold text-light-text">
-          How many people will you skill by 15 Jan?
+          How many people will you skill by 28 Feb?
         </label>
         <div className="relative mt-4 flex items-end gap-2">
           <p className="text-[64px] font-extrabold leading-none tracking-[-2px] text-primary tabular-nums" aria-live="polite">{formatNumber(n)}</p>
@@ -197,7 +197,7 @@ export default function ImpactCalculator() {
         </dl>
         {weeksLeft && n > 0 && (
           <p className="mt-3 text-[13px] text-light-text-muted">
-            That&apos;s about {formatNumber(perWeek)} {perWeek === 1 ? 'person' : 'people'} a week for the {weeksLeft} weeks left. A Skill Hour with a class of 40 can get you there fast.
+            That&apos;s about {formatNumber(perWeek)} {perWeek === 1 ? 'person' : 'people'} a week for the {weeksLeft} weeks left. Sharing your link with one class of 40 can get you there fast.
           </p>
         )}
       </div>

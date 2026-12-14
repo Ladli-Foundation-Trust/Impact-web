@@ -25,10 +25,10 @@ export default function BestReelPage() {
     <>
       <PageHero
         tone="dark"
-        eyebrow="Track 2 · ₹48,000 in cash"
+        eyebrow="Track 2 · ₹50,000 in cash"
         title="Make the best 50–90 second reel"
         highlight="best"
-        intro="Show how to use Skillforall and what you made with it. A jury of experts picks the top 3."
+        intro="Show how to use Skillforall and what you made with it. A jury of experts picks the top 10."
       >
         <div className="flex flex-col items-start gap-4">
           <ReelFormStatus />
@@ -67,7 +67,7 @@ export default function BestReelPage() {
           <Reveal className="card mt-6 p-6"><ScoreBars /></Reveal>
           <p className="mt-4 text-[14px] text-light-text-muted">
             The jury marks every valid reel out of 70. The top 50 get up to 30 more marks for shares, saves and comments. The
-            jury picks the final top 3 from the top 10. Fake likes or fake followers remove the reel from the contest.
+            jury picks the final top 10. Fake likes or fake followers remove the reel from the contest.
           </p>
         </div>
         <div>
@@ -86,7 +86,7 @@ export default function BestReelPage() {
       </section>
 
       <section className="container-x mt-20">
-        <SectionHeading eyebrow="Prizes" title="Top 3 reels win" />
+        <SectionHeading eyebrow="Prizes" title="Top 10 reels win" />
         <div className="mt-8"><PrizeCards track="Best Reel" /></div>
         <Reveal className="mt-8">
           <Link href="/best-reel/submit" className="btn-primary"><Film size={18} /> Submit your reel</Link>

@@ -7,8 +7,8 @@ import { useNow } from '@/components/fx/hooks';
 import { cn } from '@/lib/cn';
 import { AGE_BAND } from '@/config/content';
 
-// Closing instant: 15 Jan 2027, 11:59:59 pm IST (overridden by the backend).
-export const DEFAULT_END = '2027-01-15T23:59:59+05:30';
+// Closing instant: 28 Feb 2027, 11:59:59 pm IST (overridden by the backend).
+export const DEFAULT_END = '2027-02-28T23:59:59+05:30';
 
 let cache = { at: 0, promise: null };
 const loadSummary = () => {
@@ -52,7 +52,7 @@ export function Countdown({ endAt = DEFAULT_END, light = true }) {
   const now = useNow(1000);
   if (now == null) return <div className="h-[66px]" aria-hidden="true" />;
   const ms = Math.max(0, new Date(endAt || DEFAULT_END).getTime() - now);
-  if (ms === 0) return <p className="text-[15px] font-semibold text-white">Entries have closed. Winners on 26 Jan.</p>;
+  if (ms === 0) return <p className="text-[15px] font-semibold text-white">Entries have closed. Winners are announced after verification.</p>;
   const d = Math.floor(ms / 86400000);
   const h = Math.floor((ms % 86400000) / 3600000);
   const m = Math.floor((ms % 3600000) / 60000);

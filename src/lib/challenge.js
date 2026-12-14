@@ -13,19 +13,34 @@ export const SAFETY_LINE =
   'Skill for All is 100% free. Ladli Foundation never asks for money, OTP or bank details.';
 
 export const FALLBACK = {
-  reelPrize: 31000,
-  ambassadorPrize: 51000,
+  reelPrize: 20000,
+  ambassadorPrize: 100000,
   consentAgeBelow: 18,
   reviewDays: 3,
   levels: [
-    { key: 'starter', name: 'Impact Starter', min: 100, reward: 'Digital badge, and your name on the Impact Wall on the website' },
-    { key: 'volunteer', name: 'Impact Volunteer', min: 500, reward: 'Impact Certificate and Volunteering Certificate, by email as PDFs' },
-    { key: 'leader', name: 'Impact Leader', min: 1000, reward: 'Featured in the weekly Impact Ambassadors post' },
-    { key: 'champion', name: 'Impact Champion', min: 2000, reward: 'Letter of Recommendation from Ladli Foundation Trust, by email' },
-    { key: 'hero', name: 'Impact Hero', min: 3500, reward: 'Media feature and awards event invitation. The first 20 to reach this level get ₹2,100 after verification' },
+    { key: 'starter', name: 'Impact Starter', min: 10, reward: 'Digital badge, and your name on the Impact Wall on the website' },
+    { key: 'volunteer', name: 'Impact Volunteer', min: 100, reward: 'Impact Certificate and Volunteering Certificate, by email as PDFs' },
+    { key: 'leader', name: 'Impact Leader', min: 500, reward: 'Featured in the weekly Impact Ambassadors post' },
+    { key: 'champion', name: 'Impact Champion', min: 1000, reward: 'Letter of Recommendation from Ladli Foundation Trust, by email' },
+    { key: 'hero', name: 'Impact Hero', min: 2000, reward: 'Media feature and awards event invitation' },
   ],
-  rankMinimum: 5000,
+  rankMinimum: 3000,
 };
+
+// Cash prizes, ranks 1–10 (final prize table, 12 Dec 2026).
+// Impact Ambassador ₹2,25,000 in all; Best Reel ₹50,000 in all;
+// Teach for Impact ₹2,25,000 in all (spec of 14 Dec 2026).
+export const PRIZE_LADDER = {
+  ambassador: [100000, 45000, 25000, 15000, 10000, 8000, 7000, 6000, 5000, 4000],
+  reel: [20000, 10000, 6000, 4000, 3000, 2500, 1500, 1000, 1000, 1000],
+  teacher: [100000, 45000, 25000, 15000, 10000, 8000, 7000, 6000, 5000, 4000],
+};
+// Teach for Impact: verified students a teacher needs for each prize rank.
+// If no one reaches a rank's minimum, that prize is not given. Fallback
+// only: the backend's teacherPrizes (admin settings) win when loaded.
+export const TEACHER_MINIMUMS = [3000, 2500, 2000, 1500, 1000, 500, 250, 100, 0, 0];
+export const TEACHER_CERTIFICATE_MIN = 10;
+export const prizeTotal = (track) => PRIZE_LADDER[track].reduce((a, b) => a + b, 0);
 
 export const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 export const num = (n) => Number(n || 0).toLocaleString('en-IN');
@@ -64,7 +79,7 @@ export function stageIndex(me) {
   return 4;
 }
 
-// ── Best Reel starter kit ──────────────────────────────────────────────────
+// ── Best Reel ──────────────────────────────────────────────────────────────
 
 export const REEL_MARKS = [
   { label: 'How clearly it explains Skillforall', marks: 25 },
@@ -73,50 +88,6 @@ export const REEL_MARKS = [
   { label: 'Captions, easy to read', marks: 10 },
   { label: 'Engagement: shares, saves and comments (top 50 reels)', marks: 30 },
 ];
-
-export const REEL_HOOKS = [
-  'Roz 100 reels dekhte ho. Ek banao, ₹31,000 jeeto.',
-  'I learnt Adobe for free on my phone. Here is what I made in a week.',
-  'Nobody told me a free Adobe certificate was this easy to get.',
-  'POV: you finally have a certificate to put on LinkedIn.',
-  'Ek certificate. Zero fees. Bas phone aur 20 minute roz.',
-  'Before: no design skills. After: this.',
-];
-
-// Three script shapes for a 50–90 second reel.
-export const REEL_SCRIPTS = [
-  {
-    title: 'Before and after',
-    beats: [
-      '0–5s: the hook, on screen and spoken.',
-      '5–25s: what you couldn’t do before, and why you started.',
-      '25–60s: screen-record Skillforall: the course, a lesson, the assessment.',
-      '60–80s: show what you made and your certificate.',
-      'Last 5s: “Free hai. Link bio mein.” Show your referral code if you have one.',
-    ],
-  },
-  {
-    title: 'A day of learning',
-    beats: [
-      '0–5s: “20 minutes a day. That’s it.”',
-      '5–40s: quick cuts of you learning on your phone: bus, canteen, home.',
-      '40–70s: the thing you made with Adobe Express, step by step.',
-      '70–90s: your certificate on screen, and how to sign up.',
-    ],
-  },
-  {
-    title: 'Teach one trick',
-    beats: [
-      '0–5s: “One Adobe Express trick I learnt for free.”',
-      '5–60s: teach it on screen, with captions.',
-      '60–80s: where you learnt it: Skillforall, free, with a certificate.',
-      'Last 5s: ask viewers to save and share.',
-    ],
-  },
-];
-
-// Free Adobe Express templates (search "reel" there).
-export const REEL_TEMPLATES_URL = 'https://www.adobe.com/express/templates/';
 
 export const REEL_CHECKLIST = [
   'One reel per person, solo entries only.',
@@ -129,7 +100,7 @@ export const REEL_CHECKLIST = [
   'Keep it public until results are announced.',
 ];
 
-// ── Impact Ambassador toolkit ──────────────────────────────────────────────
+// ── Impact Ambassador ──────────────────────────────────────────────────────
 
 export const FAIR_PLAY = [
   'Each person counts once, with their own mobile number and email.',
@@ -137,15 +108,6 @@ export const FAIR_PLAY = [
   'Never pay, or promise money or a share of a prize, to anyone for signing up.',
   'Never ask anyone for money, OTP or bank details.',
   'Many sign-ups from one phone or network are checked. In a class or lab, keep the date and place of the session.',
-];
-
-export const SKILL_HOUR_STEPS = [
-  { title: 'Book a room and a time', body: 'One class, one hour. A classroom, a computer lab, a hostel common room or a video call all work.' },
-  { title: 'Ask everyone to bring a phone', body: 'Each person needs their own phone with their own mobile number and email.' },
-  { title: 'Register together (10 min)', body: 'Show your QR code on the screen or print the poster. Everyone signs up with your link so your code is filled in.' },
-  { title: 'Start the first lesson together (30 min)', body: 'Pick a course (most people start with the Adobe Express Crash Course) and watch the first lessons together.' },
-  { title: 'Make something (15 min)', body: 'Let everyone try one thing in Adobe Express. This is what keeps them coming back.' },
-  { title: 'Set the goal (5 min)', body: 'They count for you only when they earn their certificate. Agree on a date to finish, and make a WhatsApp group to remind each other.' },
 ];
 
 // `origin` is the Skillforall site (where learners study), not this one.

@@ -5,17 +5,29 @@ const data = (r) => r.data?.data;
 // Public
 export const fetchSummary = () => apiClient.get('/impact/summary').then(data);
 export const fetchLeaderboard = () => apiClient.get('/impact/leaderboard').then(data);
+export const fetchTeacherLeaderboard = () => apiClient.get('/impact/teachers/leaderboard').then(data);
 export const fetchInvite = (code) => apiClient.get(`/impact/invite/${encodeURIComponent(code)}`).then(data);
 
 // Logged-in ambassador
 export const fetchMyImpact = () => apiClient.get('/impact/me').then(data);
 // Stage 4 of the journey: 'reel' | 'ambassador'. Returns the fresh /impact/me.
 export const choosePath = (path) => apiClient.post('/impact/me/paths', { path }).then(data);
-// { parentPhone?: '10 digits', language?: 'en'|'hi', whatsappOptIn?: bool }
+// { parentPhone?: '10 digits', language?: 'en'|'hi' }
 // → { consentRequested, summary }
 export const savePreferences = (body) => apiClient.patch('/impact/me/preferences', body).then(data);
 export const fetchMyReferrals = (page = 1) =>
   apiClient.get('/impact/me/referrals', { params: { page, limit: 20 } }).then(data);
+
+// Teach for Impact (teacher accounts)
+export const fetchTeacherMe = () => apiClient.get('/impact/teacher/me').then(data);
+export const updateTeacher = (body) => apiClient.patch('/impact/teacher/me', body).then(data);
+export const fetchTeacherStudents = (page = 1) =>
+  apiClient.get('/impact/teacher/me/students', { params: { page, limit: 20 } }).then(data);
+export const uploadTeacherIdProof = (file) => {
+  const form = new FormData();
+  form.append('file', file);
+  return apiClient.post('/impact/teacher/me/id-proof', form, { timeout: 60000 }).then(data);
+};
 
 // Best Reel entry
 export const fetchMyReel = () => apiClient.get('/impact/reels/me').then(data);
@@ -53,7 +65,8 @@ export const adminUpdateSettings = (body) => apiClient.patch('/impact/admin/sett
 export const adminRebuild = () => apiClient.post('/impact/admin/rebuild').then(data);
 export const adminFlags = (params) => apiClient.get('/impact/admin/flags', { params }).then(data);
 export const adminReviewFlag = (body) => apiClient.post('/impact/admin/flags/review', body).then(data);
-export const adminVerification = () => apiClient.get('/impact/admin/verification').then(data);
+// track: 'ambassador' (default) | 'teacher'
+export const adminVerification = (track) => apiClient.get('/impact/admin/verification', { params: { track } }).then(data);
 export const adminDrawSample = (body = {}) => apiClient.post('/impact/admin/verification/sample', body).then(data);
 export const adminSampleFor = (userId) => apiClient.get(`/impact/admin/verification/${userId}`).then(data);
 export const adminRecordCall = (id, body) => apiClient.patch(`/impact/admin/verification/rows/${id}`, body).then(data);
@@ -63,6 +76,18 @@ export const adminListWinners = () => apiClient.get('/impact/admin/winners').the
 export const adminCreateWinner = (body) => apiClient.post('/impact/admin/winners', body).then(data);
 export const adminUpdateWinner = (id, body) => apiClient.patch(`/impact/admin/winners/${id}`, body).then(data);
 export const adminDeleteWinner = (id) => apiClient.delete(`/impact/admin/winners/${id}`).then(data);
+export const adminListTeachers = (params) => apiClient.get('/impact/admin/teachers', { params }).then(data);
+export const adminSetTeacherStatus = (userId, body) => apiClient.patch(`/impact/admin/teachers/${userId}`, body).then(data);
+export const adminTeacherPrizeSuggestions = () => apiClient.get('/impact/admin/teachers/prize-suggestions').then(data);
+// Opens the optional ID proof in a new tab (needs the bearer token).
+export const adminOpenTeacherIdProof = async (userId) => {
+  const tab = window.open('', '_blank');
+  const res = await apiClient.get(`/impact/admin/teachers/${userId}/id-proof`, { responseType: 'blob' });
+  const url = URL.createObjectURL(res.data);
+  if (tab) tab.location.href = url;
+  else window.location.href = url;
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};
 export const adminListReels = (params) => apiClient.get('/impact/admin/reels', { params }).then(data);
 export const adminScoreReel = (id, body) => apiClient.patch(`/impact/admin/reels/${id}`, body).then(data);
 
@@ -78,6 +103,7 @@ export const adminDownloadCsv = async (path, filename) => {
 };
 
 // Auth (same backend as skillforall.org)
+// Teacher sign-up now happens on the main site (unified signup).
 export const login = (email, password) =>
   apiClient.post('/auth/login', { email, password }).then((r) => r.data);
 export const logout = () => apiClient.post('/auth/logout').then((r) => r.data);

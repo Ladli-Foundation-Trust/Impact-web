@@ -1,18 +1,18 @@
 'use client';
 
 // Best Reel on the Impact dashboard (journey stage B1–B8): the entry and its
-// status (with the entry ID and share buttons), the starter kit, hooks, rules
-// and the reel leaderboard. The entry form itself is /best-reel/submit.
-// Section ids are the ones message links use: #entry #share #starter-kit
-// #hooks #rules #leaderboard.
+// status (with the entry ID and share buttons), how reels are judged (marks,
+// hashtags, prizes), rules and the reel leaderboard. The entry form itself is /best-reel/submit.
+// Section ids are the ones message links use: #entry #share #judging
+// #rules #reel-leaderboard.
 
 import Link from 'next/link';
 import {
-  AlertTriangle, CheckCircle2, Clapperboard, ExternalLink, Film, Hash, Lightbulb, ListChecks, Send, Share2, Trophy,
+  AlertTriangle, CheckCircle2, Clapperboard, ExternalLink, Film, Hash, ListChecks, Send, Share2, Trophy,
 } from 'lucide-react';
 import { CopyButton, Section } from '@/components/journey/Kit';
 import {
-  HASHTAGS, INSTAGRAM_HANDLE, REEL_CHECKLIST, REEL_HOOKS, REEL_MARKS, REEL_SCRIPTS, REEL_TEMPLATES_URL,
+  HASHTAGS, INSTAGRAM_HANDLE, PRIZE_LADDER, REEL_CHECKLIST, REEL_MARKS,
   campaignOf, fmtDate, inr, shareUrls,
 } from '@/lib/challenge';
 import { cn } from '@/lib/cn';
@@ -82,7 +82,7 @@ export default function ReelKit({ me, reel, reelError, board }) {
   const blocked = me.consent?.ok === false
     ? 'Your parent’s consent is needed before you can enter. See the box at the top of this page.'
     : reel && reel.ageEligible === false
-      ? `Best Reel is for entrants aged ${reel.ageMin} to ${reel.ageMax} on 8 Dec 2026. Check the date of birth on your Skillforall profile.`
+      ? `Best Reel is for entrants aged ${reel.ageMin} to ${reel.ageMax} on 15 Dec 2026. Check the date of birth on your Skillforall profile.`
       : formState === 'upcoming'
         ? `The entry form opens on ${fmtDate(reel.form.opensAt)}. Make your reel now!`
         : formState === 'closed'
@@ -98,7 +98,7 @@ export default function ReelKit({ me, reel, reelError, board }) {
           One 50 to 90 second reel. Win up to {inr(campaign.reelPrize)}.
         </h2>
         <ol className="mt-4 grid gap-2 text-[13px] sm:grid-cols-4">
-          {['Open the starter kit', 'Post it publicly with the hashtags', 'Submit the link + certificate no.', 'Keep it public and share it'].map((s, i) => (
+          {['Make a 50 to 90 second reel', 'Post it publicly with the hashtags', 'Submit the link + certificate no.', 'Keep it public and share it'].map((s, i) => (
             <li key={s} className="flex items-center gap-2 rounded-[10px] bg-white/10 px-3 py-2">
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-bold text-primary-dark">{i + 1}</span>
               {s}
@@ -124,7 +124,7 @@ export default function ReelKit({ me, reel, reelError, board }) {
         ) : null}
       </Section>
 
-      <Section id="starter-kit" icon={Clapperboard} title="Reel starter kit" subtitle="Script ideas, free templates, hashtags and the judging marks.">
+      <Section id="judging" icon={Clapperboard} title="How reels are judged" subtitle="The jury marks, hashtags and cash prizes.">
         <div className="grid gap-4 lg:grid-cols-2">
           <div>
             <p className="mb-2 text-[13px] font-bold text-light-text">How the jury marks it (100)</p>
@@ -141,37 +141,19 @@ export default function ReelKit({ me, reel, reelError, board }) {
               <p className="mt-1 text-[13px] text-light-text">{HASHTAGS.join(' ')} · tag {INSTAGRAM_HANDLE}</p>
               <CopyButton text={`${HASHTAGS.join(' ')} ${INSTAGRAM_HANDLE}`} label="Copy" className="mt-2" />
             </div>
-            <a
-              href={REEL_TEMPLATES_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline"
-            >
-              Free Adobe Express templates (search “reel”) <ExternalLink size={13} />
-            </a>
           </div>
-          <div className="space-y-3">
-            {REEL_SCRIPTS.map((s) => (
-              <div key={s.title} className="rounded-[12px] border border-light-border p-3">
-                <p className="text-[13px] font-bold text-light-text">Script: {s.title}</p>
-                <ul className="mt-1.5 space-y-1">
-                  {s.beats.map((b) => <li key={b} className="text-[12px] leading-snug text-light-text-muted">{b}</li>)}
-                </ul>
-              </div>
-            ))}
+          <div>
+            <p className="mb-2 text-[13px] font-bold text-light-text">Cash prizes, top 10 reels</p>
+            <ol className="space-y-1">
+              {PRIZE_LADDER.reel.map((amt, i) => (
+                <li key={i} className="flex items-center justify-between rounded-[10px] bg-light-surface px-3 py-1.5 text-[13px] text-light-text">
+                  <span className="font-semibold">#{i + 1}</span>
+                  <span className="font-bold">{inr(amt)}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
-      </Section>
-
-      <Section id="hooks" icon={Lightbulb} title="Hooks to start with" subtitle="The first 3 seconds decide if people keep watching.">
-        <ul className="space-y-2">
-          {REEL_HOOKS.map((h) => (
-            <li key={h} className="flex items-center justify-between gap-3 rounded-[12px] bg-light-surface px-3 py-2.5">
-              <span className="text-[14px] font-medium text-light-text">“{h}”</span>
-              <CopyButton text={h} />
-            </li>
-          ))}
-        </ul>
       </Section>
 
       <Section id="rules" icon={ListChecks} title="Rules checklist">

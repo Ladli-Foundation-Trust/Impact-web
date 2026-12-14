@@ -2,13 +2,15 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  AmbassadorBoard, HeroRace, Podium, ReelBoard, UpdatedAt, WeeklyBoard, useLeaderboard,
+  AmbassadorBoard, Podium, ReelBoard, UpdatedAt, WeeklyBoard, useLeaderboard,
 } from '@/components/Leaderboards';
+import TeacherBoard from '@/components/teachers/TeacherBoard';
 import { cn } from '@/lib/cn';
 
 const TABS = [
   { key: 'ambassadors', label: 'Impact Ambassadors' },
   { key: 'reels', label: 'Reels' },
+  { key: 'teachers', label: 'Teachers' },
   { key: 'week', label: 'This week' },
 ];
 
@@ -47,12 +49,12 @@ export default function LeaderboardTabs() {
           <>
             {ambassadors.length > 0 && <div className="card px-4 pb-0 pt-8"><Podium rows={ambassadors} /></div>}
             <AmbassadorBoard rows={ambassadors} loading={loading} from={ambassadors.length > 0 ? 3 : 0} />
-            <HeroRace heroes={data?.heroes} />
           </>
         )}
         {tab === 'reels' && <ReelBoard rows={data?.reels} loading={loading} />}
         {tab === 'week' && <WeeklyBoard week={data?.week} loading={loading} />}
-        <UpdatedAt at={data?.builtAt} />
+        {tab === 'teachers' && <TeacherBoard limit={100} />}
+        {tab !== 'teachers' && <UpdatedAt at={data?.builtAt} />}
       </div>
     </div>
   );

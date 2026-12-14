@@ -46,12 +46,12 @@ function FlagCard({ flag, onReviewed }) {
           <div>
             <p className="text-[15px] font-bold text-light-text">
               {flag.kind === 'ip'
-                ? `${flag.count} learners signed up from one network (${flag.ip})`
+                ? `${flag.count} ${flag.track === 'teacher' ? 'students of a teacher' : 'learners'} signed up from one network (${flag.ip})`
                 : `Course finished in ${flag.minutes} minute${flag.minutes === 1 ? '' : 's'}`}
             </p>
             {flag.kind === 'ip' && (
               <p className="text-[13px] text-light-text-muted">
-                Ambassadors: {flag.ambassadors.map((a) => `${a.code} (${a.n})`).join(', ')}
+                {flag.track === 'teacher' ? 'Teachers' : 'Ambassadors'}: {flag.ambassadors.map((a) => `${a.code} (${a.n})`).join(', ')}
               </p>
             )}
           </div>

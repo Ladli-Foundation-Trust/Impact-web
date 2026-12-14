@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, BookOpen, ChevronDown, Film, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, Film, GraduationCap, Users } from 'lucide-react';
 import adobeLogo from '@/assets/adobeLogo.png';
-import { COURSES, DATES, PRIZE_POOL, STEPS, TRACKS, faqFor } from '@/config/content';
+import { COURSES, PRIZE_POOL, STEPS, TRACKS, faqFor } from '@/config/content';
 import { coursesUrl, registerUrl } from '@/config/site';
 import { getAgeBand } from '@/lib/campaign';
 import { LevelLadder, PrizeCards, SafetyNote, SectionHeading, TrustStrip } from '@/components/Blocks';
@@ -20,10 +20,11 @@ import { BrandTag, Mark, Swoosh } from '@/components/fx/Highlight';
 // Re-render at most every 60 s so the age band follows /admin/settings.
 export const revalidate = 60;
 
-const TRACK_ICONS = { ambassador: Users, reel: Film };
+const TRACK_ICONS = { ambassador: Users, reel: Film, teacher: GraduationCap };
 const TRACK_TONES = {
   ambassador: 'bg-primary text-white',
   reel: 'bg-accent text-white',
+  teacher: 'bg-amber text-white',
 };
 
 export default async function HomePage() {
@@ -69,12 +70,12 @@ export default async function HomePage() {
       <section className="container-x mt-24">
         <SectionHeading
           eyebrow="Then choose your path"
-          title="Two ways to win"
+          title="Three ways to win"
           highlight="win"
           highlightTone="pink"
-          intro="Once you are certified, your dashboard shows two cards: Make my reel and Become an Impact Ambassador. Pick one or both. One reel can even carry your referral code."
+          intro="Learners: once you are certified, pick Make my reel, Become an Impact Ambassador, or both. Teachers: sign up as a teacher and skill your students with your class code."
         />
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
           {TRACKS.map((t, i) => {
             const Icon = TRACK_ICONS[t.key];
             return (
@@ -116,8 +117,8 @@ export default async function HomePage() {
       <section className="container-x mt-24">
         <SectionHeading
           eyebrow="The Impact ladder"
-          title="Skill 100. Skill 1,000. Skill 3,500. Get honoured by Ladli Foundation."
-          highlight="Skill 3,500."
+          title="Skill 10. Skill 500. Skill 2,000. Get honoured by Ladli Foundation."
+          highlight="Skill 2,000."
           intro="Rewards stack: each level keeps everything from the levels below it."
         />
         <div className="mt-10"><LevelLadder /></div>
@@ -130,7 +131,7 @@ export default async function HomePage() {
           title="Who is skilling the most people?"
           highlight="the most people"
           highlightTone="pink"
-          intro={`Official top-10 lists are posted every Monday from ${DATES.firstLeaderboard}.`}
+          intro="Counts update every few minutes. The top 10 in each track win cash."
         />
         <div className="mt-10"><HomeLeaderboards /></div>
       </section>
@@ -173,7 +174,7 @@ export default async function HomePage() {
 
       {/* Timeline */}
       <section className="container-x mt-24">
-        <SectionHeading eyebrow="Key dates" title="8 Dec 2026 to 26 Jan 2027" />
+        <SectionHeading eyebrow="Key dates" title="15 Dec 2026 to 28 Feb 2027" />
         <div className="mt-10"><Timeline /></div>
       </section>
 

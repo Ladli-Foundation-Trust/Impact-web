@@ -108,7 +108,7 @@ export function DocumentsSection({ previewCount = null }) {
       <p className="mt-1 text-[13px] text-light-text-muted">
         {docs.released
           ? 'Issued on your verified count. Download and add them to your resume.'
-          : 'Issued digitally after final verification (after 22 Jan 2027). Here is what you are on track for.'}
+          : 'Issued digitally after final verification. Here is what you are on track for.'}
       </p>
       <ul className="mt-4 space-y-2">
         {docs.items.map((item) => (

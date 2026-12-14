@@ -1,4 +1,4 @@
-import { ChevronDown, Film, Scale, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Film, GraduationCap, Scale, ShieldCheck } from 'lucide-react';
 import { faqFor, rulesFor } from '@/config/content';
 import { OFFICIAL } from '@/config/site';
 import { getAgeBand } from '@/lib/campaign';
@@ -17,6 +17,7 @@ export default async function RulesPage() {
     { id: 'general', title: 'General rules', Icon: Scale, items: RULES.general },
     { id: 'referral', title: 'Referral and fair-play rules', Icon: ShieldCheck, items: RULES.referral },
     { id: 'reel', title: 'Reel rules', Icon: Film, items: RULES.reel },
+    { id: 'teachers', title: 'Teach for Impact rules', Icon: GraduationCap, items: RULES.teacher },
   ];
   return (
     <>

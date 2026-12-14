@@ -115,8 +115,18 @@ function AmbassadorCalls({ amb, onChanged, isAdmin }) {
   );
 }
 
+const TRACK_TABS = [
+  { key: 'ambassador', label: 'Impact Ambassadors', intro: "Call a random 10% of each top-50 ambassador's learners. A learner who can't confirm is removed. If more than 1 in 5 sampled learners can't confirm, review the ambassador's whole count.", draw: 'Draw samples for top 50' },
+  { key: 'teacher', label: 'Teachers', intro: "Call a random 5% of each top-10 teacher's students. A student who can't confirm is removed. If more than 1 in 5 can't confirm, review the teacher (suspend them from Admin → Teachers if it is fraud).", draw: 'Draw samples for top 10' },
+];
+
 export default function VerificationAdmin() {
   const { user } = useAuth();
+  const [track, setTrack] = useState('ambassador');
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('track') === 'teacher') setTrack('teacher');
+  }, []);
+  const tab = TRACK_TABS.find((t) => t.key === track);
   const [list, setList] = useState(null);
   const [open, setOpen] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -124,20 +134,21 @@ export default function VerificationAdmin() {
 
   const load = useCallback(async () => {
     try {
-      const { ambassadors } = await adminVerification();
+      setList(null);
+      const { ambassadors } = await adminVerification(track);
       setList(ambassadors);
     } catch (e) {
       setMsg({ error: e.message });
     }
-  }, []);
+  }, [track]);
   useEffect(() => { load(); }, [load]);
 
   const draw = async (userId) => {
     setBusy(userId || 'all');
     setMsg({});
     try {
-      const { added } = await adminDrawSample(userId ? { userId } : {});
-      setMsg({ ok: added ? `${added} learners added to the call list.` : 'Samples are already at 10%.' });
+      const { added } = await adminDrawSample(userId ? { userId, track } : { track });
+      setMsg({ ok: added ? `${added} learners added to the call list.` : 'Samples are already full.' });
       await load();
     } catch (e) {
       setMsg({ error: e.message });
@@ -149,12 +160,26 @@ export default function VerificationAdmin() {
   return (
     <AdminPage
       title="Verification calls"
-      intro="Call a random 10% of each top-50 ambassador's learners. A learner who can't confirm is removed. If more than 1 in 5 sampled learners can't confirm, review the ambassador's whole count."
-      actions={<Busy on={busy === 'all'} onClick={() => draw()}><Dices size={14} /> Draw samples for top 50</Busy>}
+      intro={tab.intro}
+      actions={<Busy on={busy === 'all'} onClick={() => draw()}><Dices size={14} /> {tab.draw}</Busy>}
     >
+      <div className="mb-4 inline-flex rounded-full bg-light-surface p-1" role="tablist" aria-label="Track">
+        {TRACK_TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={track === t.key}
+            onClick={() => { setTrack(t.key); setOpen(null); setMsg({}); }}
+            className={cn('rounded-full px-4 py-2 text-[13px] font-semibold', track === t.key ? 'bg-white text-primary shadow-sm' : 'text-light-text-muted')}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
       <Msg {...msg} />
       {!list ? <Loading /> : list.length === 0 ? (
-        <p className="text-[14px] text-light-text-muted">No ranked ambassadors yet.</p>
+        <p className="text-[14px] text-light-text-muted">No ranked {track === 'teacher' ? 'teachers' : 'ambassadors'} yet.</p>
       ) : (
         <ul className="card mt-4 divide-y divide-light-border overflow-hidden">
           {list.map((a) => (

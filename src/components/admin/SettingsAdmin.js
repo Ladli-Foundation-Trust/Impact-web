@@ -30,12 +30,14 @@ const INT_FIELDS = [
   { key: 'consentAgeBelow', label: 'Parent consent below age' },
   { key: 'rankMinimum', label: 'National Ambassador (rank 1) needs' },
   { key: 'heroThreshold', label: 'Impact Hero at' },
-  { key: 'heroCount', label: 'Impact Hero cash for first' },
+  { key: 'heroCount', label: 'Impact Hero race spots' },
   { key: 'leaderboardSize', label: 'Leaderboard size' },
   { key: 'volunteerHoursPerPerson', label: 'Volunteer hours per person' },
   { key: 'reelPrize', label: 'Best Reel top prize (₹)' },
   { key: 'ambassadorPrize', label: 'Ambassador top prize (₹)' },
   { key: 'reviewDays', label: 'Days to review a reel entry' },
+  { key: 'teacherCertificateMin', label: 'Teacher Impact Certificate at (students)' },
+  { key: 'teacherLeaderboardSize', label: 'Teacher leaderboard size' },
 ];
 const TEXT_FIELDS = [{ key: 'eventVenue', label: 'Awards event venue' }];
 
@@ -55,6 +57,7 @@ export default function SettingsAdmin() {
       ...Object.fromEntries(INT_FIELDS.map((f) => [f.key, String(settings[f.key] ?? '')])),
       ...Object.fromEntries(TEXT_FIELDS.map((f) => [f.key, settings[f.key] || ''])),
       levels: settings.levels.map((l) => ({ ...l, min: String(l.min) })),
+      teacherPrizes: (settings.teacherPrizes || []).map((p) => ({ amount: String(p.amount), min: String(p.min || 0) })),
     });
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -82,6 +85,11 @@ export default function SettingsAdmin() {
     for (const f of INT_FIELDS) patch[f.key] = form[f.key] === '' ? NaN : Number(form[f.key]);
     for (const f of TEXT_FIELDS) patch[f.key] = form[f.key].trim();
     patch.levels = form.levels.map((l) => ({ key: l.key, name: l.name, min: Number(l.min), reward: l.reward }));
+    patch.teacherPrizes = form.teacherPrizes.map((p) => ({ amount: Number(p.amount), min: Number(p.min || 0) }));
+    if (patch.teacherPrizes.some((p) => Number.isNaN(p.amount) || Number.isNaN(p.min))) {
+      setMsg({ error: 'Fill in every Teach for Impact prize with numbers.' });
+      return;
+    }
     const optional = new Set(DATE_FIELDS.filter((f) => f.optional).map((f) => f.key));
     if (Object.entries(patch).some(([k, v]) => (v === null && !optional.has(k)) || Number.isNaN(v))) {
       setMsg({ error: 'Fill in every field with a valid value.' });
@@ -122,8 +130,8 @@ export default function SettingsAdmin() {
           <div className="card p-5">
             <p className="text-[15px] font-bold text-light-text">Publish results</p>
             <p className="mt-1 text-[13px] text-light-text-muted">
-              Shows winners on the Hall of Fame and to winners on their dashboard, and notifies every winner by email. Do this after
-              verification (from 23 Jan).
+              Shows winners on the Hall of Fame and to winners on their dashboard, and notifies every winner by email. Teachers also get
+              their result message. Do this after verification.
             </p>
             <p className="mt-3 text-[14px] font-semibold">{s.resultsPublished ? '✅ Published' : 'Not published'}</p>
             {isAdmin && (
@@ -190,6 +198,23 @@ export default function SettingsAdmin() {
                   }} />
                   <input aria-label="Reward" className={inputCls} value={l.reward} onChange={(e) => {
                     const levels = [...form.levels]; levels[i] = { ...l, reward: e.target.value }; setForm({ ...form, levels });
+                  }} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="text-[13px] font-semibold text-light-text">Teach for Impact prizes</p>
+            <p className="text-[12px] text-light-text-muted">Rank → cash (₹) and the minimum verified students needed. A rank nobody meets is not awarded.</p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {form.teacherPrizes.map((p, i) => (
+                <div key={i} className="grid grid-cols-[60px_1fr_1fr] items-center gap-2">
+                  <span className="text-[13px] font-semibold text-light-text">Rank {i + 1}</span>
+                  <input aria-label={`Rank ${i + 1} cash`} type="number" min={0} className={inputCls} value={p.amount} onChange={(e) => {
+                    const teacherPrizes = [...form.teacherPrizes]; teacherPrizes[i] = { ...p, amount: e.target.value }; setForm({ ...form, teacherPrizes });
+                  }} />
+                  <input aria-label={`Rank ${i + 1} minimum students`} type="number" min={0} className={inputCls} value={p.min} onChange={(e) => {
+                    const teacherPrizes = [...form.teacherPrizes]; teacherPrizes[i] = { ...p, min: e.target.value }; setForm({ ...form, teacherPrizes });
                   }} />
                 </div>
               ))}

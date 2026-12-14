@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {
-  ChevronRight, Download, Film, Loader2, PhoneCall, Settings, ShieldAlert, Trophy,
+  ChevronRight, Download, Film, GraduationCap, Loader2, PhoneCall, Settings, ShieldAlert, Trophy,
 } from 'lucide-react';
 import { adminDownloadCsv } from '@/api/impact';
 
@@ -11,15 +11,18 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 const TOOLS = [
   { href: '/admin/reels', Icon: Film, title: 'Best Reel jury', body: 'Watch entries, enter marks, accept or disqualify.' },
-  { href: '/admin/verification', Icon: PhoneCall, title: 'Verification calls', body: 'Call 10% of each top-50 ambassador’s learners.' },
+  { href: '/admin/teachers', Icon: GraduationCap, title: 'Teachers (Teach for Impact)', body: 'All teachers, counts, rank, ID proofs; suspend for fraud.' },
+  { href: '/admin/verification', Icon: PhoneCall, title: 'Verification calls', body: 'Ambassadors: 10% of top 50. Teachers: 5% of top 10.' },
   { href: '/admin/flags', Icon: ShieldAlert, title: 'Fair-play flags', body: 'Many signups from one network, courses finished too fast.' },
-  { href: '/admin/winners', Icon: Trophy, title: 'Winners', body: 'Add winners, track payout details and payments.' },
-  { href: '/admin/settings', Icon: Settings, title: 'Settings', body: 'Dates, age band, levels, publish results, release documents.' },
+  { href: '/admin/winners', Icon: Trophy, title: 'Winners', body: 'Teacher prize suggestions, add winners, payout details and payments.' },
+  { href: '/admin/settings', Icon: Settings, title: 'Settings', body: 'Dates, age band, levels, teacher prizes, publish results, release documents.' },
 ];
 
 const EXPORTS = [
   { path: 'ambassadors', file: 'impact-ambassadors', title: 'Ambassadors', body: 'Counts per referral code, rank, level, contact details, prize age eligibility.' },
-  { path: 'referrals', file: 'impact-referrals-all', title: 'All referrals', body: 'Every learner signed up with a code, with status and reason.' },
+  { path: 'referrals', file: 'impact-referrals-all', title: 'All referrals', body: 'Every learner signed up with a code (ambassador or teacher), with status and reason.' },
+  { path: 'teachers', file: 'teach-for-impact-teachers', title: 'Teachers', body: 'Every teacher: code, institution, counts, rank, contact details.' },
+  { path: 'referrals?track=teacher', file: 'teach-for-impact-students', title: 'Teachers’ students', body: 'Every student signed up with a teacher code, with status and reason.' },
   { path: 'reels', file: 'best-reel-entries', title: 'Reel entries', body: 'Jury sheet: links, certificates, marks and totals.' },
 ];
 
@@ -74,7 +77,7 @@ export default function AdminHome() {
           </div>
         ))}
         <div className="card p-5 sm:col-span-2">
-          <p className="text-[15px] font-bold text-light-text">One ambassador&apos;s learners (for verification calls)</p>
+          <p className="text-[15px] font-bold text-light-text">One ambassador&apos;s or teacher&apos;s learners (for verification calls)</p>
           <form
             className="mt-3 flex flex-col gap-2 sm:flex-row"
             onSubmit={(e) => {
@@ -85,7 +88,7 @@ export default function AdminHome() {
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="Referral code, e.g. AB12C"
+              placeholder="Referral or class code, e.g. AB12C or TFI-7K3P9Q"
               aria-label="Referral code"
               className="flex-1 rounded-[10px] border border-light-border px-3 py-2 text-[14px] uppercase tracking-wider outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />

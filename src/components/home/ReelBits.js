@@ -22,7 +22,7 @@ export function ReelFormStatus() {
       {open ? <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-accent" /> : <CalendarClock size={20} className="mt-0.5 shrink-0 text-accent" />}
       <p className="text-[14px] text-white">
         {closed ? (
-          <span className="font-bold">Entries have closed. Winners on 26 Jan.</span>
+          <span className="font-bold">Entries have closed. Winners are announced after verification.</span>
         ) : open ? (
           <><span className="font-bold">Entries are open</span> until {formatDate(closesAt || '2027-01-15T23:59:59+05:30')}, 11:59 pm.</>
         ) : (

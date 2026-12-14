@@ -1,16 +1,15 @@
 'use client';
 
 // Impact Ambassador tools on the dashboard (journey stage A1–A11): learners
-// with a copy-reminder for anyone still learning (#learners), message
-// templates (#templates), the Skill Hour kit (#skill-hour), the leaderboard
-// (#leaderboard) and fair play (#fair-play).
+// with a copy-reminder for anyone still learning (#learners), the
+// leaderboard (#leaderboard) and fair play (#fair-play).
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BellRing, CheckCircle2, MessagesSquare, Presentation, Scale, Share2, Trophy, Users } from 'lucide-react';
+import { BellRing, CheckCircle2, Scale, Share2, Trophy, Users } from 'lucide-react';
 import { fetchMyReferrals } from '@/api/impact';
 import { CopyButton, Section } from '@/components/journey/Kit';
-import { FAIR_PLAY, SKILL_HOUR_STEPS, inviteMessages, num, shareUrls } from '@/lib/challenge';
+import { FAIR_PLAY, inviteMessages, num, shareUrls } from '@/lib/challenge';
 import { MAIN_SITE_URL, inviteUrl } from '@/config/site';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -65,7 +64,7 @@ export function Learners({ code }) {
       {loading && !data ? <p className="text-[13px] text-light-text-muted">Loading…</p> : null}
       {data && data.total === 0 ? (
         <p className="rounded-[12px] bg-light-surface p-4 text-[14px] text-light-text">
-          No one has signed up with your link yet. Share it above, or run a Skill Hour: one class, one hour, everyone registers together.
+          No one has signed up with your link yet. Share it above with friends, classmates and family on WhatsApp.
         </p>
       ) : null}
       {stuck ? (
@@ -105,64 +104,6 @@ export function Learners({ code }) {
           <button type="button" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} className="font-semibold text-primary disabled:text-light-text-muted">Next</button>
         </div>
       ) : null}
-    </Section>
-  );
-}
-
-export function Templates({ code }) {
-  const link = inviteUrl(code);
-  const templates = inviteMessages(code, link, MAIN_SITE_URL).filter((m) => m.key !== 'reminder');
-  return (
-    <Section id="templates" icon={MessagesSquare} title="Message templates" subtitle="Copy, paste, send. Your link is already in them.">
-      <div className="grid gap-3 md:grid-cols-3">
-        {templates.map((t) => (
-          <div key={t.key} className="flex flex-col rounded-[12px] border border-light-border p-3">
-            <p className="text-[12px] font-bold uppercase tracking-wider text-light-text-muted">{t.label}</p>
-            <p className="mt-1.5 flex-1 whitespace-pre-line text-[13px] leading-relaxed text-light-text">{t.text}</p>
-            <div className="mt-3 flex gap-2">
-              <CopyButton text={t.text} />
-              {t.key === 'linkedin' ? (
-                <a
-                  href={shareUrls.linkedin(link)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full bg-[#0A66C2] px-3 py-1.5 text-[12px] font-bold text-white"
-                >
-                  <Share2 size={13} /> LinkedIn
-                </a>
-              ) : (
-                <WhatsAppButton text={t.text} />
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-export function SkillHour() {
-  return (
-    <Section
-      id="skill-hour"
-      icon={Presentation}
-      title="Skill Hour kit"
-      subtitle="The fastest way to skill people: one class, one hour, everyone registers together."
-    >
-      <ol className="grid gap-3 md:grid-cols-2">
-        {SKILL_HOUR_STEPS.map((s, i) => (
-          <li key={s.title} className="flex gap-3 rounded-[12px] bg-light-surface p-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-[12px] font-bold text-white">{i + 1}</span>
-            <span>
-              <span className="block text-[14px] font-bold text-light-text">{s.title}</span>
-              <span className="block text-[13px] leading-snug text-light-text-muted">{s.body}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-3 text-[13px] text-light-text-muted">
-        Tip: download your poster below in the “Instagram post” size and print it, or put your QR code on the projector.
-      </p>
     </Section>
   );
 }

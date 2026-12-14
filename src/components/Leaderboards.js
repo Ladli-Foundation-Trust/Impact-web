@@ -1,12 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Crown, Medal, Trophy } from 'lucide-react';
+import { Crown, Medal } from 'lucide-react';
 import { fetchLeaderboard } from '@/api/impact';
 import { formatNumber, timeAgo } from '@/lib/format';
 import { cn } from '@/lib/cn';
-import { useSummary } from '@/components/LiveStats';
-import { HERO_THRESHOLD } from '@/config/content';
 
 // One request shared by every section on a page (cached for a minute).
 let cache = { at: 0, promise: null };
@@ -176,7 +174,7 @@ export function WeeklyBoard({ week, loading }) {
             </>
           ) : (
             <p className="mt-3 text-[14px] text-light-text-muted">
-              {loading ? 'Loading…' : 'Announced every Monday from 14 Dec. This week’s race is on the right.'}
+              {loading ? 'Loading…' : 'Announced every week. This week’s race is on the right.'}
             </p>
           )}
         </div>
@@ -200,43 +198,11 @@ export function WeeklyBoard({ week, loading }) {
   );
 }
 
-export function HeroRace({ heroes }) {
-  const campaign = useSummary()?.campaign;
-  const total = campaign?.heroCount || 20;
-  const threshold = campaign?.heroThreshold || HERO_THRESHOLD;
-  const list = heroes || [];
-  return (
-    <div className="card p-5">
-      <p className="eyebrow flex items-center gap-1.5"><Trophy size={14} /> Impact Hero race · first {total} to skill {formatNumber(threshold)} win ₹2,100</p>
-      <div className="mt-4 grid grid-cols-10 gap-1.5" aria-label={`${list.length} of ${total} Impact Hero spots taken`}>
-        {Array.from({ length: total }).map((_, i) => (
-          <span
-            key={i}
-            title={list[i] ? list[i].name : 'Open'}
-            className={cn('h-3 rounded-full', list[i] ? 'bg-amber' : 'bg-light-surface')}
-          />
-        ))}
-      </div>
-      {list.length > 0 && (
-        <ol className="mt-4 grid gap-2 sm:grid-cols-2">
-          {list.map((h) => (
-            <li key={h.position} className="flex items-center gap-2 text-[14px]">
-              <RankBadge rank={h.position} />
-              <span className="font-semibold text-light-text">{h.name}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      <p className="mt-3 text-[12px] text-light-text-muted">{total - list.length} of {total} Impact Hero spots still open.</p>
-    </div>
-  );
-}
-
 export function UpdatedAt({ at }) {
   if (!at) return null;
   return (
     <p className="text-[12px] text-light-text-muted">
-      Provisional · updated {timeAgo(at)}. Final counts are set after verification (16–22 Jan).
+      Provisional · updated {timeAgo(at)}. Final counts are set after verification.
     </p>
   );
 }

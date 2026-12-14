@@ -27,13 +27,15 @@ export default function InviteLanding({ code }) {
 
   const { loading, invite } = state;
   const active = invite?.exists && invite.active;
+  const teacher = invite?.kind === 'teacher';
+  const shownCode = invite?.displayCode || invite?.referralCode;
   // An inactive or unknown code would be rejected on the main site, so send
   // those visitors to a plain signup instead.
   const signupHref = registerUrl(active ? invite.referralCode : undefined);
 
   const copyCode = async () => {
     try {
-      await navigator.clipboard.writeText(invite.referralCode);
+      await navigator.clipboard.writeText(invite.displayCode || invite.referralCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch { /* visible anyway */ }
@@ -52,16 +54,27 @@ export default function InviteLanding({ code }) {
             <Gift size={30} className="animate-float" />
           </span>
           <h1 className="mx-auto mt-6 max-w-3xl animate-pop text-[32px] font-extrabold leading-tight tracking-[-1px] sm:text-[46px]" style={{ animationDelay: '100ms' }}>
-            {loading ? 'You’re invited' : active ? `${invite.name} invited you to learn for free` : 'Learn a free Adobe course'}
+            {loading
+              ? 'You’re invited'
+              : active && teacher
+                ? 'Your teacher invited you to learn for free'
+                : active
+                  ? `${invite.name} invited you to learn for free`
+                  : 'Learn a free Adobe course'}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl animate-pop text-[16px] text-white/85" style={{ animationDelay: '180ms' }}>
             Skillforall by Ladli Foundation Trust: 6 free Adobe courses with a certificate. Learn on your phone, at your own pace.
           </p>
 
+          {!loading && active && teacher && (
+            <p className="mx-auto mt-5 max-w-xl animate-pop text-[16px] font-semibold text-white">
+              You are joining through {invite.name}{invite.institution ? `, ${invite.institution}` : ''}.
+            </p>
+          )}
           {!loading && active && (
             <div className="mx-auto mt-7 inline-flex animate-pop items-center gap-3 rounded-full border border-white/20 bg-white/10 py-2 pl-5 pr-2 backdrop-blur" style={{ animationDelay: '260ms' }}>
-              <span className="text-[14px] text-white/85">Referral code</span>
-              <span className="text-[20px] font-extrabold tracking-[0.18em]">{invite.referralCode}</span>
+              <span className="text-[14px] text-white/85">{teacher ? 'Class code' : 'Referral code'}</span>
+              <span className="text-[20px] font-extrabold tracking-[0.18em]">{shownCode}</span>
               <button type="button" onClick={copyCode} className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 hover:bg-white/25" aria-label="Copy code">
                 {copied ? <Check size={16} /> : <Copy size={16} />}
               </button>
@@ -70,7 +83,9 @@ export default function InviteLanding({ code }) {
           {!loading && invite?.exists && !invite.active && (
             <p className="mx-auto mt-7 flex max-w-lg items-start gap-2 rounded-xl bg-white/10 px-4 py-3 text-left text-[14px] text-white">
               <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber" />
-              {invite.name}&apos;s code isn&apos;t active yet. It starts working once they finish their own course and become an Impact Ambassador. You can still sign up and learn for free.
+              {teacher
+                ? 'This class code isn’t active right now. You can still sign up and learn for free.'
+                : <>{invite.name}&apos;s code isn&apos;t active yet. It starts working once they finish their own course and become an Impact Ambassador. You can still sign up and learn for free.</>}
             </p>
           )}
           {!loading && invite && !invite.exists && code && (

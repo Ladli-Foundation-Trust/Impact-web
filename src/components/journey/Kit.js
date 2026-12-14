@@ -2,7 +2,7 @@
 
 // Building blocks for the dashboard's journey sections (reel kit, ambassador
 // kit, posters). Each section has an id so message links can jump to it
-// (/dashboard?path=reel#hooks).
+// (/dashboard?path=reel#judging).
 
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
