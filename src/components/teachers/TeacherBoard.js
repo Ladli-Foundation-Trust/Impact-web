@@ -27,7 +27,6 @@ export function useTeacherBoard() {
 export default function TeacherBoard({ limit, highlightRank }) {
   const { loading, data, error } = useTeacherBoard();
   const rows = (data?.teachers || []).slice(0, limit || undefined);
-  const prizeFor = (rank) => data?.prizes?.find((p) => p.rank === rank);
 
   if (error) return <p className="text-[14px] text-danger">Couldn&apos;t load the teacher leaderboard. Please refresh.</p>;
   return (
@@ -48,7 +47,6 @@ export default function TeacherBoard({ limit, highlightRank }) {
         {rows.length ? (
           <ol className="divide-y divide-light-border">
             {rows.map((r) => {
-              const prize = r.rank <= 10 ? prizeFor(r.rank) : null;
               return (
                 <li key={`${r.rank}-${r.name}`} className={cn('flex items-center gap-3 px-4 py-3', highlightRank === r.rank && 'bg-primary/5')}>
                   <span className={cn('w-10 text-center text-[15px] font-extrabold', r.rank <= 3 ? 'text-amber' : 'text-primary')}>#{r.rank}</span>
@@ -58,7 +56,7 @@ export default function TeacherBoard({ limit, highlightRank }) {
                   </span>
                   <span className="text-right">
                     <span className="block text-[15px] font-bold text-light-text">{formatNumber(r.count)}</span>
-                    <span className="block text-[11px] text-light-text-muted">{prize ? `₹${prize.amount.toLocaleString('en-IN')} prize rank` : 'students'}</span>
+                    <span className="block text-[11px] text-light-text-muted">students</span>
                   </span>
                 </li>
               );
@@ -67,7 +65,7 @@ export default function TeacherBoard({ limit, highlightRank }) {
         ) : null}
       </div>
       <p className="text-[12px] text-light-text-muted">
-        Provisional: counts update every few minutes and are verified before results. Each prize rank also needs a minimum number of students.
+        Provisional: counts update every few minutes and are verified before results. Ranks are for information: rewards come from verified-registration milestones.
         {data?.builtAt ? ` Updated ${timeAgo(data.builtAt)}.` : ''}
       </p>
     </div>

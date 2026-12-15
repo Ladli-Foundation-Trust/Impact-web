@@ -1,7 +1,8 @@
 'use client';
 
-import { Award, BadgeCheck, Lock, Medal, ShieldCheck, Star, Trophy } from 'lucide-react';
-import { LEVELS, PRIZES, TRUST, TRUST_STATS } from '@/config/content';
+import { Award, BadgeCheck, CheckCircle2, Crown, Home, Lock, Medal, ShieldCheck, Star, Trophy } from 'lucide-react';
+import { PRIZES, TRUST, TRUST_STATS } from '@/config/content';
+import { HARD_COPY_NOTE, LEVELS, SPECIAL_REWARD, inr } from '@/lib/challenge';
 import Reveal from '@/components/fx/Reveal';
 import CountUp from '@/components/fx/CountUp';
 import { useInView } from '@/components/fx/hooks';
@@ -30,15 +31,130 @@ const LEVEL_FX = [
   { Icon: Trophy, anim: 'unlock-burst', gold: true },
 ];
 
-// Reward ladder as a staircase that unlocks from the bottom up. Desktop:
-// five rising steps, each step's pillar fills upward, then the level's
-// badge plays its own unlock animation. Mobile: a vertical ladder with
-// level 1 at the bottom. Without `count` (marketing pages) every level
+// Reward text → label + copy kind ('soft' | 'hard' = soft + hard copy |
+// 'home' = a physical item such as a medal). Reward strings end in
+// "(soft copy)" or "(soft copy + hard copy)" (lib/challenge LEVELS).
+function parseReward(text, level) {
+  const s = String(text);
+  const m = s.match(/\s*\((soft copy(?:\s*\+\s*hard copy)?)\)\s*$/i);
+  if (m) return { label: s.slice(0, m.index), copy: /hard/i.test(m[1]) ? 'hard' : 'soft' };
+  return { label: s, copy: (level.physical || []).includes(s) ? 'home' : null };
+}
+
+const rewardsOf = (level) => {
+  if (Array.isArray(level.rewards) && level.rewards.length) return level.rewards;
+  return level.reward ? [level.reward] : [];
+};
+
+const COPY_TAG = {
+  soft: { text: 'Soft copy', className: 'bg-primary/10 text-primary' },
+  hard: { text: 'Soft + hard copy', className: 'bg-amber-dim text-light-text' },
+  home: { text: 'Delivered', className: 'bg-amber-dim text-light-text' },
+};
+
+function CopyTag({ copy }) {
+  const tag = COPY_TAG[copy];
+  if (!tag) return null;
+  return (
+    <span className={cn('ml-1 inline-block whitespace-nowrap rounded-full px-1.5 py-px align-middle text-[10px] font-bold uppercase tracking-wide', tag.className)}>
+      {tag.text}
+    </span>
+  );
+}
+
+// One milestone's own rewards (never summed with other milestones). The
+// guaranteed cash (Impact Hero) is pulled out into its own highlight.
+function RewardList({ level, on }) {
+  const items = rewardsOf(level).filter((r) => !/₹/.test(r)).map((r) => parseReward(r, level));
+  return (
+    <>
+      {level.cash > 0 && (
+        <div className="mt-3 rounded-lg border border-amber/50 bg-amber-dim px-3 py-2">
+          <span className="text-[10px] font-bold uppercase tracking-wide text-amber">Guaranteed</span>
+          <p className="text-[22px] font-extrabold leading-tight text-light-text">{inr(level.cash)}</p>
+          <p className="text-[12px] font-medium text-light-text-muted">cash prize</p>
+        </div>
+      )}
+      <ul className="mt-3 space-y-1.5">
+        {items.map(({ label, copy }) => (
+          <li key={label} className="flex gap-1.5 text-[13px] leading-snug text-light-text-muted">
+            <CheckCircle2 size={14} className={cn('mt-0.5 shrink-0', on ? 'text-primary' : 'text-light-text-muted')} />
+            <span>{label}<CopyTag copy={copy} /></span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+// 10,000 milestone: the guaranteed cash and the separate competition, kept
+// visually apart. The competition prize is never shown as guaranteed.
+function SpecialRewardCard({ special, count, preview, unit }) {
+  const reached = preview || count >= special.min;
+  return (
+    <Reveal variant="scale" className="relative isolate overflow-hidden rounded-2xl bg-primary-dark p-5 text-white shadow-lift sm:p-7">
+      <div className="dot-grid pointer-events-none absolute inset-0 -z-10 opacity-30" aria-hidden="true" />
+      <div className="aurora-blob pointer-events-none -right-16 -top-16 -z-10 h-56 w-56 bg-accent/40" aria-hidden="true" />
+      <div className="grid gap-4 lg:grid-cols-[0.8fr_1fr_1fr] lg:items-stretch lg:gap-5">
+        <div className="flex flex-col justify-center">
+          <span className={cn('inline-flex h-11 w-11 items-center justify-center rounded-full', reached ? 'bg-amber text-white' : 'bg-white/10 text-white/70')}>
+            {reached ? <Crown size={20} /> : <Lock size={16} />}
+          </span>
+          <p className="mt-3 text-[11px] font-bold uppercase tracking-wide text-white/70">{special.name || 'Special Cash Rewards'}</p>
+          <p className="mt-1 text-[40px] font-extrabold leading-none text-[#FFD23F]">{formatNumber(special.min)}</p>
+          <p className="text-[12px] font-medium text-white/70">{unit}</p>
+          {!preview && !reached && (
+            <p className="mt-3 text-[12px] font-semibold text-white/85">
+              {formatNumber(count)} / {formatNumber(special.min)} · {formatNumber(special.min - count)} to go
+            </p>
+          )}
+          {!preview && reached && (
+            <p className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-[#FFD23F]"><BadgeCheck size={14} /> Reached</p>
+          )}
+        </div>
+
+        <div className="rounded-xl bg-white p-4 text-light-text sm:p-5">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#E3F6EA] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#14713E]">
+            <CheckCircle2 size={13} /> Guaranteed
+          </span>
+          <p className="mt-3 text-[32px] font-extrabold leading-none">{inr(special.guaranteed)}</p>
+          <p className="mt-2 text-[13px] leading-snug text-light-text-muted">
+            Cash prize for every eligible participant who reaches {formatNumber(special.min)} verified registrations.
+          </p>
+        </div>
+
+        <div className="rounded-xl border-2 border-dashed border-white/40 bg-white/5 p-4 sm:p-5">
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+            <Trophy size={13} /> Competition · highest count wins
+          </span>
+          <p className="mt-3 text-[32px] font-extrabold leading-none text-white">{inr(special.competition)}</p>
+          <p className="mt-2 text-[13px] leading-snug text-white/80">
+            Everyone who reaches {formatNumber(special.min)} also qualifies for a separate {inr(special.competition)} cash prize
+            competition. It goes to the qualifier with the highest verified count, so it is not guaranteed.
+          </p>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+// Reward ladder (Impact Ambassador and Teach for Impact share it) as a
+// staircase that unlocks from the bottom up, then the 10,000 special cash
+// rewards card. Desktop: five rising steps, each step's pillar fills upward,
+// then the level's badge plays its own unlock animation; the 10,000 card sits
+// under the staircase. Mobile: a vertical ladder with level 1 at the bottom
+// and the 10,000 card on top. Without `count` (marketing pages) every level
 // unlocks in turn when scrolled into view; with `count` (dashboard) only
 // reached levels unlock and the next one shows how close you are.
-export function LevelLadder({ levels = LEVELS, count = null }) {
+// `levels` may come from the backend (campaign.levels) or milestonesOf();
+// a `special` entry in it is moved to the 10,000 card. `special`: the
+// backend's campaign.specialReward, or false to hide the card.
+export function LevelLadder({ levels: allLevels = LEVELS, count = null, special, unit = 'people skilled' }) {
   const [ref, inView] = useInView({ threshold: 0.2 });
   const preview = count == null;
+  const levels = allLevels.filter((l) => !l.special);
+  const fromList = allLevels.find((l) => l.special);
+  const sp = special === false ? null : { ...SPECIAL_REWARD, ...(fromList ? { min: fromList.min } : {}), ...(special || {}) };
   const last = levels.length - 1;
 
   const state = levels.map((level, i) => {
@@ -57,7 +173,8 @@ export function LevelLadder({ levels = LEVELS, count = null }) {
   const railPct = reachedCount === 0 ? 0 : Math.min(100, ((reachedCount - 1 + (reachedCount <= last ? nextFrac : 0)) / last) * 100);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="flex flex-col gap-6">
+    <div className="relative order-2 lg:order-1">
       {/* Mobile rail, filling from the bottom */}
       <div className="absolute bottom-8 left-[22px] top-8 w-[3px] -translate-x-1/2 overflow-hidden rounded-full bg-light-border lg:hidden" aria-hidden="true">
         <div className="absolute inset-x-0 bottom-0 rounded-full bg-primary transition-[height] duration-[1800ms] ease-out" style={{ height: inView ? `${railPct}%` : 0 }} />
@@ -87,7 +204,7 @@ export function LevelLadder({ levels = LEVELS, count = null }) {
 
               <div
                 className={cn(
-                  'tier card card-hover relative flex-1 p-4 lg:min-h-[200px]',
+                  'tier card card-hover relative flex-1 p-4 lg:min-h-[260px]',
                   on && 'is-on',
                   fx.gold && 'tier-gold',
                   on && (fx.gold ? 'border-amber/50' : 'border-primary/30'),
@@ -104,9 +221,9 @@ export function LevelLadder({ levels = LEVELS, count = null }) {
                   <p className={cn('mt-1 text-[30px] font-extrabold leading-none transition-colors duration-500', on ? (fx.gold ? 'text-amber' : 'text-primary') : 'text-light-text-muted')}>
                     {formatNumber(level.min)}
                   </p>
-                  <p className="text-[12px] font-medium text-light-text-muted">people skilled</p>
+                  <p className="text-[12px] font-medium text-light-text-muted">{unit}</p>
                   <p className={cn('mt-3 text-[15px] font-bold', on ? 'text-light-text' : 'text-light-text-muted')}>{level.name}</p>
-                  <p className="mt-1 text-[13px] leading-snug text-light-text-muted">{level.reward}</p>
+                  <RewardList level={level} on={on} />
                   {s.isNext && (
                     <p className="mt-3 text-[12px] font-semibold text-primary">
                       {formatNumber(count)} / {formatNumber(level.min)} · {formatNumber(level.min - count)} to go
@@ -129,12 +246,24 @@ export function LevelLadder({ levels = LEVELS, count = null }) {
       {/* Floor the steps stand on */}
       <div className="hidden h-[3px] rounded-full bg-light-border lg:block" aria-hidden="true" />
     </div>
+    {sp && (
+      <div className="order-1 lg:order-2">
+        <SpecialRewardCard special={sp} count={count} preview={preview} unit={unit} />
+      </div>
+    )}
+    <p className="order-3 flex items-start gap-2 text-[13px] leading-relaxed text-light-text-muted">
+      <Home size={15} className="mt-0.5 shrink-0 text-primary" />
+      <span>
+        Soft copies are digital and can be downloaded from your dashboard. Medals and trophies are delivered too. {HARD_COPY_NOTE}
+      </span>
+    </p>
+    </div>
   );
 }
 
 const cashNumber = (cash) => Number(String(cash).replace(/[^\d]/g, '')) || 0;
 
-// Prize cards for one track: ranks 1–3 as cards (rank 1 gets a slow gold
+// Prize cards for one ranked track (Best Reel): ranks 1–3 as cards (rank 1 gets a slow gold
 // shimmer), ranks 4–10 as a compact list under them.
 function TrackPrizes({ track, compact, showTrack }) {
   const rows = PRIZES.filter((p) => p.track === track);
@@ -178,15 +307,11 @@ function TrackPrizes({ track, compact, showTrack }) {
   );
 }
 
+// Rank prizes exist only for Best Reel (Impact Ambassador and Teach for
+// Impact reward milestones instead: see LevelLadder).
 export function PrizeCards({ track, compact = false }) {
   if (track) return <TrackPrizes track={track} compact={compact} />;
-  return (
-    <div className="space-y-10">
-      <TrackPrizes track="Impact Ambassador" compact={compact} showTrack />
-      <TrackPrizes track="Best Reel" compact={compact} showTrack />
-      <TrackPrizes track="Teach for Impact" compact={compact} showTrack />
-    </div>
-  );
+  return <TrackPrizes track="Best Reel" compact={compact} showTrack />;
 }
 
 // Compact table version (used where space is tight).

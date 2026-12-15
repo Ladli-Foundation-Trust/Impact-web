@@ -1,13 +1,12 @@
 import Link from 'next/link';
-import { Award, CheckCircle2, GraduationCap, QrCode, ShieldCheck, Trophy, UserPlus, Users } from 'lucide-react';
-import { SafetyNote, SectionHeading } from '@/components/Blocks';
+import { CheckCircle2, GraduationCap, QrCode, ShieldCheck, Trophy, UserPlus, Users } from 'lucide-react';
+import { LevelLadder, SafetyNote, SectionHeading } from '@/components/Blocks';
 import PageHero from '@/components/home/PageHero';
 import Reveal from '@/components/fx/Reveal';
 import TeacherBoard from '@/components/teachers/TeacherBoard';
 import { ageRange } from '@/config/content';
 import { getAgeBand } from '@/lib/campaign';
 import { teacherRegisterUrl } from '@/config/site';
-import { PRIZE_LADDER, TEACHER_CERTIFICATE_MIN, TEACHER_MINIMUMS, inr, prizeTotal } from '@/lib/challenge';
 
 export const metadata = { title: 'Teach for Impact' };
 export const revalidate = 60;
@@ -16,7 +15,7 @@ const HOW = [
   { Icon: UserPlus, title: 'Sign up as a teacher', body: 'Register on Skill for All as a Teacher, then finish one free course. Your class code unlocks with your certificate.' },
   { Icon: QrCode, title: 'Share your class code', body: 'Put the QR poster in your class, or share your link. Students sign up free with your code.' },
   { Icon: Users, title: 'Help them finish', body: 'Your dashboard shows who signed up, who is learning and who is certified.' },
-  { Icon: Trophy, title: 'Climb the board', body: 'Each student who earns their free certificate counts. The top 10 teachers win cash.' },
+  { Icon: Trophy, title: 'Reach milestones', body: 'Each student who earns their free certificate counts. Rewards unlock at 50, 100, 500, 1,000, 2,000 and 10,000 students.' },
 ];
 
 export default async function TeachForImpactPage() {
@@ -25,10 +24,10 @@ export default async function TeachForImpactPage() {
     <>
       <PageHero
         tone="dark"
-        eyebrow={`Track 3 · ${inr(prizeTotal('teacher'))} in cash`}
+        eyebrow="Track 3 · ₹10,000 guaranteed at 2,000 students"
         title="Teach for Impact"
         highlight="Impact"
-        intro={`For teachers, lecturers, trainers and instructors. Bring free Adobe courses and certificates to your students (aged ${ageRange(band)}), and win for the skills you build in your class.`}
+        intro={`For teachers, lecturers, trainers and instructors. Bring free Adobe courses and certificates to your students (aged ${ageRange(band)}), and earn the same milestone rewards as Impact Ambassadors for the skills you build in your class.`}
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <a href={teacherRegisterUrl()} className="btn-light"><GraduationCap size={18} /> Sign up as a teacher</a>
@@ -52,38 +51,18 @@ export default async function TeachForImpactPage() {
         </ol>
       </section>
 
-      <section className="container-x mt-20 grid gap-10 lg:grid-cols-2">
-        <div>
-          <SectionHeading eyebrow="Cash prizes" title="The top 10 teachers win" />
-          <div className="card mt-6 overflow-hidden">
-            <table className="w-full text-left text-[14px]">
-              <thead className="bg-light-surface text-[12px] uppercase tracking-wide text-light-text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Rank</th>
-                  <th className="px-4 py-3 font-semibold">Needs at least</th>
-                  <th className="px-4 py-3 text-right font-semibold">Cash</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PRIZE_LADDER.teacher.map((amount, i) => (
-                  <tr key={amount + i} className="border-t border-light-border">
-                    <td className="px-4 py-2.5 font-semibold text-light-text">{i + 1}</td>
-                    <td className="px-4 py-2.5 text-light-text-muted">
-                      {TEACHER_MINIMUMS[i] ? `${TEACHER_MINIMUMS[i].toLocaleString('en-IN')} students` : 'No minimum'}
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-bold text-light-text">{inr(amount)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <ul className="mt-4 space-y-2 text-[13px] text-light-text-muted">
-            <li>If no teacher reaches a rank&apos;s minimum, that prize is not given.</li>
-            <li>Tie-break: the teacher who reached the tied count first wins.</li>
-            <li className="flex gap-2"><Award size={15} className="mt-0.5 shrink-0 text-primary" /> {TEACHER_CERTIFICATE_MIN}+ verified students: a digital Impact Certificate.</li>
-          </ul>
-        </div>
-        <div>
+      <section className="container-x mt-20">
+        <SectionHeading
+          eyebrow="Rewards ladder"
+          title="The same rewards as Impact Ambassadors, at 50, 100, 500, 1,000, 2,000 and 10,000 students"
+          highlight="10,000 students"
+          intro="Counted in verified registrations: students who signed up with your class code and earned their certificate. Reach 2,000 for a guaranteed ₹10,000."
+        />
+        <div className="mt-10"><LevelLadder unit="verified students" /></div>
+      </section>
+
+      <section className="container-x mt-20">
+        <div className="max-w-3xl">
           <SectionHeading eyebrow="What counts" title="A student counts when" />
           <ul className="mt-6 space-y-3">
             {[
@@ -100,7 +79,7 @@ export default async function TeachForImpactPage() {
           <div className="card mt-6 flex gap-3 p-4">
             <ShieldCheck size={20} className="mt-0.5 shrink-0 text-primary" />
             <p className="text-[14px] text-light-text">
-              Lab sessions are welcome. Before results we call a sample of each top teacher&apos;s students, so keep a note of
+              Lab sessions are welcome. Before results we call a sample of teachers&apos; students, so keep a note of
               the dates and places of your sessions. ID proof is optional.
             </p>
           </div>

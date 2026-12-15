@@ -12,10 +12,10 @@ const today = () => new Date().toISOString().slice(0, 10);
 const TOOLS = [
   { href: '/admin/reels', Icon: Film, title: 'Best Reel jury', body: 'Watch entries, enter marks, accept or disqualify.' },
   { href: '/admin/teachers', Icon: GraduationCap, title: 'Teachers (Teach for Impact)', body: 'All teachers, counts, rank, ID proofs; suspend for fraud.' },
-  { href: '/admin/verification', Icon: PhoneCall, title: 'Verification calls', body: 'Ambassadors: 10% of top 50. Teachers: 5% of top 10.' },
+  { href: '/admin/verification', Icon: PhoneCall, title: 'Verification calls', body: 'Ambassadors: 10% of the 50 highest. Teachers: 5% of the 10 highest. Check milestone cash qualifiers too.' },
   { href: '/admin/flags', Icon: ShieldAlert, title: 'Fair-play flags', body: 'Many signups from one network, courses finished too fast.' },
-  { href: '/admin/winners', Icon: Trophy, title: 'Winners', body: 'Teacher prize suggestions, add winners, payout details and payments.' },
-  { href: '/admin/settings', Icon: Settings, title: 'Settings', body: 'Dates, age band, levels, teacher prizes, publish results, release documents.' },
+  { href: '/admin/winners', Icon: Trophy, title: 'Winners', body: 'Milestone cash qualifiers (₹10,000 at 2,000, ₹50,000 at 10,000, the ₹1,00,000 competition), Best Reel winners, payouts.' },
+  { href: '/admin/settings', Icon: Settings, title: 'Settings', body: 'Dates, age band, leaderboard sizes, publish results. Reward structure (read-only).' },
 ];
 
 const EXPORTS = [

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { CheckCircle2, Clock, QrCode, Share2, UserPlus, Users } from 'lucide-react';
-import { LevelLadder, PrizeCards, SafetyNote, SectionHeading } from '@/components/Blocks';
+import { LevelLadder, SafetyNote, SectionHeading } from '@/components/Blocks';
 import PageHero from '@/components/home/PageHero';
 import ImpactCalculator from '@/components/home/ImpactCalculator';
 import Reveal from '@/components/fx/Reveal';
@@ -18,7 +18,7 @@ const HOW = [
   { Icon: UserPlus, title: 'Become an ambassador', body: 'On your dashboard, choose "Become an Impact Ambassador". Your code and link start working right away. Under 18? A parent gives consent first.' },
   { Icon: Share2, title: 'Share your link', body: 'Send your link on WhatsApp, or download your poster and QR code to share.' },
   { Icon: Users, title: 'Help them finish', body: 'A person counts only when they earn their certificate. Your dashboard shows who has signed up, who is learning and who is done.' },
-  { Icon: Clock, title: 'Climb the board', body: 'Counts update every few minutes. The top 10 ambassadors win cash prizes.' },
+  { Icon: Clock, title: 'Reach milestones', body: 'Counts update every few minutes. Rewards unlock at 50, 100, 500, 1,000, 2,000 and 10,000 people skilled.' },
 ];
 
 export default async function AmbassadorPage() {
@@ -27,10 +27,10 @@ export default async function AmbassadorPage() {
     <>
       <PageHero
         tone="dark"
-        eyebrow="Track 1 · ₹2,25,000 in cash"
+        eyebrow="Track 1 · ₹10,000 guaranteed at 2,000 people skilled"
         title="Become an Impact Ambassador"
         highlight="Impact Ambassador"
-        intro={`For certified young people aged ${ageRange(band)} who go on to skill others with their personal referral code. The ambassador who skills the most people is honoured by Ladli Foundation at the awards event.`}
+        intro={`For certified young people aged ${ageRange(band)} who go on to skill others with their personal referral code. Earn badges, certificates, a medal, a trophy and guaranteed cash as you reach each milestone.`}
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link href="/dashboard" className="btn-light"><QrCode size={18} /> Get my code and poster</Link>
@@ -59,8 +59,9 @@ export default async function AmbassadorPage() {
       <section className="container-x mt-20">
         <SectionHeading
           eyebrow="Rewards ladder"
-          title="Rewards unlock at 10, 100, 500, 1,000 and 2,000 people skilled"
-          intro="Rewards stack: each level keeps everything from the levels below it. Each verified person skilled adds 1 hour to your Volunteering Certificate."
+          title="Rewards unlock at 50, 100, 500, 1,000, 2,000 and 10,000 people skilled"
+          highlight="10,000"
+          intro="Counted in verified registrations: people who signed up with your code and earned their certificate. Each verified person skilled also adds 1 hour to your Volunteering Certificate."
         />
         <div className="mt-10"><LevelLadder /></div>
       </section>
@@ -72,8 +73,8 @@ export default async function AmbassadorPage() {
         </div>
       </section>
 
-      <section className="container-x mt-20 grid gap-10 lg:grid-cols-2">
-        <div>
+      <section className="container-x mt-20">
+        <div className="max-w-3xl">
           <SectionHeading eyebrow="What counts" title="A person counts as skilled when all of these are true" />
           <ul className="mt-6 space-y-3">
             {skilledRules(band).map((r, i) => (
@@ -93,15 +94,6 @@ export default async function AmbassadorPage() {
             Each learner counts once, even if they finish more than one course. Parents, neighbours and siblings count
             when they are in the age group.
           </p>
-        </div>
-        <div>
-          <SectionHeading eyebrow="Cash prizes" title="The top 10 ambassadors win" />
-          <div className="mt-6"><PrizeCards track="Impact Ambassador" compact /></div>
-          <ul className="mt-4 space-y-2 text-[13px] text-light-text-muted">
-            <li>Rank 1, the National Impact Ambassador, needs at least 3,000 verified people skilled. If no one reaches 3,000, the title is not awarded.</li>
-            <li>Ranks 2 to 10 go to the next highest verified counts.</li>
-            <li>Tie-break: the ambassador who reached the tied count first wins.</li>
-          </ul>
         </div>
       </section>
 

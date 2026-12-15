@@ -143,9 +143,9 @@ export default function ReelKit({ me, reel, reelError, board }) {
             </div>
           </div>
           <div>
-            <p className="mb-2 text-[13px] font-bold text-light-text">Cash prizes, top 10 reels</p>
+            <p className="mb-2 text-[13px] font-bold text-light-text">Cash prizes, ranks 1 to 10</p>
             <ol className="space-y-1">
-              {PRIZE_LADDER.reel.map((amt, i) => (
+              {(campaign.reelPrizes?.length ? campaign.reelPrizes : PRIZE_LADDER.reel).map((amt, i) => (
                 <li key={i} className="flex items-center justify-between rounded-[10px] bg-light-surface px-3 py-1.5 text-[13px] text-light-text">
                   <span className="font-semibold">#{i + 1}</span>
                   <span className="font-bold">{inr(amt)}</span>

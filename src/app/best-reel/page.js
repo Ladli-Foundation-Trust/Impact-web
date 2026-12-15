@@ -6,6 +6,7 @@ import { ReelFormStatus, ScoreBars } from '@/components/home/ReelBits';
 import Reveal from '@/components/fx/Reveal';
 import Tilt from '@/components/fx/Tilt';
 import { rulesFor } from '@/config/content';
+import { PRIZE_LADDER, inr, prizeTotal } from '@/lib/challenge';
 
 // Reel rules don't mention age; the fallback band is fine here.
 const RULES = rulesFor();
@@ -25,7 +26,7 @@ export default function BestReelPage() {
     <>
       <PageHero
         tone="dark"
-        eyebrow="Track 2 · ₹50,000 in cash"
+        eyebrow={`Track 2 · ${inr(prizeTotal('reel'))} in cash · 1st prize ${inr(PRIZE_LADDER.reel[0])}`}
         title="Make the best 50–90 second reel"
         highlight="best"
         intro="Show how to use Skillforall and what you made with it. A jury of experts picks the top 10."
@@ -86,7 +87,7 @@ export default function BestReelPage() {
       </section>
 
       <section className="container-x mt-20">
-        <SectionHeading eyebrow="Prizes" title="Top 10 reels win" />
+        <SectionHeading eyebrow="Prizes" title={`Top 10 reels share ${inr(prizeTotal('reel'))}`} />
         <div className="mt-8"><PrizeCards track="Best Reel" /></div>
         <Reveal className="mt-8">
           <Link href="/best-reel/submit" className="btn-primary"><Film size={18} /> Submit your reel</Link>

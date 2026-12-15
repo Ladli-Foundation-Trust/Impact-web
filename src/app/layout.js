@@ -22,14 +22,14 @@ export async function generateMetadata() {
   return {
     metadataBase: new URL(IMPACT_SITE_URL),
     title: {
-      default: 'Skill for All Challenge · ₹2,75,000 prize pool',
+      default: 'Skill for All Challenge · Learn free, skill others, earn rewards',
       template: '%s · Skill for All Challenge',
     },
     description:
-      `Learn a free Adobe course, earn a certificate, then skill others or make the best reel. ₹2,75,000 prize pool by Ladli Foundation Trust. Ages ${ageRange(band)}. Closes 28 Feb 2027.`,
+      `Learn a free Adobe course, earn a certificate, then skill others or make the best reel. Badges, certificates, medals, trophies and guaranteed cash at 2,000 and 10,000 people skilled, by Ladli Foundation Trust. Ages ${ageRange(band)}. Closes 28 Feb 2027.`,
     openGraph: {
-      title: 'Skill for All Challenge · ₹2,75,000 prize pool',
-      description: 'Tum seekho. Doston ko sikhao. ₹1,00,000 jeeto. Free Adobe courses by Ladli Foundation.',
+      title: 'Skill for All Challenge · Learn free, skill others, earn rewards',
+      description: 'Tum seekho. Doston ko sikhao. 2,000 logon ko sikhao, ₹10,000 pakka. Free Adobe courses by Ladli Foundation.',
       siteName: 'Skill for All Challenge',
       type: 'website',
     },

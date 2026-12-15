@@ -41,23 +41,44 @@ export const fetchMyDocuments = () => apiClient.get('/impact/me/documents').then
 
 // Authenticated file download (PDF/CSV) saved with a given name. Errors from
 // a blob response are unwrapped into a readable message.
-const downloadBlob = async (url, filename) => {
+// Works on desktop and mobile browsers: the file is fetched with the bearer
+// token (and the refresh cookie), turned into an object URL and saved through
+// an <a download>. Browsers without the download attribute open it instead.
+const downloadBlob = async (url, filename, mime) => {
   let res;
   try {
-    res = await apiClient.get(url, { responseType: 'blob' });
+    res = await apiClient.get(url, { responseType: 'blob', timeout: 60000 });
   } catch (err) {
-    throw err;
+    // The interceptor can't read a JSON error inside a Blob: unwrap it here.
+    let message = '';
+    try {
+      const body = typeof Blob !== 'undefined' && err.data instanceof Blob ? JSON.parse(await err.data.text()) : null;
+      if (body) message = body.error?.message || body.message || '';
+    } catch { /* not JSON: fall back below */ }
+    if (!message && err.status === 403) message = 'This document is not unlocked yet.';
+    if (!message && err.status === 401) message = 'Please log in again to download.';
+    if (!message) message = err.message;
+    const out = new Error(message || 'Download failed. Please try again.');
+    out.status = err.status;
+    throw out;
   }
-  const href = URL.createObjectURL(res.data);
+  const blob = mime && res.data?.type !== mime ? new Blob([res.data], { type: mime }) : res.data;
+  const href = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = href;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(href), 1000);
+  if ('download' in a) {
+    a.href = href;
+    a.download = filename;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } else {
+    window.location.href = href;
+  }
+  setTimeout(() => URL.revokeObjectURL(href), 60000);
 };
-export const downloadMyDocument = (type, filename) => downloadBlob(`/impact/me/documents/${type}`, filename);
+export const downloadMyDocument = (type, filename = `skill-for-all-${type}.pdf`) =>
+  downloadBlob(`/impact/me/documents/${encodeURIComponent(type)}`, filename, 'application/pdf');
 
 // Admin / jury (backend restricts these to admin + sub-admin)
 export const adminGetSettings = () => apiClient.get('/impact/admin/settings').then(data);
@@ -78,7 +99,10 @@ export const adminUpdateWinner = (id, body) => apiClient.patch(`/impact/admin/wi
 export const adminDeleteWinner = (id) => apiClient.delete(`/impact/admin/winners/${id}`).then(data);
 export const adminListTeachers = (params) => apiClient.get('/impact/admin/teachers', { params }).then(data);
 export const adminSetTeacherStatus = (userId, body) => apiClient.patch(`/impact/admin/teachers/${userId}`, body).then(data);
-export const adminTeacherPrizeSuggestions = () => apiClient.get('/impact/admin/teachers/prize-suggestions').then(data);
+// Milestone cash (Impact Hero ₹10,000, 10,000 → ₹50,000, the ₹1,00,000
+// competition). track: 'ambassador' | 'teacher'
+export const adminCashSuggestions = (track = 'ambassador') =>
+  apiClient.get('/impact/admin/cash-suggestions', { params: { track } }).then(data);
 // Opens the optional ID proof in a new tab (needs the bearer token).
 export const adminOpenTeacherIdProof = async (userId) => {
   const tab = window.open('', '_blank');

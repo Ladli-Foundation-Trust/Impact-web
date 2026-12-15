@@ -5,6 +5,7 @@ import { RefreshCw } from 'lucide-react';
 import { adminGetSettings, adminRebuild, adminUpdateSettings } from '@/api/impact';
 import { useAuth } from '@/components/AuthProvider';
 import AdminPage, { Busy, Loading, Msg, inputCls } from '@/components/admin/AdminPage';
+import { REEL_PRIZES, inr, milestonesOf, num } from '@/lib/challenge';
 
 // datetime-local works in local time; the challenge runs on IST, so convert
 // explicitly to and from +05:30.
@@ -28,18 +29,49 @@ const INT_FIELDS = [
   { key: 'ageMin', label: 'Minimum age' },
   { key: 'ageMax', label: 'Maximum age' },
   { key: 'consentAgeBelow', label: 'Parent consent below age' },
-  { key: 'rankMinimum', label: 'National Ambassador (rank 1) needs' },
-  { key: 'heroThreshold', label: 'Impact Hero at' },
-  { key: 'heroCount', label: 'Impact Hero race spots' },
+  { key: 'heroCount', label: 'Impact Heroes shown publicly (first to reach the level)' },
   { key: 'leaderboardSize', label: 'Leaderboard size' },
   { key: 'volunteerHoursPerPerson', label: 'Volunteer hours per person' },
-  { key: 'reelPrize', label: 'Best Reel top prize (₹)' },
-  { key: 'ambassadorPrize', label: 'Ambassador top prize (₹)' },
   { key: 'reviewDays', label: 'Days to review a reel entry' },
-  { key: 'teacherCertificateMin', label: 'Teacher Impact Certificate at (students)' },
   { key: 'teacherLeaderboardSize', label: 'Teacher leaderboard size' },
 ];
 const TEXT_FIELDS = [{ key: 'eventVenue', label: 'Awards event venue' }];
+
+// Read-only: the final reward structure (same for Impact Ambassador and Teach
+// for Impact) and the Best Reel prizes. Changing them needs a backend config
+// change (adobe-lms-backend src/config/impact.js).
+function RewardStructure({ campaign }) {
+  const steps = milestonesOf(campaign?.levels ? campaign : undefined);
+  const reel = campaign?.reelPrizes?.length ? campaign.reelPrizes : REEL_PRIZES;
+  return (
+    <div className="card p-5">
+      <p className="text-[15px] font-bold text-light-text">Reward structure (fixed)</p>
+      <p className="mt-1 text-[13px] text-light-text-muted">
+        Impact Ambassador and Teach for Impact, by verified registrations. Not editable here; hard copies, medals and trophies go to
+        the registered home address.
+      </p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[560px] text-left text-[13px]">
+          <thead className="bg-light-surface text-[12px] uppercase tracking-wide text-light-text-muted">
+            <tr><th className="px-3 py-2">From</th><th className="px-3 py-2">Level</th><th className="px-3 py-2">Rewards</th></tr>
+          </thead>
+          <tbody>
+            {steps.map((l) => (
+              <tr key={l.key} className="border-t border-light-border align-top">
+                <td className="px-3 py-2 font-bold">{num(l.min)}</td>
+                <td className="px-3 py-2 font-semibold">{l.name}</td>
+                <td className="px-3 py-2 text-light-text-muted">{(l.rewards || []).join(' · ') || l.reward}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-[13px] text-light-text-muted">
+        <span className="font-semibold text-light-text">Best Reel</span> (separate, ranks 1–10): {reel.map((a) => inr(a)).join(' · ')}.
+      </p>
+    </div>
+  );
+}
 
 export default function SettingsAdmin() {
   const { user } = useAuth();
@@ -56,8 +88,6 @@ export default function SettingsAdmin() {
       ...Object.fromEntries(DATE_FIELDS.map((f) => [f.key, toIstInput(settings[f.key])])),
       ...Object.fromEntries(INT_FIELDS.map((f) => [f.key, String(settings[f.key] ?? '')])),
       ...Object.fromEntries(TEXT_FIELDS.map((f) => [f.key, settings[f.key] || ''])),
-      levels: settings.levels.map((l) => ({ ...l, min: String(l.min) })),
-      teacherPrizes: (settings.teacherPrizes || []).map((p) => ({ amount: String(p.amount), min: String(p.min || 0) })),
     });
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -84,12 +114,8 @@ export default function SettingsAdmin() {
     for (const f of DATE_FIELDS) patch[f.key] = fromIstInput(form[f.key]); // blank optional date → null (cleared)
     for (const f of INT_FIELDS) patch[f.key] = form[f.key] === '' ? NaN : Number(form[f.key]);
     for (const f of TEXT_FIELDS) patch[f.key] = form[f.key].trim();
-    patch.levels = form.levels.map((l) => ({ key: l.key, name: l.name, min: Number(l.min), reward: l.reward }));
-    patch.teacherPrizes = form.teacherPrizes.map((p) => ({ amount: Number(p.amount), min: Number(p.min || 0) }));
-    if (patch.teacherPrizes.some((p) => Number.isNaN(p.amount) || Number.isNaN(p.min))) {
-      setMsg({ error: 'Fill in every Teach for Impact prize with numbers.' });
-      return;
-    }
+    // Rewards (levels, cash, Best Reel prizes) are fixed in the backend
+    // config and are not sent: the API rejects them as unknown settings.
     const optional = new Set(DATE_FIELDS.filter((f) => f.optional).map((f) => f.key));
     if (Object.entries(patch).some(([k, v]) => (v === null && !optional.has(k)) || Number.isNaN(v))) {
       setMsg({ error: 'Fill in every field with a valid value.' });
@@ -145,21 +171,11 @@ export default function SettingsAdmin() {
             )}
           </div>
           <div className="card p-5">
-            <p className="text-[15px] font-bold text-light-text">Release certificates &amp; letters</p>
+            <p className="text-[15px] font-bold text-light-text">Certificates, badges &amp; letters</p>
             <p className="mt-1 text-[13px] text-light-text-muted">
-              Lets ambassadors download Impact Certificates, Volunteering Certificates and Letters of Recommendation based on
-              their verified count.
+              No release step any more: Impact Ambassadors and Teach for Impact teachers download each soft copy from My Rewards on
+              their dashboard as soon as their verified registrations reach its milestone.
             </p>
-            <p className="mt-3 text-[14px] font-semibold">{s.documentsReleased ? '✅ Released' : 'Not released'}</p>
-            {isAdmin && (
-              <Busy
-                className="mt-3"
-                on={busy === 'documentsReleased'}
-                onClick={() => toggle('documentsReleased', !s.documentsReleased, s.documentsReleased ? 'Stop document downloads?' : 'Release documents to ambassadors now?')}
-              >
-                {s.documentsReleased ? 'Withdraw' : 'Release documents'}
-              </Busy>
-            )}
           </div>
         </div>
 
@@ -185,43 +201,10 @@ export default function SettingsAdmin() {
               </label>
             ))}
           </div>
-          <div>
-            <p className="text-[13px] font-semibold text-light-text">Levels</p>
-            <div className="mt-2 space-y-2">
-              {form.levels.map((l, i) => (
-                <div key={l.key} className="grid gap-2 sm:grid-cols-[180px_90px_1fr]">
-                  <input aria-label="Level name" className={inputCls} value={l.name} onChange={(e) => {
-                    const levels = [...form.levels]; levels[i] = { ...l, name: e.target.value }; setForm({ ...form, levels });
-                  }} />
-                  <input aria-label="People skilled" type="number" min={1} className={inputCls} value={l.min} onChange={(e) => {
-                    const levels = [...form.levels]; levels[i] = { ...l, min: e.target.value }; setForm({ ...form, levels });
-                  }} />
-                  <input aria-label="Reward" className={inputCls} value={l.reward} onChange={(e) => {
-                    const levels = [...form.levels]; levels[i] = { ...l, reward: e.target.value }; setForm({ ...form, levels });
-                  }} />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="text-[13px] font-semibold text-light-text">Teach for Impact prizes</p>
-            <p className="text-[12px] text-light-text-muted">Rank → cash (₹) and the minimum verified students needed. A rank nobody meets is not awarded.</p>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              {form.teacherPrizes.map((p, i) => (
-                <div key={i} className="grid grid-cols-[60px_1fr_1fr] items-center gap-2">
-                  <span className="text-[13px] font-semibold text-light-text">Rank {i + 1}</span>
-                  <input aria-label={`Rank ${i + 1} cash`} type="number" min={0} className={inputCls} value={p.amount} onChange={(e) => {
-                    const teacherPrizes = [...form.teacherPrizes]; teacherPrizes[i] = { ...p, amount: e.target.value }; setForm({ ...form, teacherPrizes });
-                  }} />
-                  <input aria-label={`Rank ${i + 1} minimum students`} type="number" min={0} className={inputCls} value={p.min} onChange={(e) => {
-                    const teacherPrizes = [...form.teacherPrizes]; teacherPrizes[i] = { ...p, min: e.target.value }; setForm({ ...form, teacherPrizes });
-                  }} />
-                </div>
-              ))}
-            </div>
-          </div>
           {isAdmin && <Busy on={busy === 'rules'} onClick={saveRules} className="btn-primary">Save rules</Busy>}
         </fieldset>
+
+        <RewardStructure campaign={s} />
       </div>
     </AdminPage>
   );

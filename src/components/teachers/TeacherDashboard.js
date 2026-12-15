@@ -1,24 +1,25 @@
 'use client';
 
 // Teach for Impact dashboard (shown on /dashboard for teacher accounts):
-// class code + link + QR + printable poster, counts, rank and the prize
-// minimums, the student list, the Impact Certificate, and two settings
-// (show my name, optional ID proof).
+// class code + link + QR + printable poster, counts, rank and level, My
+// Rewards (same rewards as Impact Ambassador, components/rewards), the reward
+// ladder, the student list, and two settings (show my name, optional ID proof).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
 import {
-  AlertTriangle, Award, BookOpen, CheckCircle2, Clock, Download, FileUp, GraduationCap, Loader2, Lock, LogOut,
+  AlertTriangle, BookOpen, CheckCircle2, Clock, FileUp, GraduationCap, Loader2, Lock, LogOut,
   Printer, QrCode, RefreshCw, Scale, Share2, Trophy, UserCheck, Users, XCircle,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
-import { downloadMyDocument, fetchTeacherMe, fetchTeacherStudents, updateTeacher, uploadTeacherIdProof } from '@/api/impact';
+import { fetchTeacherMe, fetchTeacherStudents, updateTeacher, uploadTeacherIdProof } from '@/api/impact';
 import { CopyButton, Section } from '@/components/journey/Kit';
 import { WinningsSection } from '@/components/DashboardExtras';
 import { SafetyNote } from '@/components/Blocks';
 import TeacherBoard from '@/components/teachers/TeacherBoard';
-import { SAFETY_LINE, fmtDate, inr, num, shareUrls } from '@/lib/challenge';
+import MyRewards, { RewardLadder } from '@/components/rewards/MyRewards';
+import { SAFETY_LINE, campaignOf, fmtDate, num, shareUrls } from '@/lib/challenge';
 import { timeAgo } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { coursesUrl } from '@/config/site';
@@ -133,10 +134,12 @@ function ShareCard({ me }) {
   );
 }
 
+// Rank is information only: Teach for Impact rewards come from milestones
+// (My Rewards / the reward ladder), not from rank.
 function RankCard({ me }) {
-  const reached = me.prizes.filter((p) => p.meetsMinimum).length;
+  const { current, next, toNext } = me.level || {};
   return (
-    <Section id="rank" icon={Trophy} title="Rank and prizes" subtitle="Provisional. Each prize rank needs a minimum number of verified students.">
+    <Section id="rank" icon={Trophy} title="Your rank and level" subtitle="Provisional. Counts update every few minutes and are verified before results.">
       <p className="text-[15px] text-light-text">
         {me.rank ? (
           <>You are <span className="font-extrabold text-primary">#{num(me.rank)}</span> with {num(me.counts.certified)} certified students
@@ -146,27 +149,16 @@ function RankCard({ me }) {
           'Not ranked yet: your first certified student puts you on the board.'
         )}
       </p>
-      <div className="mt-4 overflow-hidden rounded-lg border border-light-border">
-        <table className="w-full text-left text-[13px]">
-          <thead className="bg-light-surface text-[11px] uppercase tracking-wide text-light-text-muted">
-            <tr><th className="px-3 py-2">Rank</th><th className="px-3 py-2">Needs</th><th className="px-3 py-2 text-right">Cash</th><th className="px-3 py-2 text-right">You</th></tr>
-          </thead>
-          <tbody>
-            {me.prizes.map((p) => (
-              <tr key={p.rank} className={cn('border-t border-light-border', me.rank === p.rank && 'bg-primary/5')}>
-                <td className="px-3 py-2 font-semibold">{p.rank}</td>
-                <td className="px-3 py-2 text-light-text-muted">{p.min ? `${num(p.min)} students` : 'No minimum'}</td>
-                <td className="px-3 py-2 text-right font-bold">{inr(p.amount)}</td>
-                <td className="px-3 py-2 text-right">
-                  {p.meetsMinimum ? <CheckCircle2 size={16} className="ml-auto text-success" /> : <span className="text-light-text-muted">{num(Math.max(0, p.min - me.counts.certified))} to go</span>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="mt-4 rounded-lg bg-light-surface px-3 py-3 text-[14px] text-light-text">
+        <p><span className="text-light-text-muted">Level:</span> <span className="font-bold">{current?.name || 'Not yet'}</span></p>
+        {next ? (
+          <p className="mt-1 text-[13px] text-light-text-muted">
+            {num(toNext)} more certified students to <span className="font-semibold text-primary">{next.name}</span> ({num(next.min)}).
+          </p>
+        ) : current ? <p className="mt-1 text-[13px] text-light-text-muted">Every milestone reached.</p> : null}
       </div>
       <p className="mt-2 text-[12px] text-light-text-muted">
-        You meet the minimum for {reached} of {me.prizes.length} prize ranks. Your final rank decides the prize.
+        Rewards depend on your verified registrations, not your rank. <a href="#rewards" className="font-semibold text-primary">See My Rewards</a>.
       </p>
     </Section>
   );
@@ -245,40 +237,6 @@ function Students({ me }) {
   );
 }
 
-function CertificateCard({ me }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const { needs, eligible, released } = me.certificate;
-  const download = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      await downloadMyDocument('impact-certificate', 'impact-certificate.pdf');
-    } catch (err) {
-      setError(err.message || 'Download failed.');
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <Section id="certificate" icon={Award} title="Impact Certificate" subtitle={`For ${num(needs)} or more verified students. Issued after final verification.`}>
-      <div className="flex items-center gap-3 rounded-lg bg-light-surface px-3 py-3">
-        {eligible ? <CheckCircle2 size={20} className="shrink-0 text-success" /> : <Lock size={20} className="shrink-0 text-light-text-muted" />}
-        <p className="flex-1 text-[14px] text-light-text">
-          {eligible ? 'You qualify.' : `${num(Math.max(0, needs - me.counts.certified))} more certified students to qualify.`}
-          {eligible && !released ? ' Download opens after verification.' : ''}
-        </p>
-        {eligible && released ? (
-          <button type="button" onClick={download} disabled={busy} className="btn-secondary px-3 py-1.5 text-[12px]">
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} PDF
-          </button>
-        ) : null}
-      </div>
-      {error ? <p className="mt-2 text-[13px] text-danger">{error}</p> : null}
-    </Section>
-  );
-}
-
 function Settings({ me, onUpdated }) {
   const [saving, setSaving] = useState(false);
   const [upload, setUpload] = useState({ busy: false, error: '', done: '' });
@@ -346,7 +304,7 @@ const TEACHER_FAIR_PLAY = [
   'Students do their own course, quizzes and assignments. You can teach and guide, never do them for anyone.',
   'Lab sessions on shared computers are fine. Keep a note of the date and place of each session.',
   'Never pay, or promise money, to anyone for signing up.',
-  'Fake or bulk sign-ups lead to suspension and loss of every prize.',
+  'Fake or bulk sign-ups lead to suspension and loss of all rewards.',
 ];
 
 export default function TeacherDashboard() {
@@ -375,6 +333,18 @@ export default function TeacherDashboard() {
     load();
     setWelcome(new URLSearchParams(window.location.search).get('welcome') === 'teacher');
   }, [ready, isAuthed, router, load]);
+
+  // Message links (/dashboard#rewards): the sections render after the data
+  // loads, so the browser's own jump misses them. Scroll once they exist.
+  const loaded = Boolean(me);
+  useEffect(() => {
+    if (!loaded) return undefined;
+    let hash = decodeURIComponent(window.location.hash.slice(1));
+    if (['documents', 'certificates', 'certificate', 'badges', 'my-rewards'].includes(hash)) hash = 'rewards';
+    if (!hash) return undefined;
+    const t = setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+    return () => clearTimeout(t);
+  }, [loaded]);
 
   if (!me && !error) {
     return <div className="flex items-center justify-center gap-2 py-24 text-light-text-muted"><Loader2 size={20} className="animate-spin" /> Loading your dashboard…</div>;
@@ -447,11 +417,14 @@ export default function TeacherDashboard() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           <RankCard me={me} />
-          <div className="space-y-6">
-            <CertificateCard me={me} />
-            <Settings me={me} onUpdated={setMe} />
-          </div>
+          <Settings me={me} onUpdated={setMe} />
         </div>
+
+        <MyRewards campaign={campaignOf(me)} />
+
+        <Section id="levels" icon={Trophy} title="Your reward ladder" subtitle="The same rewards as Impact Ambassador, by verified registrations (certified students).">
+          <RewardLadder campaign={campaignOf(me)} count={me.counts.certified} />
+        </Section>
 
         <Students me={me} />
 

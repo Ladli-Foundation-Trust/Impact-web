@@ -1,21 +1,26 @@
-import { ArrowRight, Trophy } from 'lucide-react';
-import { PRIZE_POOL } from '@/config/content';
+import { ArrowRight, Check, Trophy } from 'lucide-react';
+import { SPECIAL_REWARD, inr } from '@/lib/challenge';
 import { registerUrl } from '@/config/site';
 import { cn } from '@/lib/cn';
 
-// Home prize banner: pitch + CTA on the left, animated top-3 podium on the
+// Home cash-rewards banner: pitch + CTA on the left, animated podium on the
 // right. Moved here from LmsWeb's guest home banner (2026-12-15). All motion
 // is pure CSS in globals.css (.sfa-ch-*, .sfa-pod-*, .sfa-prize-*), so it is a
 // server component and renders with first paint.
+//
+// Final reward structure (15 Dec 2026), for Impact Ambassador and Teach for
+// Impact: the podium is NOT ranks. Centre = the ₹1,00,000 competition open to
+// 10,000+ qualifiers (highest count wins, not guaranteed); sides = the
+// guaranteed ₹50,000 at 10,000 and the guaranteed ₹10,000 at 2,000.
 
-// 1st is centre + tallest and carries the pop/glow/sparkle animation.
+// Centre (place 1) is tallest and carries the pop/glow/sparkle animation.
 const PODIUM = {
-  1: { label: '1st', col: 'w-[124px] sm:w-[150px]', bar: 'h-[96px] sm:h-[116px]', amt: 'text-[24px] sm:text-[30px]' },
-  2: { label: '2nd', col: 'w-[88px] sm:w-[104px]', bar: 'h-[66px] sm:h-[80px]', amt: 'text-[17px] sm:text-[21px]' },
-  3: { label: '3rd', col: 'w-[88px] sm:w-[104px]', bar: 'h-[46px] sm:h-[56px]', amt: 'text-[17px] sm:text-[21px]' },
+  1: { col: 'w-[124px] sm:w-[150px]', bar: 'h-[96px] sm:h-[116px]', amt: 'text-[24px] sm:text-[30px]' },
+  2: { col: 'w-[88px] sm:w-[104px]', bar: 'h-[66px] sm:h-[80px]', amt: 'text-[17px] sm:text-[21px]' },
+  3: { col: 'w-[88px] sm:w-[104px]', bar: 'h-[46px] sm:h-[56px]', amt: 'text-[17px] sm:text-[21px]' },
 };
 
-function PodiumStep({ place, amount, tone }) {
+function PodiumStep({ place, amount, tone, note, label }) {
   const p = PODIUM[place];
   const gold = place === 1;
   return (
@@ -23,7 +28,7 @@ function PodiumStep({ place, amount, tone }) {
       {gold ? <span className="sfa-pod-rays" aria-hidden /> : null}
       <span className={cn('sfa-pod-in relative flex flex-col items-center', `sfa-pod-in-${place}`)}>
         <span className={cn('sfa-pod-medal', `sfa-pod-medal-${tone}`, gold ? 'h-10 w-10 text-[16px]' : 'h-8 w-8 text-[13px]')}>
-          {place}
+          {gold ? <Trophy size={18} aria-hidden /> : <Check size={15} strokeWidth={3} aria-hidden />}
         </span>
         <span className={cn('mt-2 whitespace-nowrap font-black leading-none', p.amt, gold && 'sfa-prize-amount')}>
           {gold ? <span className="sfa-prize-glow" aria-hidden /> : null}
@@ -36,9 +41,10 @@ function PodiumStep({ place, amount, tone }) {
             </>
           ) : null}
         </span>
+        <span className="mt-1.5 text-center text-[10px] font-semibold leading-tight text-white/75 sm:text-[11px]">{note}</span>
       </span>
       <span className={cn('sfa-pod-bar mt-3 w-full', `sfa-pod-bar-${tone}`, `sfa-pod-in-${place}`, p.bar)}>
-        <span className="text-[12px] font-extrabold text-white/90 sm:text-[13px]">{p.label}</span>
+        <span className="px-1 text-center text-[10px] font-extrabold uppercase leading-tight tracking-wide text-white/90 sm:text-[11px]">{label}</span>
       </span>
     </span>
   );
@@ -71,15 +77,15 @@ export default function PrizePodiumBanner({ className }) {
           <span className="block text-white/80">Make a reel or skill friends.</span>
         </span>
         <span className="mt-2 block text-[14px] text-white/70 sm:text-[15px]">
-          Top 10 win cash prizes in every track. Total prize pool of{' '}
-          <span className="sfa-pool font-extrabold">{PRIZE_POOL}</span>.
+          Skill 2,000 people for a guaranteed <span className="sfa-pool font-extrabold">₹10,000</span>. Reach 10,000 for a
+          guaranteed {inr(SPECIAL_REWARD.guaranteed)} and a place in the {inr(SPECIAL_REWARD.competition)} competition.
         </span>
         <span className="sfa-cta mt-6 hidden items-center gap-1.5 rounded-full bg-gradient-to-r from-accent to-primary px-7 py-3.5 text-[15px] font-bold lg:inline-flex">
           Register free &amp; start <ArrowRight size={17} className="sfa-cta-arrow" />
         </span>
       </span>
 
-      {/* Right: top-3 podium */}
+      {/* Right: cash rewards podium */}
       <span className="relative flex shrink-0 flex-col items-center">
         <span className="sfa-confetti-wrap" aria-hidden>
           {Array.from({ length: 10 }).map((_, i) => (
@@ -87,12 +93,12 @@ export default function PrizePodiumBanner({ className }) {
           ))}
         </span>
         <span className="sfa-offer-blink relative rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.18em] text-white">
-          🏆 Top 3 prizes
+          💰 Cash rewards
         </span>
         <span className="relative mt-4 flex items-end justify-center gap-2 sm:gap-3">
-          <PodiumStep place={2} amount="₹45,000" tone="silver" />
-          <PodiumStep place={1} amount="₹1,00,000" tone="gold" />
-          <PodiumStep place={3} amount="₹25,000" tone="bronze" />
+          <PodiumStep place={2} amount={inr(SPECIAL_REWARD.guaranteed)} tone="silver" note="Guaranteed at 10,000" label="Guaranteed" />
+          <PodiumStep place={1} amount={inr(SPECIAL_REWARD.competition)} tone="gold" note="10,000+ only · highest count wins" label="Competition" />
+          <PodiumStep place={3} amount="₹10,000" tone="bronze" note="Guaranteed at 2,000" label="Guaranteed" />
         </span>
         <span className="relative mt-3 text-[11px] text-white/60">Impact Ambassador · Teach for Impact</span>
       </span>

@@ -56,8 +56,9 @@ export default async function RulesPage() {
               </Reveal>
             ))}
             <p className="text-[14px] text-light-text-muted">
-              Impact Certificates, Volunteering Certificates and Letters of Recommendation are issued digitally after final
-              verification.
+              Soft copies of badges, certificates and Letters of Recommendation are issued digitally after final
+              verification. From 500 verified registrations, medals, trophies and hard copies are delivered to your registered
+              home address.
             </p>
           </div>
 

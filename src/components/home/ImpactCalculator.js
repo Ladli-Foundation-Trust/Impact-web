@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Award, BadgeCheck, Clock, Crown, HeartHandshake, Lock, Medal, Star, Trophy } from 'lucide-react';
-import { LEVELS, RANK_MINIMUM } from '@/config/content';
+import { HARD_COPY_NOTE, LEVELS, SPECIAL_REWARD, inr, milestonesOf } from '@/lib/challenge';
 import { formatNumber } from '@/lib/format';
 import { useSummary, DEFAULT_END } from '@/components/LiveStats';
 import { useNow } from '@/components/fx/hooks';
@@ -12,7 +12,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { cn } from '@/lib/cn';
 
 // The slider runs over STEPS positions; each rung sits an equal distance
-// apart, so 10 and 3,000 are both easy to reach (a straight 0–3,600 scale
+// apart, so 50 and 10,000 are both easy to reach (a straight 0–12,000 scale
 // would squash the first rungs into the left edge).
 const STEPS = 1000;
 const short = (v) => (v >= 1000 ? `${(v / 1000).toLocaleString('en-IN', { maximumFractionDigits: 1 })}k` : String(v));
@@ -47,15 +47,31 @@ const TIER_FX = [
   { Icon: Crown, anim: 'unlock-crown', gold: true },
 ];
 
-// "How many friends will you skill?" → level, stacked rewards, volunteering
-// hours, whether the cash races are in reach, and the weekly pace needed.
+// Short reward line per milestone for the ladder list; the full list of the
+// milestone reached is shown above it. Unknown keys fall back to the list.
+const SHORT = {
+  junior: 'Digital badge, Appreciation Certificate (soft copy)',
+  volunteer: 'Digital badge, Volunteering and Impact Certificates (soft copy)',
+  leader: 'Medal, plus 3 documents in soft + hard copy',
+  champion: 'Trophy, medal, plus 3 documents in soft + hard copy',
+  hero: 'Guaranteed ₹10,000, trophy, medal, plus 3 documents in soft + hard copy',
+};
+const shortOf = (t) =>
+  t.special
+    ? `Guaranteed ${inr(t.cash)}, plus entry to the ${inr(t.competition || SPECIAL_REWARD.competition)} competition`
+    : SHORT[t.key] || (t.rewards || [t.reward]).filter(Boolean).join(', ');
+
+// "How many people will you skill?" → the milestone reached and its own
+// rewards (never summed across milestones), volunteering hours and the
+// weekly pace needed. No rank prizes: there are none for this track.
 export default function ImpactCalculator() {
   const id = useId();
   const summary = useSummary();
   const { isAuthed } = useAuth();
   const now = useNow(60 * 1000);
-  const levels = summary?.campaign?.levels?.length ? summary.campaign.levels : LEVELS;
-  const rankMin = summary?.campaign?.rankMinimum || RANK_MINIMUM;
+  const campaign = summary?.campaign || {};
+  const levels = campaign.levels?.length ? campaign.levels : LEVELS;
+  const special = campaign.specialReward || SPECIAL_REWARD;
   const hoursPer = summary?.campaign?.volunteerHoursPerPerson || 1;
   const [n, setN] = useState(500);
 
@@ -66,26 +82,29 @@ export default function ImpactCalculator() {
     prevRef.current = n;
   }, [n]);
 
-  // Levels plus the National Impact Ambassador race as the final rung.
+  // The five levels, then the 10,000 special cash rewards as the final rung.
   const tiers = useMemo(
-    () => [
-      ...levels,
-      { key: 'ranks', name: 'National Impact Ambassador race', min: rankMin, reward: 'Finish at rank 1 with this many or more for ₹1,00,000 (ranks 2 to 10 win ₹45,000 down to ₹4,000)' },
-    ],
-    [levels, rankMin],
+    () => milestonesOf({ levels, specialReward: special }).map((t) => (t.special ? { ...t, competition: special.competition } : t)),
+    [levels, special],
   );
   const scale = useMemo(() => makeScale(tiers.map((t) => t.min)), [tiers]);
   const quick = tiers.map((t) => t.min);
 
-  const { current, next } = useMemo(() => {
+  // `current`: the level (title) reached; `reached`: the highest milestone
+  // reached (the 10,000 rung included); `next`: the next milestone.
+  const { current, reached, next } = useMemo(() => {
     let cur = null;
+    let top = null;
     let nxt = null;
-    for (const l of levels) {
-      if (n >= l.min) cur = l;
-      else if (!nxt) nxt = l;
+    for (const t of tiers) {
+      if (n >= t.min) {
+        top = t;
+        if (!t.special) cur = t;
+      } else if (!nxt) nxt = t;
     }
-    return { current: cur, next: nxt };
-  }, [n, levels]);
+    return { current: cur, reached: top, next: nxt };
+  }, [n, tiers]);
+  const reachedRewards = reached ? (reached.rewards || [reached.reward]).filter(Boolean) : [];
 
   const endAt = new Date(summary?.campaign?.endAt || DEFAULT_END).getTime();
   const weeksLeft = now ? Math.max(1, Math.ceil((endAt - now) / (7 * 86400000))) : null;
@@ -211,9 +230,30 @@ export default function ImpactCalculator() {
             {current ? current.name : 'An Impact Ambassador'}
           </p>
           <p className="text-[14px] text-light-text-muted">
-            {next ? `${formatNumber(next.min - n)} more to ${next.name}` : n >= rankMin ? 'Every rung unlocked. Now race for rank 1!' : `${formatNumber(rankMin - n)} more to qualify as National Impact Ambassador`}
+            {next
+              ? `${formatNumber(next.min - n)} more to ${next.name} (${formatNumber(next.min)})`
+              : `Every milestone reached. You qualify for the ${inr(special.competition)} competition: the highest verified count wins.`}
           </p>
         </div>
+
+        {/* The milestone reached and its own rewards (not added to others) */}
+        {reached && (
+          <div key={reached.key || reached.min} className={cn('relative mt-5 animate-pop rounded-xl border p-4', reached.special || reached.cash > 0 ? 'border-amber/50 bg-amber-dim' : 'border-primary/20 bg-primary/5')}>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-light-text-muted">
+              At {formatNumber(reached.min)}: {reached.name}
+            </p>
+            <ul className="mt-2 space-y-1">
+              {reachedRewards.map((r) => (
+                <li key={r} className="flex gap-1.5 text-[13px] leading-snug text-light-text">
+                  <BadgeCheck size={14} className="mt-0.5 shrink-0 text-primary" /> <span>{r}</span>
+                </li>
+              ))}
+            </ul>
+            {!reached.special && (reached.physical ? reached.physical.length > 0 : reached.min >= 500) && (
+              <p className="mt-2 text-[12px] text-light-text-muted">{HARD_COPY_NOTE}</p>
+            )}
+          </div>
+        )}
 
         <ol className="relative mt-6 flex flex-col-reverse gap-2.5">
           {tiers.map((t, i) => {
@@ -250,7 +290,7 @@ export default function ImpactCalculator() {
                     <span className={cn('font-bold', on ? 'text-light-text' : 'text-light-text-muted')}>{t.name} · {formatNumber(t.min)}</span>
                     {isCurrent && <span className="tier-tag rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">You&apos;re here</span>}
                   </span>
-                  <span className={cn('block', on ? 'text-light-text-muted' : 'text-light-text-muted/70')}>{t.reward}</span>
+                  <span className={cn('block', on ? 'text-light-text-muted' : 'text-light-text-muted/70')}>{shortOf(t)}</span>
                   {isNext && (
                     <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-light-border">
                       <span className="block h-full rounded-full bg-primary/70 transition-[width] duration-500" style={{ width: `${(Math.max(0, n - below) / (t.min - below)) * 100}%` }} />

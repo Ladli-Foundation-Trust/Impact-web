@@ -1,10 +1,13 @@
+
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, BookOpen, ChevronDown, Film, GraduationCap, Users } from 'lucide-react';
 import adobeLogo from '@/assets/adobeLogo.png';
-import { COURSES, PRIZE_POOL, STEPS, TRACKS, faqFor } from '@/config/content';
+import { COURSES, STEPS, TRACKS, faqFor } from '@/config/content';
 import { coursesUrl, registerUrl } from '@/config/site';
 import { getAgeBand } from '@/lib/campaign';
+import { inr, prizeTotal } from '@/lib/challenge';
 import { LevelLadder, PrizeCards, SafetyNote, SectionHeading, TrustStrip } from '@/components/Blocks';
 import { HomeCounters, HomeLeaderboards } from '@/components/HomeLive';
 import Hero from '@/components/home/Hero';
@@ -40,7 +43,7 @@ export default async function HomePage() {
         <ActivityTicker />
       </section>
 
-      {/* Top-3 prize podium */}
+      {/* Cash rewards podium */}
       <section className="container-x mt-12">
         <PrizePodiumBanner />
       </section>
@@ -72,12 +75,12 @@ export default async function HomePage() {
         </Reveal>
       </section>
 
-      {/* Two ways to win */}
+      {/* Three paths */}
       <section className="container-x mt-24">
         <SectionHeading
           eyebrow="Then choose your path"
-          title="Three ways to win"
-          highlight="win"
+          title="Three paths, real rewards"
+          highlight="real rewards"
           highlightTone="pink"
           intro="Learners: once you are certified, pick Make my reel, Become an Impact Ambassador, or both. Teachers: sign up as a teacher and skill your students with your class code."
         />
@@ -92,7 +95,7 @@ export default async function HomePage() {
                       <Icon size={24} />
                     </span>
                     <p className="mt-5 text-[21px] font-bold text-light-text">{t.title}</p>
-                    <p className="mt-1 text-[14px] font-bold text-accent-dark">{t.cash} in cash prizes</p>
+                    <p className="mt-1 text-[14px] font-bold text-accent-dark">{t.prize}</p>
                     <p className="mt-3 flex-1 text-[14px] leading-relaxed text-light-text-muted">{t.blurb}</p>
                     <span className="mt-5 inline-flex items-center gap-1 text-[14px] font-semibold text-primary">
                       {t.cta} <ArrowRight size={16} className="transition group-hover:translate-x-1" />
@@ -112,7 +115,7 @@ export default async function HomePage() {
             eyebrow="Impact calculator"
             title="Slide to see what you could win"
             highlight="you could win"
-            intro="Every person you skill adds 1 point and 1 volunteering hour. Rewards stack as you climb."
+            intro="Every person you skill adds 1 point and 1 volunteering hour. See which milestone you reach and what it brings."
             center
           />
           <Reveal className="mt-10"><ImpactCalculator /></Reveal>
@@ -123,9 +126,9 @@ export default async function HomePage() {
       <section className="container-x mt-24">
         <SectionHeading
           eyebrow="The Impact ladder"
-          title="Skill 10. Skill 500. Skill 2,000. Get honoured by Ladli Foundation."
+          title="Skill 50. Skill 500. Skill 2,000. Reach 10,000."
           highlight="Skill 2,000."
-          intro="Rewards stack: each level keeps everything from the levels below it."
+          intro="Impact Ambassador and Teach for Impact share the same rewards, by verified registrations: people who signed up with your code and earned their certificate. Skill 2,000 for a guaranteed ₹10,000."
         />
         <div className="mt-10"><LevelLadder /></div>
       </section>
@@ -137,7 +140,7 @@ export default async function HomePage() {
           title="Who is skilling the most people?"
           highlight="the most people"
           highlightTone="pink"
-          intro="Counts update every few minutes. The top 10 in each track win cash."
+          intro="Counts update every few minutes. Rewards unlock at each milestone you reach."
         />
         <div className="mt-10"><HomeLeaderboards /></div>
       </section>
@@ -170,10 +173,10 @@ export default async function HomePage() {
       {/* Prizes */}
       <section className="container-x mt-24" id="prizes">
         <SectionHeading
-          eyebrow="Prizes"
-          title={`${PRIZE_POOL} in cash, plus certificates and features`}
-          highlight={`${PRIZE_POOL} in cash`}
-          intro="A person who wins in both tracks receives both prizes."
+          eyebrow="Best Reel prizes"
+          title={`${inr(prizeTotal('reel'))} for the top 10 reels`}
+          highlight={inr(prizeTotal('reel'))}
+          intro="Best Reel is a separate jury competition. You can enter it and be an Impact Ambassador too."
         />
         <div className="mt-10"><PrizeCards /></div>
       </section>
@@ -222,7 +225,7 @@ export default async function HomePage() {
             Ek <span className="text-[#FFD23F]">certificate.</span> Phir{' '}
             <Swoosh color="#FFD23F" className="text-[#FFD23F]">100 logon</Swoosh> ko sikhao.
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-[15px] text-white/85">Stage pe sammaan tumhara. Start with a free course today.</p>
+          <p className="mx-auto mt-3 max-w-xl text-[15px] text-white/85">Badge, certificates, medal, trophy: har milestone pe. Start with a free course today.</p>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
             <a href={registerUrl()} className="btn-light">Register free <ArrowRight size={18} /></a>
             <Link href="/dashboard" className="btn-ghost-light">Open my Impact dashboard</Link>

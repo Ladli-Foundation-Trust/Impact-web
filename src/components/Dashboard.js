@@ -7,14 +7,15 @@ import { useAuth } from '@/components/AuthProvider';
 import { fetchLeaderboard, fetchMyImpact, fetchMyReel } from '@/api/impact';
 import ShareKit from '@/components/ShareKit';
 import Confetti from '@/components/fx/Confetti';
-import { BadgesSection, DocumentsSection, WinningsSection } from '@/components/DashboardExtras';
-import { LevelLadder, SafetyNote } from '@/components/Blocks';
+import { BadgesSection, WinningsSection } from '@/components/DashboardExtras';
+import { SafetyNote } from '@/components/Blocks';
+import MyRewards, { RewardLadder } from '@/components/rewards/MyRewards';
 import { CertificateCard, ChoosePath, ConsentCard } from '@/components/JourneyCards';
 import ReelKit from '@/components/journey/ReelKit';
 import { AmbassadorBoardSection, FairPlay, Learners } from '@/components/journey/AmbassadorKit';
 import PosterStudio from '@/components/journey/PosterStudio';
 import Preferences from '@/components/journey/Preferences';
-import { HASHTAGS, campaignOf, fmtDate } from '@/lib/challenge';
+import { HASHTAGS, campaignOf, fmtDate, inr, progressOf } from '@/lib/challenge';
 import { MAIN_SITE_URL, coursesUrl, inviteUrl, learningUrl } from '@/config/site';
 import { formatNumber, timeAgo } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -42,31 +43,27 @@ function previewCount() {
 }
 
 function applyPreview(data, n) {
-  const levels = data.campaign.levels;
-  let current = null;
-  let next = null;
-  for (const l of levels) {
-    if (n >= l.min) current = l;
-    else if (!next) next = l;
-  }
+  const { current, next, toNext } = progressOf(n, campaignOf(data));
   const perPerson = data.campaign.volunteerHoursPerPerson || 1;
   return {
     ...data,
     certified: true,
     counts: { ...data.counts, counted: n },
     volunteerHours: n * perPerson,
-    level: { current, next, toNext: next ? next.min - n : 0 },
+    level: { current, next, toNext },
   };
 }
 
 function NextLevel({ me }) {
   const { current, next, toNext } = me.level;
+  const sp = campaignOf(me).specialReward;
   if (!next) {
     return (
       <div className="card p-5">
-        <p className="text-[15px] font-bold text-light-text">You&apos;re an {current?.name}! 🎉</p>
+        <p className="text-[15px] font-bold text-light-text">You&apos;ve reached {formatNumber(sp.min)} verified registrations! 🎉</p>
         <p className="mt-1 text-[14px] text-light-text-muted">
-          Keep going: the National Impact Ambassador (rank 1) needs at least {formatNumber(me.campaign.rankMinimum || 3000)} people skilled.
+          {current?.name ? `All ${current.name} rewards, ` : ''}a guaranteed {inr(sp.guaranteed)}, and you&apos;re in the {inr(sp.competition)} competition
+          (highest verified count wins), so keep going. See <a href="#rewards" className="font-semibold text-primary">My Rewards</a>.
         </p>
       </div>
     );
@@ -84,7 +81,7 @@ function NextLevel({ me }) {
       <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-light-surface" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-2 text-[13px] text-light-text-muted">Unlocks: {next.reward}</p>
+      <p className="mt-2 text-[13px] text-light-text-muted">Unlocks: {next.reward || (next.rewards || []).join(', ')}</p>
     </div>
   );
 }
@@ -132,7 +129,7 @@ function postersFor(me, reel) {
       label: me.level?.current?.name || 'Level badge',
       locked: me.ambassadorActive && me.level?.current
         ? null
-        : `Unlocks at ${campaign.levels[0]?.name || 'the first level'} (${formatNumber(campaign.levels[0]?.min || 10)} people skilled)`,
+        : `Unlocks at ${campaign.levels[0]?.name || 'the first level'} (${formatNumber(campaign.levels[0]?.min || 50)} verified registrations)`,
       data: {
         name: me.fullName,
         level: me.level?.current?.name,
@@ -181,7 +178,8 @@ function NotCertified({ me, onUpdated }) {
           <p className="text-[20px] font-bold text-light-text">Finish one course to unlock both competitions</p>
           <p className="mt-1 text-[14px] text-light-text-muted">
             {me.nextStep?.label ? <><span className="font-semibold text-light-text">Next step: {me.nextStep.label}.</span> </> : null}
-            Your free Adobe certificate unlocks Best Reel (top 10 win, up to ₹20,000) and Impact Ambassador (top 10 win, up to ₹1,00,000). Choose one or
+            Your free Adobe certificate unlocks Best Reel (10 cash prizes, up to {inr(campaignOf(me).reelPrize)}) and Impact Ambassador (rewards
+            from {formatNumber(campaignOf(me).levels[0]?.min || 50)} verified registrations, with guaranteed cash at 2,000 and 10,000). Choose one or
             both here, and as an ambassador your code <span className="font-bold tracking-wider text-light-text">{me.referralCode}</span> starts
             working. 20 minutes a day is enough.
           </p>
@@ -195,7 +193,7 @@ function NotCertified({ me, onUpdated }) {
       <ChoosePath me={me} locked />
       <div>
         <p className="mb-3 text-[16px] font-bold text-light-text">What ambassadors can unlock</p>
-        <LevelLadder levels={me.campaign.levels} />
+        <RewardLadder campaign={campaignOf(me)} />
       </div>
       <Posters me={me} reel={null} />
       <Preferences me={me} onUpdated={onUpdated} />
@@ -215,7 +213,10 @@ function readTarget() {
   // Removed kits and the old section names from earlier messages.
   if (['track-ambassador', 'toolkit', 'templates', 'skill-hour'].includes(hash)) hash = 'ambassador';
   if (['starter-kit', 'hooks'].includes(hash)) hash = 'judging';
-  return { path: ['reel', 'ambassador'].includes(path) ? path : null, hash };
+  // My Rewards lives in the ambassador track (older names too).
+  if (['documents', 'certificates', 'badges', 'my-rewards'].includes(hash)) hash = 'rewards';
+  const track = ['reel', 'ambassador'].includes(path) ? path : null;
+  return { path: !track && ['rewards', 'levels'].includes(hash) ? 'ambassador' : track, hash };
 }
 
 export default function Dashboard() {
@@ -390,7 +391,7 @@ export default function Dashboard() {
 
       {previewCount() != null && (
         <p className="mt-6 rounded-lg border border-dashed border-primary/40 bg-primary/5 px-4 py-3 text-[14px] font-medium text-primary-dark">
-          Preview mode (dev only): showing {me.counts.counted} people skilled. Badges download for real; certificate PDFs still need a
+          Preview mode (dev only): showing {me.counts.counted} people skilled. Share badges download for real; reward PDFs still need a
           verified count on the server.
         </p>
       )}
@@ -479,15 +480,14 @@ export default function Dashboard() {
                 <NextLevel me={me} />
                 <Learners code={me.referralCode} />
 
+                <MyRewards campaign={campaignOf(me)} previewCount={previewCount()} />
+
                 <div id="levels" className="scroll-mt-24">
                   <p className="mb-3 text-[16px] font-bold text-light-text">Your reward ladder</p>
-                  <LevelLadder levels={me.campaign.levels} count={me.counts.counted} />
+                  <RewardLadder campaign={campaignOf(me)} count={me.counts.counted} />
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-2">
-                  <BadgesSection levels={me.campaign.levels} count={me.counts.counted} name={user?.fullName || me.firstName} />
-                  <DocumentsSection previewCount={previewCount()} />
-                </div>
+                <BadgesSection levels={me.campaign.levels} count={me.counts.counted} name={user?.fullName || me.firstName} />
 
                 <AmbassadorBoardSection me={me} board={board} />
                 <FairPlay />

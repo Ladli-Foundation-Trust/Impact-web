@@ -420,7 +420,7 @@ body {
 
 /* ==== Home prize podium banner (components/home/PrizePodiumBanner.js) ====
    Moved from LmsWeb on 2026-12-15. Pure CSS: no JS, no images. */
-/* "Top 3 prizes" pill — pure CSS blink. Flashes to a solid
+/* "Cash rewards" pill — pure CSS blink. Flashes to a solid
    hot pink with a bright glow so it pops against the purple hero (a dimmer
    pink blended into the background). */
 @keyframes sfaOfferBlink {
@@ -435,7 +435,7 @@ body {
 }
 .sfa-offer-blink { animation: sfaOfferBlink 1.2s ease-in-out infinite; }
 
-/* Challenge banner "Win up to ₹1,00,000" — pure CSS, no JS/images, renders
+/* Challenge banner prize amount — pure CSS, no JS/images, renders
    with first paint. Layers: heartbeat pop (transform), pulsing gold halo
    (opacity/transform), shine sweep through the digits, twinkling sparkles. */
 @keyframes sfaPrizePop {

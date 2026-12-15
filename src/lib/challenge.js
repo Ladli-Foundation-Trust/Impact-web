@@ -12,35 +12,110 @@ export const INSTAGRAM_HANDLE = '@ladlifoundation_official';
 export const SAFETY_LINE =
   'Skill for All is 100% free. Ladli Foundation never asks for money, OTP or bank details.';
 
-export const FALLBACK = {
-  reelPrize: 20000,
-  ambassadorPrize: 100000,
-  consentAgeBelow: 18,
-  reviewDays: 3,
-  levels: [
-    { key: 'starter', name: 'Impact Starter', min: 10, reward: 'Digital badge, and your name on the Impact Wall on the website' },
-    { key: 'volunteer', name: 'Impact Volunteer', min: 100, reward: 'Impact Certificate and Volunteering Certificate, by email as PDFs' },
-    { key: 'leader', name: 'Impact Leader', min: 500, reward: 'Featured in the weekly Impact Ambassadors post' },
-    { key: 'champion', name: 'Impact Champion', min: 1000, reward: 'Letter of Recommendation from Ladli Foundation Trust, by email' },
-    { key: 'hero', name: 'Impact Hero', min: 2000, reward: 'Media feature and awards event invitation' },
-  ],
-  rankMinimum: 3000,
+// ── FINAL reward structure (approved 15 Dec 2026) ─────────────────────────
+// The ONLY rewards for Impact Ambassador AND Teach for Impact (identical for
+// both). Mirrors adobe-lms-backend src/config/impact.js (the backend's
+// GET /impact/me → campaign.levels / campaign.specialReward win at runtime).
+// There are no rank-based / top-10 prizes in either initiative.
+// `min` = verified registrations: a learner who signed up with the code and
+// earned their certificate.
+//   digital  = soft copies, downloadable from My Rewards on the dashboard
+//   physical = delivered to the registered home address
+//   cash     = guaranteed cash prize at this milestone
+export const LEVELS = [
+  {
+    key: 'junior', name: 'Junior Change Maker', min: 50, cash: 0,
+    digital: ['badge', 'appreciation-certificate'],
+    physical: [],
+    rewards: ['Personalised Digital Badge (soft copy)', 'Appreciation Certificate (soft copy)'],
+  },
+  {
+    key: 'volunteer', name: 'Impact Volunteer', min: 100, cash: 0,
+    digital: ['badge', 'volunteering-certificate', 'impact-certificate'],
+    physical: [],
+    rewards: ['Personalised Digital Badge (soft copy)', 'Volunteering Certificate (soft copy)', 'Impact Certificate (soft copy)'],
+  },
+  {
+    key: 'leader', name: 'Impact Leader', min: 500, cash: 0,
+    digital: ['volunteering-certificate', 'appreciation-certificate', 'recommendation-letter'],
+    physical: ['Medal', 'Volunteering Certificate', 'Appreciation Certificate', 'Letter of Recommendation'],
+    rewards: ['Medal', 'Volunteering Certificate (soft copy + hard copy)', 'Appreciation Certificate (soft copy + hard copy)', 'Letter of Recommendation (LOR) (soft copy + hard copy)'],
+  },
+  {
+    key: 'champion', name: 'Impact Champion', min: 1000, cash: 0,
+    digital: ['volunteering-certificate', 'appreciation-certificate', 'recommendation-letter'],
+    physical: ['Trophy', 'Medal', 'Volunteering Certificate', 'Appreciation Certificate', 'Letter of Recommendation'],
+    rewards: ['Trophy', 'Medal', 'Volunteering Certificate (soft copy + hard copy)', 'Appreciation Certificate (soft copy + hard copy)', 'Letter of Recommendation (LOR) (soft copy + hard copy)'],
+  },
+  {
+    key: 'hero', name: 'Impact Hero', min: 2000, cash: 10000,
+    digital: ['volunteering-certificate', 'appreciation-certificate', 'recommendation-letter'],
+    physical: ['Trophy', 'Medal', 'Volunteering Certificate', 'Appreciation Certificate', 'Letter of Recommendation'],
+    rewards: ['Guaranteed ₹10,000 cash prize', 'Trophy', 'Medal', 'Volunteering Certificate (soft copy + hard copy)', 'Appreciation Certificate (soft copy + hard copy)', 'Letter of Recommendation (LOR) (soft copy + hard copy)'],
+  },
+];
+
+// 10,000 verified registrations: ₹50,000 GUARANTEED for every eligible
+// participant who gets there, and entry to a SEPARATE ₹1,00,000 competition
+// (one per initiative), won by the qualifier with the highest verified count.
+// The ₹1,00,000 is NOT guaranteed: never present it as such.
+export const SPECIAL_REWARD = {
+  key: 'special', name: 'Special Cash Rewards', min: 10000, guaranteed: 50000, competition: 100000,
 };
 
-// Cash prizes, ranks 1–10 (final prize table, 12 Dec 2026).
-// Impact Ambassador ₹2,25,000 in all; Best Reel ₹50,000 in all;
-// Teach for Impact ₹2,25,000 in all (spec of 14 Dec 2026).
-export const PRIZE_LADDER = {
-  ambassador: [100000, 45000, 25000, 15000, 10000, 8000, 7000, 6000, 5000, 4000],
-  reel: [20000, 10000, 6000, 4000, 3000, 2500, 1500, 1000, 1000, 1000],
-  teacher: [100000, 45000, 25000, 15000, 10000, 8000, 7000, 6000, 5000, 4000],
+export const HARD_COPY_NOTE = 'Hard copies are delivered to your registered home address.';
+
+// Soft copies (GET /impact/me/documents/:type returns the PDF).
+export const DOC_TYPES = {
+  badge: 'Personalised Digital Badge',
+  'appreciation-certificate': 'Appreciation Certificate',
+  'volunteering-certificate': 'Volunteering Certificate',
+  'impact-certificate': 'Impact Certificate',
+  'recommendation-letter': 'Letter of Recommendation (LOR)',
 };
-// Teach for Impact: verified students a teacher needs for each prize rank.
-// If no one reaches a rank's minimum, that prize is not given. Fallback
-// only: the backend's teacherPrizes (admin settings) win when loaded.
-export const TEACHER_MINIMUMS = [3000, 2500, 2000, 1500, 1000, 500, 250, 100, 0, 0];
-export const TEACHER_CERTIFICATE_MIN = 10;
-export const prizeTotal = (track) => PRIZE_LADDER[track].reduce((a, b) => a + b, 0);
+
+// Best Reel: a separate jury competition (revised 15 Dec 2026), ranks 1–10,
+// ₹1,00,000 in all.
+export const REEL_PRIZES = [50000, 30000, 4000, 3000, 2500, 2500, 2000, 2000, 2000, 2000];
+
+export const FALLBACK = {
+  reelPrize: REEL_PRIZES[0],
+  reelPrizes: REEL_PRIZES,
+  consentAgeBelow: 18,
+  reviewDays: 3,
+  levels: LEVELS,
+  specialReward: SPECIAL_REWARD,
+};
+
+// Rank prizes exist only for Best Reel now.
+export const PRIZE_LADDER = { reel: REEL_PRIZES };
+export const prizeTotal = (track) => (PRIZE_LADDER[track] || []).reduce((a, b) => a + b, 0);
+
+// The five levels then the 10,000 special cash rewards, in ascending order.
+export function milestonesOf(campaign = FALLBACK) {
+  const levels = campaign.levels || LEVELS;
+  const sp = campaign.specialReward || SPECIAL_REWARD;
+  return [
+    ...levels,
+    {
+      key: sp.key, name: sp.name, min: sp.min, cash: sp.guaranteed, special: true,
+      digital: [], physical: [],
+      rewards: [
+        `Guaranteed ₹${Number(sp.guaranteed).toLocaleString('en-IN')} cash prize, for every eligible participant who reaches 10,000`,
+        `Entry to the ₹${Number(sp.competition).toLocaleString('en-IN')} cash prize competition (won by the highest verified count; not guaranteed)`,
+      ],
+    },
+  ];
+}
+
+// Level (title) reached for a count, and the next milestone (incl. 10,000).
+export function progressOf(count = 0, campaign = FALLBACK) {
+  const all = milestonesOf(campaign);
+  const levels = campaign.levels || LEVELS;
+  const current = [...levels].reverse().find((l) => count >= l.min) || null;
+  const next = all.find((l) => count < l.min) || null;
+  return { current, next, toNext: next ? next.min - count : 0 };
+}
 
 export const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 export const num = (n) => Number(n || 0).toLocaleString('en-IN');

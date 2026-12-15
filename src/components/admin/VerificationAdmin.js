@@ -116,8 +116,8 @@ function AmbassadorCalls({ amb, onChanged, isAdmin }) {
 }
 
 const TRACK_TABS = [
-  { key: 'ambassador', label: 'Impact Ambassadors', intro: "Call a random 10% of each top-50 ambassador's learners. A learner who can't confirm is removed. If more than 1 in 5 sampled learners can't confirm, review the ambassador's whole count.", draw: 'Draw samples for top 50' },
-  { key: 'teacher', label: 'Teachers', intro: "Call a random 5% of each top-10 teacher's students. A student who can't confirm is removed. If more than 1 in 5 can't confirm, review the teacher (suspend them from Admin → Teachers if it is fraud).", draw: 'Draw samples for top 10' },
+  { key: 'ambassador', label: 'Impact Ambassadors', intro: "Call a random 10% of each top-50 ambassador's learners. A learner who can't confirm is removed. If more than 1 in 5 sampled learners can't confirm, review the ambassador's whole count. Before adding milestone cash winners (2,000+ and 10,000+), make sure each of them has been checked too.", draw: 'Draw samples for top 50' },
+  { key: 'teacher', label: 'Teachers', intro: "Call a random 5% of the students of each of the 10 highest-ranked teachers. A student who can't confirm is removed. If more than 1 in 5 can't confirm, review the teacher (suspend them from Admin → Teachers if it is fraud). Before adding milestone cash winners (2,000+ and 10,000+), make sure each of them has been checked too.", draw: 'Draw samples for the 10 highest' },
 ];
 
 export default function VerificationAdmin() {

@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Award, CheckCircle2, Download, FileText, Loader2, Lock, PartyPopper, Trophy } from 'lucide-react';
-import { downloadMyDocument, fetchMyDocuments, fetchMyWinnings, submitWinnerDetails } from '@/api/impact';
+import { Award, Download, Loader2, PartyPopper, Trophy } from 'lucide-react';
+import { fetchMyWinnings, submitWinnerDetails } from '@/api/impact';
 import { BADGE_SIZES, drawBadge } from '@/lib/badge';
 import { OFFICIAL } from '@/config/site';
 import { formatDate } from '@/lib/format';
@@ -31,10 +31,10 @@ export function BadgesSection({ levels, count, name }) {
 
   return (
     <div className="card p-5">
-      <p className="flex items-center gap-2 text-[16px] font-bold text-light-text"><Award size={18} className="text-amber" /> Your badges</p>
+      <p className="flex items-center gap-2 text-[16px] font-bold text-light-text"><Award size={18} className="text-amber" /> Share your level badge</p>
       {reached.length === 0 ? (
         <p className="mt-2 text-[14px] text-light-text-muted">
-          Your first badge unlocks at {levels[0]?.min} people skilled ({levels[0]?.name}). Share it on Instagram and LinkedIn.
+          Your first level badge unlocks at {levels[0]?.min} verified registrations ({levels[0]?.name}). Share it on Instagram and LinkedIn.
         </p>
       ) : (
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -61,77 +61,13 @@ export function BadgesSection({ levels, count, name }) {
           ))}
         </ul>
       )}
-      <p className="mt-3 text-[12px] text-light-text-muted">Badges reflect your provisional count. Final counts are set after verification.</p>
+      <p className="mt-3 text-[12px] text-light-text-muted">Images sized for Instagram and LinkedIn, on your current count. The PDF badge is in My Rewards above.</p>
     </div>
   );
 }
 
-// ── Impact Certificate / Volunteering Certificate / Recommendation ────────
-
-// previewCount (dev only): show eligibility as if you had that many people
-// skilled. Downloads stay off, since the PDFs are checked on the server.
-export function DocumentsSection({ previewCount = null }) {
-  const [real, setDocs] = useState(null);
-  const [busy, setBusy] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    let alive = true;
-    fetchMyDocuments().then((d) => alive && setDocs(d)).catch(() => {});
-    return () => { alive = false; };
-  }, []);
-  if (!real) return null;
-  const docs =
-    previewCount == null
-      ? real
-      : {
-          ...real,
-          counted: previewCount,
-          items: real.items.map((it) => ({ ...it, eligible: previewCount >= it.needs, available: false })),
-        };
-
-  const download = async (item) => {
-    setBusy(item.type);
-    setError(null);
-    try {
-      await downloadMyDocument(item.type, `${item.type}.pdf`);
-    } catch (err) {
-      setError(err.message || 'Download failed. Please try again.');
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  return (
-    <div className="card p-5">
-      <p className="flex items-center gap-2 text-[16px] font-bold text-light-text"><FileText size={18} className="text-primary" /> Certificates &amp; letters</p>
-      <p className="mt-1 text-[13px] text-light-text-muted">
-        {docs.released
-          ? 'Issued on your verified count. Download and add them to your resume.'
-          : 'Issued digitally after final verification. Here is what you are on track for.'}
-      </p>
-      <ul className="mt-4 space-y-2">
-        {docs.items.map((item) => (
-          <li key={item.type} className="flex items-center gap-3 rounded-lg bg-light-surface px-3 py-2.5">
-            {item.eligible ? <CheckCircle2 size={18} className="shrink-0 text-success" /> : <Lock size={18} className="shrink-0 text-light-text-muted" />}
-            <div className="min-w-0 flex-1">
-              <p className="text-[14px] font-semibold text-light-text">{item.title}</p>
-              <p className="text-[12px] text-light-text-muted">
-                {item.eligible ? 'You qualify' : `Needs ${item.needs} people skilled · you have ${docs.counted}`}
-              </p>
-            </div>
-            {item.available && (
-              <button type="button" onClick={() => download(item)} disabled={Boolean(busy)} className="btn-secondary px-3 py-1.5 text-[12px]">
-                {busy === item.type ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} PDF
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      {error && <p role="alert" className="mt-3 text-[13px] text-danger">{error}</p>}
-    </div>
-  );
-}
+// Certificates, letters and the badge PDF: see components/rewards/MyRewards.js
+// ("My Rewards", shared with the Teach for Impact dashboard).
 
 // ── Winners: congratulations + payout details form ────────────────────────
 

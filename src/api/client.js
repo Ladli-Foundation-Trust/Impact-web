@@ -33,6 +33,8 @@ const toFriendlyError = (error) => {
   const out = new Error(data?.error?.message || data?.message || error.message || 'Network error');
   out.status = error.response?.status;
   out.code = data?.code;
+  // Raw body, e.g. a Blob for file downloads (api/impact.js reads its message).
+  out.data = data;
   return out;
 };
 

@@ -4,47 +4,57 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Download, Plus, Trash2 } from 'lucide-react';
 import {
-  adminCreateWinner, adminDeleteWinner, adminDownloadCsv, adminListWinners, adminTeacherPrizeSuggestions, adminUpdateWinner,
+  adminCashSuggestions, adminCreateWinner, adminDeleteWinner, adminDownloadCsv, adminListWinners, adminUpdateWinner,
 } from '@/api/impact';
 import { useAuth } from '@/components/AuthProvider';
 import AdminPage, { Busy, Loading, Msg, inputCls } from '@/components/admin/AdminPage';
 import { cn } from '@/lib/cn';
-import { PRIZE_LADDER } from '@/lib/challenge';
+import { LEVELS, PRIZE_LADDER, SPECIAL_REWARD, inr, num } from '@/lib/challenge';
 
 const TRACKS = [
-  { v: 'ambassador', l: 'Impact Ambassador (rank)' },
+  { v: 'ambassador', l: 'Impact Ambassador' },
   { v: 'reel', l: 'Best Reel' },
   { v: 'teacher', l: 'Teach for Impact' },
 ];
 const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
-// Presets from the final prize table (ranks 1–10); amounts can be edited.
+// Prize labels match the backend's cash suggestions (impactWinners
+// CASH_PRIZE), so a winner added by hand is still recognised as added.
+const milestoneCash = () => [
+  [`Impact Hero · Guaranteed ${inr(LEVELS.find((l) => l.key === 'hero')?.cash || 10000)}`, LEVELS.find((l) => l.key === 'hero')?.cash || 10000],
+  [`10,000 registrations · Guaranteed ${inr(SPECIAL_REWARD.guaranteed)}`, SPECIAL_REWARD.guaranteed],
+  [`${inr(SPECIAL_REWARD.competition)} Cash Prize Competition winner`, SPECIAL_REWARD.competition],
+];
+// Presets (amounts can be edited). Impact Ambassador and Teach for Impact:
+// milestone cash only. Best Reel: ranks 1–10.
 const PRESETS = {
-  ambassador: PRIZE_LADDER.ambassador.map((amt, i) => [i === 0 ? 'Rank 1 · National Impact Ambassador' : `Rank ${i + 1}`, amt]),
+  ambassador: milestoneCash(),
   reel: PRIZE_LADDER.reel.map((amt, i) => [ORDINAL[i], amt]),
-  teacher: PRIZE_LADDER.teacher.map((amt, i) => [`Teach for Impact · Rank ${i + 1}`, amt]),
+  teacher: milestoneCash(),
 };
 
-// Teach for Impact: who should get each prize rank, from the live teacher
-// standings and each rank's minimum (a rank nobody meets stays empty).
-function TeacherSuggestions({ isAdmin, onAdded }) {
+const GROUP_INFO = {
+  hero: 'Everyone at Impact Hero or above. Guaranteed.',
+  special: 'Everyone at 10,000 or above. Guaranteed.',
+  competition: 'Only the 10,000+ qualifier with the highest verified count (ties: who reached it first). Not guaranteed.',
+};
+
+// Milestone cash for Impact Ambassador or Teach for Impact: who qualifies
+// for each prize, from the latest standings (provisional). Verify first, then
+// add each winner.
+function CashSuggestions({ track, isAdmin, onAdded }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(null);
   const load = useCallback(() => {
-    adminTeacherPrizeSuggestions().then(setData).catch((e) => setError(e.message));
-  }, []);
+    adminCashSuggestions(track).then((d) => { setData(d); setError(''); }).catch((e) => setError(e.message));
+  }, [track]);
   useEffect(() => { load(); }, [load]);
 
-  const add = async (row) => {
-    setBusy(row.rank);
+  const add = async (group, person) => {
+    setBusy(`${group.key}-${person.userId}`);
     setError('');
     try {
-      await adminCreateWinner({
-        track: 'teacher',
-        prize: `Teach for Impact · Rank ${row.rank}`,
-        amount: row.amount,
-        userId: row.winner.userId,
-      });
+      await adminCreateWinner({ track, prize: group.prize, amount: group.amount, userId: person.userId });
       load();
       onAdded();
     } catch (e) {
@@ -54,45 +64,48 @@ function TeacherSuggestions({ isAdmin, onAdded }) {
     }
   };
 
+  const label = TRACKS.find((t) => t.v === track)?.l;
   return (
     <details className="card p-4" open>
-      <summary className="cursor-pointer text-[15px] font-bold text-light-text">Teach for Impact: suggested prize winners</summary>
+      <summary className="cursor-pointer text-[15px] font-bold text-light-text">{label}: milestone cash prizes</summary>
       <p className="mt-1 text-[13px] text-light-text-muted">
-        From the current teacher leaderboard and each rank&apos;s minimum. Do the verification calls first
-        (<Link href="/admin/verification?track=teacher" className="font-semibold text-primary underline">Verification → Teachers</Link>), then add each winner.
+        From the latest standings (provisional). Do the verification calls first
+        (<Link href={`/admin/verification?track=${track}`} className="font-semibold text-primary underline">Verification</Link>), then add each winner.
       </p>
       {error ? <p className="mt-2 text-[13px] text-danger">{error}</p> : null}
-      {!data ? <Loading /> : (
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-[13px]">
-            <thead className="bg-light-surface text-[12px] uppercase tracking-wide text-light-text-muted">
-              <tr>
-                <th className="px-3 py-2">Prize</th><th className="px-3 py-2">Min</th><th className="px-3 py-2">Suggested teacher</th>
-                <th className="px-3 py-2 text-right">Students</th><th className="px-3 py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {data.prizes.map((r) => (
-                <tr key={r.rank} className="border-t border-light-border align-top">
-                  <td className="px-3 py-2 font-semibold">Rank {r.rank} · ₹{r.amount.toLocaleString('en-IN')}</td>
-                  <td className="px-3 py-2 text-light-text-muted">{r.min ? r.min.toLocaleString('en-IN') : '—'}</td>
-                  <td className="px-3 py-2">
-                    {r.winner ? (
-                      <>
-                        <p className="font-semibold text-light-text">{r.winner.name} <span className="font-normal text-light-text-muted">({r.winner.code})</span></p>
-                        <p className="text-light-text-muted">{[r.winner.institution, r.winner.city].filter(Boolean).join(' · ')} · {r.winner.phone || r.winner.email} · board #{r.winner.boardRank}</p>
-                      </>
-                    ) : <span className="text-light-text-muted">Nobody meets the minimum: prize not given</span>}
-                  </td>
-                  <td className="px-3 py-2 text-right font-bold">{r.winner ? r.winner.count.toLocaleString('en-IN') : ''}</td>
-                  <td className="px-3 py-2 text-right">
-                    {r.winner?.addedAsWinner ? <span className="text-[12px] font-semibold text-success">Added ✓</span>
-                      : r.winner && isAdmin ? <Busy on={busy === r.rank} onClick={() => add(r)}><Plus size={14} /> Add as winner</Busy> : null}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {!data ? (error ? null : <Loading />) : (
+        <div className="mt-3 space-y-4">
+          {data.groups.map((g) => (
+            <div key={g.key} className="rounded-lg border border-light-border">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 bg-light-surface px-3 py-2">
+                <p className="text-[14px] font-bold text-light-text">{g.prize} <span className="font-semibold text-primary">· {inr(g.amount)}</span></p>
+                <p className="text-[12px] text-light-text-muted">From {num(g.min)} · {GROUP_INFO[g.key] || (g.guaranteed ? 'Guaranteed.' : 'Not guaranteed.')}</p>
+              </div>
+              {g.people.length === 0 ? (
+                <p className="px-3 py-3 text-[13px] text-light-text-muted">Nobody qualifies yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[640px] text-left text-[13px]">
+                    <tbody>
+                      {g.people.map((p) => (
+                        <tr key={p.userId} className="border-t border-light-border align-top">
+                          <td className="px-3 py-2">
+                            <p className="font-semibold text-light-text">{p.name || '—'} <span className="font-normal text-light-text-muted">({p.code})</span></p>
+                            <p className="text-light-text-muted">{[p.city, p.phone || p.email].filter(Boolean).join(' · ')} · board #{p.boardRank}</p>
+                          </td>
+                          <td className="px-3 py-2 text-right font-bold">{num(p.count)}</td>
+                          <td className="px-3 py-2 text-right">
+                            {p.added ? <span className="text-[12px] font-semibold text-success">Added ✓</span>
+                              : isAdmin ? <Busy on={busy === `${g.key}-${p.userId}`} onClick={() => add(g, p)}><Plus size={14} /> Add as winner</Busy> : null}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       )}
     </details>
@@ -213,7 +226,8 @@ export default function WinnersAdmin() {
           </form>
         )}
 
-        <TeacherSuggestions isAdmin={isAdmin} onAdded={load} />
+        <CashSuggestions track="ambassador" isAdmin={isAdmin} onAdded={load} />
+        <CashSuggestions track="teacher" isAdmin={isAdmin} onAdded={load} />
 
         {!rows ? <Loading /> : rows.length === 0 ? (
           <p className="text-[14px] text-light-text-muted">No winners added yet.</p>

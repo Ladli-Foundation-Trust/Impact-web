@@ -146,7 +146,11 @@ export function ChoosePath({ me, onChosen, closed, locked }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const consentOk = me.consent?.ok !== false;
-  const prizes = { reel: inr(me.campaign?.reelPrize, '₹20,000'), ambassador: inr(me.campaign?.ambassadorPrize, '₹1,00,000') };
+  // Best Reel: rank prizes. Impact Ambassador: milestone rewards only.
+  const prizes = {
+    reel: `Win up to ${inr(me.campaign?.reelPrize, '₹50,000')}`,
+    ambassador: `Rewards from ${(me.campaign?.levels?.[0]?.min || 50).toLocaleString('en-IN')} registrations · guaranteed cash at 2,000 and 10,000`,
+  };
   const chosen = me.paths || {};
   const none = !chosen.reel && !chosen.ambassador;
 
@@ -179,7 +183,7 @@ export function ChoosePath({ me, onChosen, closed, locked }) {
                 </span>
                 <div className="min-w-0">
                   <p className="text-[17px] font-bold text-light-text">{p.title}</p>
-                  <p className="text-[14px] font-bold text-accent-dark">Win up to {prizes[p.key]}</p>
+                  <p className="text-[14px] font-bold text-accent-dark">{prizes[p.key]}</p>
                 </div>
                 {isOn && (
                   <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[12px] font-semibold text-primary">

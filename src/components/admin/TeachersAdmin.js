@@ -126,7 +126,7 @@ export default function TeachersAdmin() {
   return (
     <AdminPage
       title="Teachers (Teach for Impact)"
-      intro={<>Every teacher account. Codes work from sign-up; there is no approval step. Suspend only for fraud. Prize winners: see <Link href="/admin/winners" className="font-semibold text-primary underline">Winners</Link>.</>}
+      intro={<>Every teacher account. Codes work from sign-up; there is no approval step. Suspend only for fraud. Milestone cash winners: see <Link href="/admin/winners" className="font-semibold text-primary underline">Winners</Link>.</>}
       actions={
         <Busy on={busy} onClick={async () => { setBusy(true); try { await adminDownloadCsv('teachers', `teach-for-impact-teachers-${new Date().toISOString().slice(0, 10)}.csv`); } catch (e) { setMsg({ error: e.message }); } finally { setBusy(false); } }}>
           <Download size={14} /> All teachers (CSV)

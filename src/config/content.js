@@ -6,10 +6,6 @@
 // and the final "User Journey and Messages" plan (10 Dec 2026), updated
 // with the final numbers on 12 Dec 2026:
 //   • challenge runs 15 Dec 2026 to 28 Feb 2027
-//   • levels at 10 / 100 / 500 / 1,000 / 2,000 people skilled
-//   • National Impact Ambassador = rank 1 with at least 3,000
-//   • cash for ranks 1–10 in each track (PRIZE_LADDER in lib/challenge):
-//     Impact Ambassador ₹2,25,000, Best Reel ₹50,000
 //   • after the certificate the participant chooses a path (Best Reel,
 //     Impact Ambassador or both); a referral code works only after they
 //     choose Impact Ambassador
@@ -19,10 +15,14 @@
 // Numbers that the backend also enforces (dates, age band, levels, minimums)
 // come from GET /impact/summary at runtime when available; the values here
 // are the fallback and the source for prize copy.
+//
+// Rewards (final structure, 15 Dec 2026): lib/challenge.js is the source of
+// truth. Impact Ambassador and Teach for Impact have the SAME milestone
+// rewards (50 / 100 / 500 / 1,000 / 2,000 / 10,000 verified registrations),
+// with no rank-based cash. Best Reel is a separate jury competition with
+// ranks 1–10 (REEL_PRIZES). There is no fixed total prize pool.
 
-import { PRIZE_LADDER, TEACHER_CERTIFICATE_MIN, TEACHER_MINIMUMS, inr, prizeTotal } from '@/lib/challenge';
-
-export const PRIZE_POOL = inr(prizeTotal('ambassador') + prizeTotal('reel') + prizeTotal('teacher')); // ₹5,00,000
+import { LEVELS as MILESTONE_LEVELS, PRIZE_LADDER, inr, prizeTotal } from '@/lib/challenge';
 
 export const DATES = {
   start: '15 Dec 2026',
@@ -59,19 +59,19 @@ export const PATHS = [
     key: 'reel',
     href: '/best-reel',
     title: 'Make my reel',
-    prize: 'Up to ₹20,000',
+    prize: `Up to ${inr(PRIZE_LADDER.reel[0])}`,
     what: 'Make one 50 to 90 second reel showing how you use Skillforall, post it publicly and submit the link.',
     time: 'About 30 minutes on a phone',
-    also: 'Media feature and a Letter of Recommendation for the winner',
+    also: `A jury picks the top 10 reels, sharing ${inr(prizeTotal('reel'))}`,
   },
   {
     key: 'ambassador',
     href: '/ambassador',
     title: 'Become an Impact Ambassador',
-    prize: 'Up to ₹1,00,000',
+    prize: '₹10,000 guaranteed at 2,000',
     what: 'Share your personal link. Everyone who signs up with it and earns a certificate counts as a person you skilled.',
     time: 'A few minutes a day, through the challenge',
-    also: 'Badges, certificates and a Letter of Recommendation along the way',
+    also: 'Badges, certificates, a medal, a trophy and a Letter of Recommendation as you reach milestones',
   },
 ];
 
@@ -89,15 +89,15 @@ export const TRACKS = [
     key: 'ambassador',
     href: '/ambassador',
     title: 'Impact Ambassador',
-    cash: inr(prizeTotal('ambassador')),
-    blurb: 'Get certified, choose "Become an Impact Ambassador", then skill others with your personal link. Rewards unlock at 10, 100, 500, 1,000 and 2,000 people skilled, and the top 10 win cash.',
+    prize: '₹10,000 guaranteed at 2,000 · ₹50,000 guaranteed at 10,000',
+    blurb: 'Get certified, choose "Become an Impact Ambassador", then skill others with your personal link. Rewards unlock at 50, 100, 500, 1,000, 2,000 and 10,000 people skilled.',
     cta: 'How it works',
   },
   {
     key: 'reel',
     href: '/best-reel',
     title: 'Best Reel',
-    cash: inr(prizeTotal('reel')),
+    prize: `${inr(prizeTotal('reel'))} for the top 10 reels`,
     blurb: 'Make a 50 to 90 second reel showing how to use Skillforall and what you made. A jury picks the top 10.',
     cta: 'Reel rules',
   },
@@ -105,52 +105,27 @@ export const TRACKS = [
     key: 'teacher',
     href: '/teach-for-impact',
     title: 'Teach for Impact',
-    cash: inr(prizeTotal('teacher')),
-    blurb: 'For teachers and trainers. Sign up as a teacher, share your class code, and help your students earn their free certificates. The top 10 teachers win cash.',
+    prize: '₹10,000 guaranteed at 2,000 · ₹50,000 guaranteed at 10,000',
+    blurb: 'For teachers and trainers. Sign up as a teacher, share your class code, and help your students earn their free certificates. Same rewards as Impact Ambassadors, at the same milestones.',
     cta: 'For teachers',
   },
 ];
 
-// Level ladder (fallback; the backend's levels win when loaded).
-export const LEVELS = [
-  { key: 'starter', name: 'Impact Starter', min: 10, reward: 'Digital badge, and your name on the Impact Wall on the website' },
-  { key: 'volunteer', name: 'Impact Volunteer', min: 100, reward: 'Impact Certificate and Volunteering Certificate, by email as PDFs' },
-  { key: 'leader', name: 'Impact Leader', min: 500, reward: 'Featured in the weekly Impact Ambassadors post' },
-  { key: 'champion', name: 'Impact Champion', min: 1000, reward: 'Letter of Recommendation from Ladli Foundation Trust, by email' },
-  { key: 'hero', name: 'Impact Hero', min: 2000, reward: 'Media feature and awards event invitation' },
-];
-
-// National Impact Ambassador: rank 1 with at least this many (fallback;
-// the backend's rankMinimum wins when loaded).
-export const RANK_MINIMUM = 3000;
+// Milestone ladder for Impact Ambassador and Teach for Impact (fallback; the
+// backend's campaign.levels win when loaded). Re-exported from lib/challenge.
+export const LEVELS = MILESTONE_LEVELS;
 export const HERO_THRESHOLD = 2000;
 
 const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
 
-// Ranks 1–10 in each track, from PRIZE_LADDER (final prize table).
-export const PRIZES = [
-  ...PRIZE_LADDER.ambassador.map((amount, i) => ({
-    track: 'Impact Ambassador',
-    rank: i + 1,
-    prize: i === 0 ? 'Rank 1 · National Impact Ambassador (at least 3,000 skilled)' : `Rank ${i + 1}`,
-    cash: inr(amount),
-    also: i === 0 ? 'Honoured on stage at the awards event, plus all level rewards' : 'All level rewards',
-  })),
-  ...PRIZE_LADDER.reel.map((amount, i) => ({
-    track: 'Best Reel',
-    rank: i + 1,
-    prize: ORDINAL[i],
-    cash: inr(amount),
-    also: i === 0 ? 'Media feature, Letter of Recommendation' : i < 3 ? 'Media feature' : '',
-  })),
-  ...PRIZE_LADDER.teacher.map((amount, i) => ({
-    track: 'Teach for Impact',
-    rank: i + 1,
-    prize: TEACHER_MINIMUMS[i] ? `Rank ${i + 1} (at least ${TEACHER_MINIMUMS[i].toLocaleString('en-IN')} students)` : `Rank ${i + 1}`,
-    cash: inr(amount),
-    also: i === 0 ? 'Honoured at the awards event, plus the Impact Certificate' : 'Impact Certificate',
-  })),
-];
+// Rank prizes exist only for Best Reel (ranks 1–10, from PRIZE_LADDER.reel).
+export const PRIZES = PRIZE_LADDER.reel.map((amount, i) => ({
+  track: 'Best Reel',
+  rank: i + 1,
+  prize: ORDINAL[i],
+  cash: inr(amount),
+  also: '',
+}));
 
 export const skilledRules = (band = AGE_BAND) => [
   'They signed up with your link or code after you became an Impact Ambassador, or added your code once later from their Skillforall profile, before earning their certificate.',
@@ -174,6 +149,9 @@ export const rulesFor = (band = AGE_BAND) => ({
     'Under 18? You can register and learn right away. A parent must give consent, through the link we email them, before you can submit a reel or become an Impact Ambassador.',
     'Your certificate unlocks two paths: Best Reel and Impact Ambassador. Choose one or both on your dashboard.',
     'We message you about your progress by email and dashboard notifications, in Hindi or English as you chose, and never between 9 pm and 9 am.',
+    'Impact Ambassador and Teach for Impact have the same rewards, by verified registrations (a learner who signed up with your code and earned their certificate): 50, 100, 500, 1,000, 2,000 and 10,000. There are no rank-based prizes in either.',
+    'Soft copies of badges, certificates and Letters of Recommendation are digital. From 500 verified registrations, medals, trophies and hard copies are delivered to your registered home address.',
+    'At 10,000 verified registrations, every eligible participant gets a guaranteed ₹50,000 and qualifies for a separate ₹1,00,000 cash prize competition, won by the qualifier with the highest verified count. The ₹1,00,000 is not guaranteed.',
     'Prizes are paid by bank transfer after an ID check, to the winner\'s own account.',
     'Prize money is subject to applicable taxes.',
     'Ladli Foundation staff, jury members and their families cannot win cash prizes.',
@@ -204,10 +182,9 @@ export const rulesFor = (band = AGE_BAND) => ({
     'Your class code (TFI-XXXXXX) unlocks after you finish one free course and earn your own certificate. Uploading an ID proof is optional.',
     'A teacher account is separate from a learner account. A teacher can\'t also be an Impact Ambassador, and a teacher\'s own certificates don\'t count.',
     `A student counts when they sign up with your code and earn their first certificate between 15 Dec 2026 and 28 Feb 2027, aged ${band.min} to ${band.max}, with their own mobile number and email.`,
-    'Each top-10 prize has a minimum number of verified students. If no teacher reaches a prize\'s minimum, that prize is not given. Ties go to the teacher who reached the count first.',
+    'Teachers get exactly the same rewards as Impact Ambassadors, at 50, 100, 500, 1,000, 2,000 and 10,000 verified students. There are no rank-based prizes.',
     'Students must do their own course and assessments. Running class sessions in a lab is welcome; doing quizzes or assignments for students is not.',
-    'Before results, Ladli Foundation calls a sample of the students of every top-10 teacher. Fake or bulk sign-ups lead to suspension and loss of every prize.',
-    `Teachers with ${TEACHER_CERTIFICATE_MIN} or more verified students get a digital Impact Certificate after verification.`,
+    'Before results, Ladli Foundation calls a sample of teachers\' students. Fake or bulk sign-ups lead to suspension and loss of every reward.',
   ],
 });
 
@@ -222,7 +199,15 @@ export const faqFor = (band = AGE_BAND) => [
   },
   {
     q: 'I got my certificate. What now?',
-    a: 'Choose your path on your dashboard: make a 50 to 90 second reel (top 10 win, up to ₹20,000), become an Impact Ambassador (top 10 win, up to ₹1,00,000), or do both.',
+    a: `Choose your path on your dashboard: make a 50 to 90 second reel (a jury picks the top 10; 1st prize ${inr(PRIZE_LADDER.reel[0])}), become an Impact Ambassador (rewards at 50, 100, 500, 1,000, 2,000 and 10,000 people skilled, with a guaranteed ₹10,000 at 2,000), or do both.`,
+  },
+  {
+    q: 'What do I get at each milestone?',
+    a: '50: digital badge and Appreciation Certificate. 100: digital badge, Volunteering Certificate and Impact Certificate. 500: medal, plus Volunteering Certificate, Appreciation Certificate and Letter of Recommendation in soft and hard copy. 1,000: trophy and medal, plus the same three documents. 2,000: a guaranteed ₹10,000, trophy and medal, plus the same three documents. Hard copies are delivered to your registered home address. The same applies to Teach for Impact.',
+  },
+  {
+    q: 'What happens at 10,000?',
+    a: 'Every eligible participant who reaches 10,000 verified registrations gets a guaranteed ₹50,000. They also qualify for a separate ₹1,00,000 cash prize competition, which goes to the qualifier with the highest verified count. The ₹1,00,000 is not guaranteed.',
   },
   {
     q: 'I am under 18. Can I take part?',
@@ -246,7 +231,7 @@ export const faqFor = (band = AGE_BAND) => [
   },
   {
     q: 'I am a teacher. How do I take part?',
-    a: 'Register on Skill for All and choose "Teacher" (the Teach for Impact page links there). Finish one free course and earn your certificate: your class code and link unlock then. Share them with your students; each student who earns a free certificate with your code counts for you. The top 10 teachers win cash prizes.',
+    a: 'Register on Skill for All and choose "Teacher" (the Teach for Impact page links there). Finish one free course and earn your certificate: your class code and link unlock then. Share them with your students; each student who earns a free certificate with your code counts for you. Teachers get the same milestone rewards as Impact Ambassadors.',
   },
   {
     q: 'Do teachers need to upload an ID proof?',
@@ -279,14 +264,14 @@ export const TRUST_STATS = [
 // on 9 Dec: learners must be in the age band (16–32 since 10 Dec).
 export const HOOKS = [
   'Ek certificate. Phir 100 logon ko sikhao.',
-  'Roz 100 reels dekhte ho. Ek banao, ₹20,000 jeeto.',
+  `Roz 100 reels dekhte ho. Ek banao, ${inr(PRIZE_LADDER.reel[0])} tak jeeto.`,
   'Resume mein likho: maine 1,000 logon ko skill kiya.',
   '100 log = Impact Certificate.',
-  '1,000 log = Recommendation Letter.',
+  '500 log = Medal aur Recommendation Letter.',
   'Har dost jo seekhe = 1 ghanta volunteering.',
   'Bhai-behen, dost ko sikhao.',
-  'Tum seekho. Doston ko sikhao. ₹1,00,000 jeeto.',
-  'Stage pe sammaan tumhara.',
+  '2,000 log = ₹10,000 pakka.',
+  '10,000 log = ₹50,000 pakka.',
 ];
 
 // Share copy for WhatsApp etc. (Hinglish hooks from the plan).
