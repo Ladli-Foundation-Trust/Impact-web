@@ -417,3 +417,331 @@ body {
   .hl-swoosh path { stroke-dashoffset: 0; }
   .offer-blink { animation: none !important; }
 }
+
+/* ==== Home prize podium banner (components/home/PrizePodiumBanner.js) ====
+   Moved from LmsWeb on 2026-12-15. Pure CSS: no JS, no images. */
+/* "Top 3 prizes" pill — pure CSS blink. Flashes to a solid
+   hot pink with a bright glow so it pops against the purple hero (a dimmer
+   pink blended into the background). */
+@keyframes sfaOfferBlink {
+  0%, 100% {
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 0 0 rgba(255, 61, 127, 0);
+  }
+  50% {
+    background-color: #FF3D7F;
+    box-shadow: 0 0 22px 6px rgba(255, 61, 127, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.6);
+  }
+}
+.sfa-offer-blink { animation: sfaOfferBlink 1.2s ease-in-out infinite; }
+
+/* Challenge banner "Win up to ₹1,00,000" — pure CSS, no JS/images, renders
+   with first paint. Layers: heartbeat pop (transform), pulsing gold halo
+   (opacity/transform), shine sweep through the digits, twinkling sparkles. */
+@keyframes sfaPrizePop {
+  0%, 60%, 100% { transform: scale(1) rotate(0deg); }
+  66% { transform: scale(1.16) rotate(-2deg); }
+  72% { transform: scale(0.97) rotate(1deg); }
+  78% { transform: scale(1.08) rotate(0deg); }
+  86% { transform: scale(1); }
+}
+@keyframes sfaPrizeShine {
+  0% { background-position: 150% 50%; }
+  100% { background-position: -50% 50%; }
+}
+@keyframes sfaPrizeGlow {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 0.9; transform: scale(1.12); }
+}
+@keyframes sfaSpark {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(90deg); }
+}
+.sfa-prize-amount {
+  position: relative;
+  display: inline-block;
+  transform-origin: center;
+  will-change: transform;
+  animation: sfaPrizePop 2.4s ease-in-out infinite;
+}
+.sfa-prize-text {
+  position: relative;
+  color: #FFC83D;
+  background: linear-gradient(100deg, #FFB300 0%, #FFD54A 35%, #FFFFFF 50%, #FFD54A 65%, #FFB300 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(80, 28, 88, 0.6));
+  animation: sfaPrizeShine 2.4s linear infinite;
+}
+.sfa-prize-glow {
+  position: absolute;
+  inset: -30% -12%;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgba(255, 200, 61, 0.55), rgba(240, 91, 131, 0.25) 60%, transparent);
+  pointer-events: none;
+  animation: sfaPrizeGlow 2.4s ease-in-out infinite;
+}
+.sfa-spark {
+  position: absolute;
+  color: #FFE27A;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+  text-shadow: 0 0 8px rgba(255, 226, 122, 0.9);
+  animation: sfaSpark 1.8s ease-in-out infinite;
+}
+.sfa-spark-1 { top: -0.35em; left: -0.3em; font-size: 0.4em; animation-delay: 0s; }
+.sfa-spark-2 { top: -0.25em; right: -0.45em; font-size: 0.5em; animation-delay: 0.6s; }
+.sfa-spark-3 { bottom: -0.2em; right: 25%; font-size: 0.32em; animation-delay: 1.2s; }
+
+/* Silver / bronze variants of the shine text (2nd + 3rd place). */
+.sfa-prize-text-silver {
+  background-image: linear-gradient(100deg, #C9D1DC 0%, #EEF2F7 35%, #FFFFFF 50%, #EEF2F7 65%, #C9D1DC 100%);
+  animation-duration: 3s;
+}
+.sfa-prize-text-bronze {
+  background-image: linear-gradient(100deg, #E08A4F 0%, #F6B98A 35%, #FFF1E6 50%, #F6B98A 65%, #E08A4F 100%);
+  animation-duration: 3.4s;
+}
+
+/* Podium: bars rise once on load (staggered 2nd → 3rd → 1st), amounts drop
+   in after; medals then bob forever. Transform/opacity only. */
+@keyframes sfaPodRise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes sfaPodDrop {
+  from { opacity: 0; transform: translateY(-14px) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sfaMedalBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-6deg); }
+}
+.sfa-pod-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 10px;
+  border-radius: 14px 14px 4px 4px;
+  transform-origin: bottom;
+  animation: sfaPodRise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.sfa-pod-bar-gold {
+  background: linear-gradient(180deg, rgba(255, 200, 61, 0.55), rgba(255, 200, 61, 0.08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 -6px 30px rgba(255, 200, 61, 0.25);
+}
+.sfa-pod-bar-silver {
+  background: linear-gradient(180deg, rgba(220, 228, 238, 0.4), rgba(220, 228, 238, 0.06));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.sfa-pod-bar-bronze {
+  background: linear-gradient(180deg, rgba(224, 138, 79, 0.45), rgba(224, 138, 79, 0.06));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.sfa-pod-in { animation-fill-mode: both; }
+span.sfa-pod-in:not(.sfa-pod-bar) { animation: sfaPodDrop 0.5s ease-out both; }
+.sfa-pod-in-2 { animation-delay: 0.1s; }
+.sfa-pod-in-3 { animation-delay: 0.25s; }
+.sfa-pod-in-1 { animation-delay: 0.4s; }
+span.sfa-pod-in-2:not(.sfa-pod-bar) { animation-delay: 0.5s; }
+span.sfa-pod-in-3:not(.sfa-pod-bar) { animation-delay: 0.65s; }
+span.sfa-pod-in-1:not(.sfa-pod-bar) { animation-delay: 0.8s; }
+.sfa-pod-medal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-weight: 900;
+  color: #501C58;
+  animation: sfaMedalBob 2.6s ease-in-out infinite;
+}
+.sfa-pod-medal-gold { background: linear-gradient(135deg, #FFE27A, #FFB300); box-shadow: 0 0 0 3px rgba(255, 200, 61, 0.3), 0 4px 14px rgba(255, 179, 0, 0.5); }
+.sfa-pod-medal-silver { background: linear-gradient(135deg, #FFFFFF, #B8C2CF); box-shadow: 0 0 0 3px rgba(220, 228, 238, 0.2); animation-delay: 0.4s; }
+.sfa-pod-medal-bronze { background: linear-gradient(135deg, #F6B98A, #C0692F); box-shadow: 0 0 0 3px rgba(224, 138, 79, 0.2); animation-delay: 0.8s; }
+
+/* ---- Guest challenge banner: extra attention layers ---- */
+
+/* Rotating gradient border + breathing outer glow. */
+@property --sfa-ang {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes sfaAngSpin { to { --sfa-ang: 360deg; } }
+@keyframes sfaBannerGlow {
+  0%, 100% { box-shadow: 0 10px 30px rgba(80, 28, 88, 0.25), 0 0 0 0 rgba(240, 91, 131, 0); }
+  50% { box-shadow: 0 14px 40px rgba(80, 28, 88, 0.35), 0 0 34px 4px rgba(240, 91, 131, 0.35); }
+}
+.sfa-ch-banner { animation: sfaBannerGlow 3s ease-in-out infinite; isolation: isolate; }
+.sfa-ch-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--sfa-ang), transparent 0deg, #FFC83D 60deg, #F05B83 120deg, transparent 180deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: sfaAngSpin 4s linear infinite;
+}
+
+/* Background colour blobs drift slowly. */
+@keyframes sfaBlobDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-30px, 20px) scale(1.15); }
+}
+.sfa-ch-blob { animation: sfaBlobDrift 8s ease-in-out infinite; }
+.sfa-ch-blob-2 { animation-duration: 10s; animation-direction: reverse; }
+
+/* Red "live" dot in the eyebrow pill. */
+@keyframes sfaLivePing {
+  0% { box-shadow: 0 0 0 0 rgba(255, 61, 127, 0.8); }
+  100% { box-shadow: 0 0 0 8px rgba(255, 61, 127, 0); }
+}
+.sfa-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #FF3D7F;
+  animation: sfaLivePing 1.2s ease-out infinite;
+}
+
+/* Highlighter sweep under "free" / "certified" — draws, holds, clears. */
+@keyframes sfaMark {
+  0% { background-size: 0% 38%; }
+  15%, 80% { background-size: 100% 38%; }
+  95%, 100% { background-size: 0% 38%; }
+}
+.sfa-mark {
+  background-image: linear-gradient(90deg, rgba(240, 91, 131, 0.75), rgba(255, 200, 61, 0.75));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 0% 38%;
+  padding: 0 2px;
+  animation: sfaMark 5s ease-in-out infinite;
+}
+.sfa-mark-2 { animation-delay: 0.6s; }
+
+/* Prize-pool figure pulses gold. */
+@keyframes sfaPool {
+  0%, 100% { color: #FFC83D; text-shadow: 0 0 0 rgba(255, 200, 61, 0); }
+  50% { color: #FFE27A; text-shadow: 0 0 12px rgba(255, 200, 61, 0.9); }
+}
+.sfa-pool { animation: sfaPool 1.6s ease-in-out infinite; }
+
+/* CTA: pulse ring, shine sweep, nudging arrow. */
+@keyframes sfaCtaPulse {
+  0% { box-shadow: 0 6px 20px rgba(240, 91, 131, 0.4), 0 0 0 0 rgba(240, 91, 131, 0.6); }
+  70% { box-shadow: 0 6px 20px rgba(240, 91, 131, 0.4), 0 0 0 14px rgba(240, 91, 131, 0); }
+  100% { box-shadow: 0 6px 20px rgba(240, 91, 131, 0.4), 0 0 0 0 rgba(240, 91, 131, 0); }
+}
+@keyframes sfaSweep {
+  0%, 55% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(320%) skewX(-20deg); }
+}
+@keyframes sfaArrow {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+.sfa-cta { position: relative; overflow: hidden; animation: sfaCtaPulse 1.8s ease-out infinite; }
+.sfa-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  pointer-events: none;
+  animation: sfaSweep 2.6s ease-in-out infinite;
+}
+.sfa-cta-arrow { animation: sfaArrow 1s ease-in-out infinite; }
+
+/* Podium bars get a light sweep too. */
+.sfa-pod-bar { position: relative; overflow: hidden; }
+.sfa-pod-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  pointer-events: none;
+  animation: sfaSweep 3s ease-in-out 1.2s infinite;
+}
+
+/* Spinning light rays behind 1st place. */
+@keyframes sfaRays { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.sfa-pod-rays {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  width: 240px;
+  height: 240px;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(rgba(255, 213, 74, 0.28) 0deg 10deg, transparent 10deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 25%, transparent 100%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: sfaRays 14s linear infinite;
+}
+
+/* Confetti raining over the podium. */
+@keyframes sfaConfetti {
+  0% { opacity: 0; transform: translateY(-10px) rotate(0deg); }
+  10% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(190px) rotate(540deg); }
+}
+.sfa-confetti-wrap {
+  position: absolute;
+  inset: -24px -16px 30px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sfa-confetti {
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: sfaConfetti 3.2s linear infinite;
+}
+.sfa-confetti:nth-child(1)  { left: 6%;  background: #FFC83D; animation-delay: 0s; }
+.sfa-confetti:nth-child(2)  { left: 16%; background: #F05B83; animation-delay: 1.1s; animation-duration: 2.8s; }
+.sfa-confetti:nth-child(3)  { left: 27%; background: #FFFFFF; animation-delay: 2.2s; width: 5px; height: 5px; border-radius: 9999px; }
+.sfa-confetti:nth-child(4)  { left: 38%; background: #FFE27A; animation-delay: 0.6s; animation-duration: 3.6s; }
+.sfa-confetti:nth-child(5)  { left: 49%; background: #F05B83; animation-delay: 1.7s; }
+.sfa-confetti:nth-child(6)  { left: 58%; background: #FFC83D; animation-delay: 2.6s; animation-duration: 2.9s; width: 5px; height: 5px; border-radius: 9999px; }
+.sfa-confetti:nth-child(7)  { left: 68%; background: #FFFFFF; animation-delay: 0.3s; animation-duration: 3.4s; }
+.sfa-confetti:nth-child(8)  { left: 78%; background: #F6B98A; animation-delay: 1.4s; }
+.sfa-confetti:nth-child(9)  { left: 87%; background: #FFC83D; animation-delay: 2.0s; animation-duration: 3s; }
+.sfa-confetti:nth-child(10) { left: 95%; background: #F05B83; animation-delay: 0.9s; animation-duration: 3.8s; }
+
+/* Trophy float + dot texture used by the prize podium banner. */
+@keyframes sfaChFloat {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+.sfa-ch-float { animation: sfaChFloat 3.6s ease-in-out infinite; }
+.sfa-ch-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sfa-ch-banner, .sfa-ch-banner::after, .sfa-ch-blob, .sfa-live-dot, .sfa-pool, .sfa-cta, .sfa-cta::after,
+  .sfa-cta-arrow, .sfa-pod-bar::after, .sfa-pod-rays { animation: none !important; }
+  .sfa-mark { animation: none; background-size: 100% 38%; }
+  .sfa-confetti-wrap { display: none; }
+  .sfa-prize-amount, .sfa-prize-glow, .sfa-spark, .sfa-pod-bar, .sfa-pod-in, .sfa-pod-medal { animation: none !important; }
+  .sfa-prize-text-silver { -webkit-text-fill-color: #EEF2F7; }
+  .sfa-prize-text-bronze { -webkit-text-fill-color: #F6B98A; }
+  .sfa-prize-text { animation: none; -webkit-text-fill-color: #FFC83D; }
+  .sfa-ch-float, .sfa-offer-blink { animation: none !important; }
+}

@@ -12,6 +12,7 @@ import HookMarquee from '@/components/home/HookMarquee';
 import ActivityTicker from '@/components/home/ActivityTicker';
 import ImpactCalculator from '@/components/home/ImpactCalculator';
 import Timeline from '@/components/home/Timeline';
+import PrizePodiumBanner from '@/components/home/PrizePodiumBanner';
 import Reveal from '@/components/fx/Reveal';
 import Tilt from '@/components/fx/Tilt';
 import ShareButton from '@/components/fx/ShareButton';
@@ -37,6 +38,11 @@ export default async function HomePage() {
       <section className="container-x relative z-10 -mt-12 space-y-3">
         <HomeCounters />
         <ActivityTicker />
+      </section>
+
+      {/* Top-3 prize podium */}
+      <section className="container-x mt-12">
+        <PrizePodiumBanner />
       </section>
 
       <div className="mt-12"><HookMarquee /></div>
