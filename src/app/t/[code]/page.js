@@ -1,6 +1,6 @@
 import InviteLanding from '@/components/InviteLanding';
 
-// impact.skillforall.org/t/TFI-XXXXXX: a teacher's class link (Teach for
+// impact.skillforall.org/t/CODE: a teacher's class link (Teach for
 // Impact). Same landing as /r/CODE; it says which teacher and institution.
 export function generateMetadata({ params }) {
   const code = String(params.code || '').toUpperCase();

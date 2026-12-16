@@ -8,12 +8,14 @@ import { cn } from '@/lib/cn';
 
 // Pick a poster (certificate, ambassador, level, reel…), pick a size, then
 // download it or share it to LinkedIn / Instagram.
-//   posters: [{ kind, label, data, caption, shareUrl, locked?: 'why' }]
+//   posters: [{ kind, id?, label, data, caption, shareUrl, locked?: 'why' }]
+// `id` tells apart several posters of the same kind (one per level); it
+// defaults to `kind`. `initialKind` matches an id.
 export default function PosterStudio({ posters, initialKind, className }) {
-  const available = posters.filter(Boolean);
+  const available = posters.filter(Boolean).map((p) => ({ ...p, id: p.id || p.kind }));
   const [kind, setKind] = useState(() => {
-    const first = available.find((p) => p.kind === initialKind && !p.locked) || available.find((p) => !p.locked);
-    return first?.kind || available[0]?.kind;
+    const first = available.find((p) => p.id === initialKind && !p.locked) || available.find((p) => !p.locked);
+    return first?.id || available[0]?.id;
   });
   const [size, setSize] = useState('post');
   const [img, setImg] = useState('');
@@ -21,7 +23,7 @@ export default function PosterStudio({ posters, initialKind, className }) {
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState('');
 
-  const current = available.find((p) => p.kind === kind) || available[0];
+  const current = available.find((p) => p.id === kind) || available[0];
   const dataKey = useMemo(() => JSON.stringify(current?.data || {}), [current]);
 
   useEffect(() => {
@@ -37,10 +39,10 @@ export default function PosterStudio({ posters, initialKind, className }) {
       .finally(() => { if (!cancelled) setBusy(false); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current?.kind, current?.locked, size, dataKey]);
+  }, [current?.id, current?.locked, size, dataKey]);
 
   if (!current) return null;
-  const fileName = posterFileName(current.kind, size);
+  const fileName = posterFileName(current.id, size);
 
   const flash = (msg) => {
     setNote(msg);
@@ -79,14 +81,14 @@ export default function PosterStudio({ posters, initialKind, className }) {
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Poster">
         {available.map((p) => (
           <button
-            key={p.kind}
+            key={p.id}
             type="button"
             role="tab"
-            aria-selected={p.kind === current.kind}
-            onClick={() => setKind(p.kind)}
+            aria-selected={p.id === current.id}
+            onClick={() => setKind(p.id)}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition',
-              p.kind === current.kind ? 'bg-primary text-white' : 'bg-primary/10 text-primary hover:bg-primary/15',
+              p.id === current.id ? 'bg-primary text-white' : 'bg-primary/10 text-primary hover:bg-primary/15',
             )}
           >
             {p.locked ? <Lock size={12} /> : null}

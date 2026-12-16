@@ -16,10 +16,10 @@
 // come from GET /impact/summary at runtime when available; the values here
 // are the fallback and the source for prize copy.
 //
-// Rewards (final structure, 15 Dec 2026): lib/challenge.js is the source of
+// Rewards (final structure, 16 Dec 2026): lib/challenge.js is the source of
 // truth. Impact Ambassador and Teach for Impact have the SAME milestone
-// rewards (50 / 100 / 500 / 1,000 / 2,000 / 10,000 verified registrations),
-// with no rank-based cash. Best Reel is a separate jury competition with
+// rewards (50+ / 100+ / 500+ / 1,000+ / 2,000+ verified registrations) and the
+// same top-10 cash prizes at 10,000+. Best Reel is a separate jury competition with
 // ranks 1–10 (REEL_PRIZES). There is no fixed total prize pool.
 
 import { LEVELS as MILESTONE_LEVELS, PRIZE_LADDER, inr, prizeTotal } from '@/lib/challenge';
@@ -68,7 +68,7 @@ export const PATHS = [
     key: 'ambassador',
     href: '/ambassador',
     title: 'Become an Impact Ambassador',
-    prize: '₹10,000 guaranteed at 2,000',
+    prize: '₹10,000 guaranteed at 2,000+',
     what: 'Share your personal link. Everyone who signs up with it and earns a certificate counts as a person you skilled.',
     time: 'A few minutes a day, through the challenge',
     also: 'Badges, certificates, a medal, a trophy and a Letter of Recommendation as you reach milestones',
@@ -89,8 +89,8 @@ export const TRACKS = [
     key: 'ambassador',
     href: '/ambassador',
     title: 'Impact Ambassador',
-    prize: '₹10,000 guaranteed at 2,000 · ₹50,000 guaranteed at 10,000',
-    blurb: 'Get certified, choose "Become an Impact Ambassador", then skill others with your personal link. Rewards unlock at 50, 100, 500, 1,000, 2,000 and 10,000 people skilled.',
+    prize: '₹10,000 guaranteed at 2,000+ · top 10 win up to ₹1,00,000 at 10,000+',
+    blurb: 'Get certified, choose "Become an Impact Ambassador", then skill others with your personal link. Rewards unlock at 50+, 100+, 500+, 1,000+, 2,000+ and 10,000+ people skilled.',
     cta: 'How it works',
   },
   {
@@ -105,7 +105,7 @@ export const TRACKS = [
     key: 'teacher',
     href: '/teach-for-impact',
     title: 'Teach for Impact',
-    prize: '₹10,000 guaranteed at 2,000 · ₹50,000 guaranteed at 10,000',
+    prize: '₹10,000 guaranteed at 2,000+ · top 10 win up to ₹1,00,000 at 10,000+',
     blurb: 'For teachers and trainers. Sign up as a teacher, share your class code, and help your students earn their free certificates. Same rewards as Impact Ambassadors, at the same milestones.',
     cta: 'For teachers',
   },
@@ -118,7 +118,7 @@ export const HERO_THRESHOLD = 2000;
 
 const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
 
-// Rank prizes exist only for Best Reel (ranks 1–10, from PRIZE_LADDER.reel).
+// Best Reel prizes (ranks 1–10, from PRIZE_LADDER.reel).
 export const PRIZES = PRIZE_LADDER.reel.map((amount, i) => ({
   track: 'Best Reel',
   rank: i + 1,
@@ -149,10 +149,10 @@ export const rulesFor = (band = AGE_BAND) => ({
     'Under 18? You can register and learn right away. A parent must give consent, through the link we email them, before you can submit a reel or become an Impact Ambassador.',
     'Your certificate unlocks two paths: Best Reel and Impact Ambassador. Choose one or both on your dashboard.',
     'We message you about your progress by email and dashboard notifications, in Hindi or English as you chose, and never between 9 pm and 9 am.',
-    'Impact Ambassador and Teach for Impact have the same rewards, by verified registrations (a learner who signed up with your code and earned their certificate): 50, 100, 500, 1,000, 2,000 and 10,000. There are no rank-based prizes in either.',
-    'Soft copies of badges, certificates and Letters of Recommendation are digital. From 500 verified registrations, medals, trophies and hard copies are delivered to your registered home address.',
-    'At 10,000 verified registrations, every eligible participant gets a guaranteed ₹50,000 and qualifies for a separate ₹1,00,000 cash prize competition, won by the qualifier with the highest verified count. The ₹1,00,000 is not guaranteed.',
-    'Prizes are paid by bank transfer after an ID check, to the winner\'s own account.',
+    'Impact Ambassador and Teach for Impact have the same rewards, by verified registrations (a learner who signed up with your code and earned their certificate): 50+, 100+, 500+, 1,000+, 2,000+ and 10,000+. At 10,000+, each also has its own top 10 cash prizes.',
+    'Soft copies of badges, certificates and Letters of Recommendation are digital. Badges download as soon as you reach the milestone; certificates and letters about a week later, from your dashboard. From 500+ verified registrations, our team will contact you about medals, trophies and hard copies.',
+    'Top 10 cash prizes, separately for Impact Ambassador and Teach for Impact: participants with 10,000+ verified registrations are ranked by verified count. 1st gets ₹1,00,000, 2nd ₹51,000, 3rd ₹31,000, and 4th to 10th ₹11,000 each. Ties go to whoever reached the count first.',
+    'Cash prizes are paid after verification. Our team will contact the winners.',
     'Prize money is subject to applicable taxes.',
     'Ladli Foundation staff, jury members and their families cannot win cash prizes.',
     'Ladli Foundation\'s decision is final.',
@@ -179,10 +179,10 @@ export const rulesFor = (band = AGE_BAND) => ({
   ],
   teacher: [
     'Teach for Impact is for teachers, lecturers, trainers and instructors aged 18 or over. Sign up on skillforall.org (choose "Teacher" when you register) with your own email and mobile number.',
-    'Your class code (TFI-XXXXXX) unlocks after you finish one free course and earn your own certificate. Uploading an ID proof is optional.',
+    'Your 5-character class code unlocks after you finish one free course and earn your own certificate. Uploading an ID proof is optional.',
     'A teacher account is separate from a learner account. A teacher can\'t also be an Impact Ambassador, and a teacher\'s own certificates don\'t count.',
     `A student counts when they sign up with your code and earn their first certificate between 15 Dec 2026 and 28 Feb 2027, aged ${band.min} to ${band.max}, with their own mobile number and email.`,
-    'Teachers get exactly the same rewards as Impact Ambassadors, at 50, 100, 500, 1,000, 2,000 and 10,000 verified students. There are no rank-based prizes.',
+    'Teachers get exactly the same rewards as Impact Ambassadors, at 50+, 100+, 500+, 1,000+, 2,000+ and 10,000+ verified students, with their own top 10 cash prizes.',
     'Students must do their own course and assessments. Running class sessions in a lab is welcome; doing quizzes or assignments for students is not.',
     'Before results, Ladli Foundation calls a sample of teachers\' students. Fake or bulk sign-ups lead to suspension and loss of every reward.',
   ],
@@ -199,15 +199,15 @@ export const faqFor = (band = AGE_BAND) => [
   },
   {
     q: 'I got my certificate. What now?',
-    a: `Choose your path on your dashboard: make a 50 to 90 second reel (a jury picks the top 10; 1st prize ${inr(PRIZE_LADDER.reel[0])}), become an Impact Ambassador (rewards at 50, 100, 500, 1,000, 2,000 and 10,000 people skilled, with a guaranteed ₹10,000 at 2,000), or do both.`,
+    a: `Choose your path on your dashboard: make a 50 to 90 second reel (a jury picks the top 10; 1st prize ${inr(PRIZE_LADDER.reel[0])}), become an Impact Ambassador (rewards at 50+, 100+, 500+, 1,000+, 2,000+ and 10,000+ people skilled, with a guaranteed ₹10,000 at 2,000+), or do both.`,
   },
   {
     q: 'What do I get at each milestone?',
-    a: '50: digital badge and Appreciation Certificate. 100: digital badge, Volunteering Certificate and Impact Certificate. 500: medal, plus Volunteering Certificate, Appreciation Certificate and Letter of Recommendation in soft and hard copy. 1,000: trophy and medal, plus the same three documents. 2,000: a guaranteed ₹10,000, trophy and medal, plus the same three documents. Hard copies are delivered to your registered home address. The same applies to Teach for Impact.',
+    a: '50+: digital badge and Appreciation Certificate. 100+: digital badge, Volunteering Certificate and Impact Certificate. 500+: medal, plus Volunteering Certificate, Appreciation Certificate and Letter of Recommendation in soft and hard copy. 1,000+: trophy and medal, plus the same three documents. 2,000+: a guaranteed ₹10,000, trophy and medal, plus the same three documents. Certificates can be downloaded from your dashboard about a week after you reach the milestone, and our team will contact you about the medal, trophy, hard copies and cash prize. The same applies to Teach for Impact.',
   },
   {
-    q: 'What happens at 10,000?',
-    a: 'Every eligible participant who reaches 10,000 verified registrations gets a guaranteed ₹50,000. They also qualify for a separate ₹1,00,000 cash prize competition, which goes to the qualifier with the highest verified count. The ₹1,00,000 is not guaranteed.',
+    q: 'What happens at 10,000+?',
+    a: 'You join the race for the top 10 cash prizes. The highest verified count wins ₹1,00,000, the 2nd ₹51,000, the 3rd ₹31,000, and the 4th to 10th ₹11,000 each. Impact Ambassador and Teach for Impact each have their own top 10.',
   },
   {
     q: 'I am under 18. Can I take part?',
@@ -231,7 +231,7 @@ export const faqFor = (band = AGE_BAND) => [
   },
   {
     q: 'I am a teacher. How do I take part?',
-    a: 'Register on Skill for All and choose "Teacher" (the Teach for Impact page links there). Finish one free course and earn your certificate: your class code and link unlock then. Share them with your students; each student who earns a free certificate with your code counts for you. Teachers get the same milestone rewards as Impact Ambassadors.',
+    a: 'Register on Skill for All and choose "Teacher" (the Teach for Impact page links there). Finish one free course and earn your certificate: your class code and link unlock then. Share them with your students or beneficiaries; each student who earns a free certificate with your code counts for you. Teachers get the same milestone rewards as Impact Ambassadors.',
   },
   {
     q: 'Do teachers need to upload an ID proof?',
@@ -266,12 +266,12 @@ export const HOOKS = [
   'Ek certificate. Phir 100 logon ko sikhao.',
   `Roz 100 reels dekhte ho. Ek banao, ${inr(PRIZE_LADDER.reel[0])} tak jeeto.`,
   'Resume mein likho: maine 1,000 logon ko skill kiya.',
-  '100 log = Impact Certificate.',
-  '500 log = Medal aur Recommendation Letter.',
+  '100+ log = Impact Certificate.',
+  '500+ log = Medal aur Recommendation Letter.',
   'Har dost jo seekhe = 1 ghanta volunteering.',
   'Bhai-behen, dost ko sikhao.',
-  '2,000 log = ₹10,000 pakka.',
-  '10,000 log = ₹50,000 pakka.',
+  '2,000+ log = ₹10,000 pakka.',
+  '10,000+ log? Top 10 mein aao, ₹1,00,000 tak jeeto.',
 ];
 
 // Share copy for WhatsApp etc. (Hinglish hooks from the plan).

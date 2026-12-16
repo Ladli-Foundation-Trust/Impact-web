@@ -36,7 +36,7 @@ function UnlockCard({ me }) {
           {cert ? <CheckCircle2 size={16} className="text-primary" /> : <Clock size={16} className="text-amber" />}
           {cert ? `Certificate earned: ${cert.course || 'course'}` : 'Certificate pending: finish one free course on Skill for All'}
         </li>
-        <li className="flex items-center gap-2 text-light-text-muted"><Lock size={16} /> Your TFI class code unlocks with your certificate</li>
+        <li className="flex items-center gap-2 text-light-text-muted"><Lock size={16} /> Your class code unlocks with your certificate</li>
       </ol>
       <a href={coursesUrl} className="btn-primary mt-5 inline-flex"><BookOpen size={16} /> Pick a free course</a>
     </Section>
@@ -103,7 +103,7 @@ function ShareCard({ me }) {
     a.click();
   };
   return (
-    <Section id="share" icon={Share2} title="Your class code" subtitle="Students sign up with this code or link.">
+    <Section id="share" icon={Share2} title="Your class code" subtitle="Share this code with your students or beneficiaries. They sign up with the code or link.">
       <div className="grid gap-5 md:grid-cols-[1fr_auto]">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -134,8 +134,8 @@ function ShareCard({ me }) {
   );
 }
 
-// Rank is information only: Teach for Impact rewards come from milestones
-// (My Rewards / the reward ladder), not from rank.
+// Rank decides only the top-10 cash prizes (10,000+); every other reward
+// comes from milestones.
 function RankCard({ me }) {
   const { current, next, toNext } = me.level || {};
   return (
@@ -153,12 +153,12 @@ function RankCard({ me }) {
         <p><span className="text-light-text-muted">Level:</span> <span className="font-bold">{current?.name || 'Not yet'}</span></p>
         {next ? (
           <p className="mt-1 text-[13px] text-light-text-muted">
-            {num(toNext)} more certified students to <span className="font-semibold text-primary">{next.name}</span> ({num(next.min)}).
+            {num(toNext)} more certified students to <span className="font-semibold text-primary">{next.name}</span> ({num(next.min)}+).
           </p>
         ) : current ? <p className="mt-1 text-[13px] text-light-text-muted">Every milestone reached.</p> : null}
       </div>
       <p className="mt-2 text-[12px] text-light-text-muted">
-        Rewards depend on your verified registrations, not your rank. <a href="#rewards" className="font-semibold text-primary">See My Rewards</a>.
+        Milestone rewards depend on your verified registrations. At 10,000+, the top 10 ranks also win cash prizes. <a href="#rewards" className="font-semibold text-primary">See My Rewards</a>.
       </p>
     </Section>
   );
@@ -193,7 +193,7 @@ function Students({ me }) {
       {loading && !data ? <p className="text-[13px] text-light-text-muted">Loading…</p> : null}
       {data && data.total === 0 ? (
         <p className="rounded-[12px] bg-light-surface p-4 text-[14px] text-light-text">
-          No students yet. Share your class link or put the QR poster up in class.
+          No students yet. Share your class link with your students or beneficiaries, or put the QR poster up in class.
         </p>
       ) : null}
       {stuck ? (
@@ -382,7 +382,7 @@ export default function TeacherDashboard() {
       {welcome && !suspended ? (
         <p role="status" className="mt-6 rounded-lg bg-primary/10 px-4 py-3 text-[15px] font-semibold text-primary-dark">
           {me.code
-            ? <>🎉 Welcome to Teach for Impact! Your class code {me.code} is live. Share it below.</>
+            ? <>🎉 Welcome to Teach for Impact! Your class code {me.code} is live. Share it with your students or beneficiaries below.</>
             : <>🎉 Registration complete! Finish one free course and earn your certificate to unlock your class code.</>}
         </p>
       ) : null}

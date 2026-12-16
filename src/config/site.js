@@ -26,8 +26,6 @@ export const learningUrl = `${MAIN_SITE_URL}/learning`;
 // invited the visitor and sends them to signup with the code filled in.
 export const inviteUrl = (code) => `${IMPACT_SITE_URL}/r/${encodeURIComponent(code)}`;
 
-// A teacher's class link (Teach for Impact): /t/TFI-XXXXXX.
-export const teacherInviteUrl = (code) => `${IMPACT_SITE_URL}/t/${encodeURIComponent(code)}`;
 
 export const googleAuthUrl = () => {
   const origin = typeof window !== 'undefined' ? window.location.origin : IMPACT_SITE_URL;

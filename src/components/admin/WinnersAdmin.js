@@ -21,11 +21,10 @@ const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', 
 // CASH_PRIZE), so a winner added by hand is still recognised as added.
 const milestoneCash = () => [
   [`Impact Hero · Guaranteed ${inr(LEVELS.find((l) => l.key === 'hero')?.cash || 10000)}`, LEVELS.find((l) => l.key === 'hero')?.cash || 10000],
-  [`10,000 registrations · Guaranteed ${inr(SPECIAL_REWARD.guaranteed)}`, SPECIAL_REWARD.guaranteed],
-  [`${inr(SPECIAL_REWARD.competition)} Cash Prize Competition winner`, SPECIAL_REWARD.competition],
+  ...SPECIAL_REWARD.prizes.map((amt, i) => [`Top 10 Cash Prize · Rank ${i + 1}`, amt]),
 ];
 // Presets (amounts can be edited). Impact Ambassador and Teach for Impact:
-// milestone cash only. Best Reel: ranks 1–10.
+// Impact Hero cash and the top 10. Best Reel: ranks 1–10.
 const PRESETS = {
   ambassador: milestoneCash(),
   reel: PRIZE_LADDER.reel.map((amt, i) => [ORDINAL[i], amt]),
@@ -34,8 +33,7 @@ const PRESETS = {
 
 const GROUP_INFO = {
   hero: 'Everyone at Impact Hero or above. Guaranteed.',
-  special: 'Everyone at 10,000 or above. Guaranteed.',
-  competition: 'Only the 10,000+ qualifier with the highest verified count (ties: who reached it first). Not guaranteed.',
+  top: 'The 10 highest verified counts (ties: who reached it first).',
 };
 
 // Milestone cash for Impact Ambassador or Teach for Impact: who qualifies
@@ -54,7 +52,7 @@ function CashSuggestions({ track, isAdmin, onAdded }) {
     setBusy(`${group.key}-${person.userId}`);
     setError('');
     try {
-      await adminCreateWinner({ track, prize: group.prize, amount: group.amount, userId: person.userId });
+      await adminCreateWinner({ track, prize: person.prize || group.prize, amount: person.amount ?? group.amount, userId: person.userId });
       load();
       onAdded();
     } catch (e) {
@@ -67,7 +65,7 @@ function CashSuggestions({ track, isAdmin, onAdded }) {
   const label = TRACKS.find((t) => t.v === track)?.l;
   return (
     <details className="card p-4" open>
-      <summary className="cursor-pointer text-[15px] font-bold text-light-text">{label}: milestone cash prizes</summary>
+      <summary className="cursor-pointer text-[15px] font-bold text-light-text">{label}: cash prizes</summary>
       <p className="mt-1 text-[13px] text-light-text-muted">
         From the latest standings (provisional). Do the verification calls first
         (<Link href={`/admin/verification?track=${track}`} className="font-semibold text-primary underline">Verification</Link>), then add each winner.
@@ -78,8 +76,8 @@ function CashSuggestions({ track, isAdmin, onAdded }) {
           {data.groups.map((g) => (
             <div key={g.key} className="rounded-lg border border-light-border">
               <div className="flex flex-wrap items-baseline justify-between gap-2 bg-light-surface px-3 py-2">
-                <p className="text-[14px] font-bold text-light-text">{g.prize} <span className="font-semibold text-primary">· {inr(g.amount)}</span></p>
-                <p className="text-[12px] text-light-text-muted">From {num(g.min)} · {GROUP_INFO[g.key] || (g.guaranteed ? 'Guaranteed.' : 'Not guaranteed.')}</p>
+                <p className="text-[14px] font-bold text-light-text">{g.prize}{g.amount ? <span className="font-semibold text-primary"> · {inr(g.amount)}</span> : null}</p>
+                <p className="text-[12px] text-light-text-muted">From {num(g.min)}+ · {GROUP_INFO[g.key] || (g.guaranteed ? 'Guaranteed.' : 'Not guaranteed.')}</p>
               </div>
               {g.people.length === 0 ? (
                 <p className="px-3 py-3 text-[13px] text-light-text-muted">Nobody qualifies yet.</p>
@@ -92,6 +90,7 @@ function CashSuggestions({ track, isAdmin, onAdded }) {
                           <td className="px-3 py-2">
                             <p className="font-semibold text-light-text">{p.name || '—'} <span className="font-normal text-light-text-muted">({p.code})</span></p>
                             <p className="text-light-text-muted">{[p.city, p.phone || p.email].filter(Boolean).join(' · ')} · board #{p.boardRank}</p>
+                            {p.amount ? <p className="font-semibold text-primary">{p.prize} · {inr(p.amount)}</p> : null}
                           </td>
                           <td className="px-3 py-2 text-right font-bold">{num(p.count)}</td>
                           <td className="px-3 py-2 text-right">
@@ -111,10 +110,9 @@ function CashSuggestions({ track, isAdmin, onAdded }) {
     </details>
   );
 }
-const STATUSES = ['awaiting_details', 'details_submitted', 'verified', 'paid', 'withdrawn'];
+const STATUSES = ['pending', 'verified', 'paid', 'withdrawn'];
 const STATUS_LABEL = {
-  awaiting_details: 'Waiting for details',
-  details_submitted: 'Details received',
+  pending: 'Pending',
   verified: 'Verified',
   paid: 'Paid',
   withdrawn: 'Withdrawn',
@@ -192,7 +190,7 @@ export default function WinnersAdmin() {
   return (
     <AdminPage
       title="Winners"
-      intro={<>Add winners after verification. They appear on the Hall of Fame and see a payout form once you publish results in <Link href="/admin/settings" className="font-semibold text-primary underline">Settings</Link>.</>}
+      intro={<>Add winners after verification. They appear on the Hall of Fame and see “Our team will contact you” on their dashboard once you publish results in <Link href="/admin/settings" className="font-semibold text-primary underline">Settings</Link>.</>}
       actions={isAdmin && (
         <Busy on={busy === 'csv'} onClick={async () => { setBusy('csv'); try { await adminDownloadCsv('winners', 'impact-winners.csv'); } catch (e) { setMsg({ error: e.message }); } finally { setBusy(null); } }}>
           <Download size={14} /> Finance sheet (CSV)
@@ -239,7 +237,6 @@ export default function WinnersAdmin() {
                   <th className="px-3 py-2">Winner</th>
                   <th className="px-3 py-2">Prize</th>
                   <th className="px-3 py-2 text-right">Cash</th>
-                  <th className="px-3 py-2">Payout details</th>
                   <th className="px-3 py-2">Status</th>
                   <th className="px-3 py-2" />
                 </tr>
@@ -249,24 +246,19 @@ export default function WinnersAdmin() {
                   <tr key={w._id} className={cn('border-t border-light-border align-top', w.status === 'withdrawn' && 'opacity-50')}>
                     <td className="px-3 py-2">
                       <p className="font-semibold text-light-text">{w.user?.fullName || '—'}</p>
-                      <p className="text-light-text-muted">{w.user ? `${w.user.uniqueUserId} · ${w.user.phoneNo || w.user.email}` : ''}</p>
+                      <p className="text-light-text-muted">{w.user ? `${[w.user.uniqueUserId, w.user.phoneNo, w.user.email].filter(Boolean).join(' · ')}` : ''}</p>
                     </td>
                     <td className="px-3 py-2">
                       <p className="text-light-text">{w.prize}</p>
                       <p className="text-light-text-muted">{TRACKS.find((t) => t.v === w.track)?.l || w.track}</p>
                     </td>
                     <td className="px-3 py-2 text-right font-bold">{w.amount ? `₹${w.amount.toLocaleString('en-IN')}` : '—'}</td>
-                    <td className="px-3 py-2 text-light-text-muted">
-                      {w.details?.legalName
-                        ? <>{w.details.legalName}<br />a/c ••{w.details.accountLast4} · {w.details.ifsc}<br />{w.details.idType} ••{w.details.idLast4}</>
-                        : w.amount ? 'Not submitted yet' : 'Not needed'}
-                    </td>
                     <td className="px-3 py-2">
                       <select
                         aria-label="Status"
                         disabled={!isAdmin || busy === w._id}
                         className="rounded-full border border-light-border bg-white px-2 py-1 text-[12px]"
-                        value={w.status}
+                        value={STATUS_LABEL[w.status] ? w.status : 'pending'}
                         onChange={(e) => update(w._id, { status: e.target.value })}
                       >
                         {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}

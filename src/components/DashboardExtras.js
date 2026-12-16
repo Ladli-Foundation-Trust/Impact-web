@@ -1,12 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Award, Download, Loader2, PartyPopper, Trophy } from 'lucide-react';
-import { fetchMyWinnings, submitWinnerDetails } from '@/api/impact';
+import { fetchMyWinnings } from '@/api/impact';
 import { BADGE_SIZES, drawBadge } from '@/lib/badge';
 import { OFFICIAL } from '@/config/site';
-import { formatDate } from '@/lib/format';
-import { cn } from '@/lib/cn';
 
 // ── Shareable level badges ────────────────────────────────────────────────
 
@@ -34,7 +32,7 @@ export function BadgesSection({ levels, count, name }) {
       <p className="flex items-center gap-2 text-[16px] font-bold text-light-text"><Award size={18} className="text-amber" /> Share your level badge</p>
       {reached.length === 0 ? (
         <p className="mt-2 text-[14px] text-light-text-muted">
-          Your first level badge unlocks at {levels[0]?.min} verified registrations ({levels[0]?.name}). Share it on Instagram and LinkedIn.
+          Your first level badge unlocks at {levels[0]?.min}+ verified registrations ({levels[0]?.name}). Share it on Instagram and LinkedIn.
         </p>
       ) : (
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -69,167 +67,45 @@ export function BadgesSection({ levels, count, name }) {
 // Certificates, letters and the badge PDF: see components/rewards/MyRewards.js
 // ("My Rewards", shared with the Teach for Impact dashboard).
 
-// ── Winners: congratulations + payout details form ────────────────────────
+// ── Winners ───────────────────────────────────────────────────────────────
 
-const ID_TYPES = [
-  { v: 'aadhaar', l: 'Aadhaar' },
-  { v: 'pan', l: 'PAN card' },
-  { v: 'passport', l: 'Passport' },
-  { v: 'voter', l: 'Voter ID' },
-  { v: 'driving', l: 'Driving licence' },
-];
 const STATUS = {
-  awaiting_details: 'Waiting for your details',
-  details_submitted: 'Details received · being checked',
-  verified: 'Verified · payment being processed',
+  pending: 'Being verified',
+  verified: 'Verified',
   paid: 'Paid',
 };
 
-function Field({ id, label, hint, children }) {
-  return (
-    <div>
-      <label htmlFor={id} className="block text-[13px] font-semibold text-light-text">{label}</label>
-      {hint && <p className="text-[12px] text-light-text-muted">{hint}</p>}
-      <div className="mt-1">{children}</div>
-    </div>
-  );
-}
-const input = 'w-full rounded-[10px] border border-light-border bg-white px-3 py-2.5 text-[14px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20';
-
-function PayoutForm({ item, onSaved }) {
-  const d = item.details || {};
-  const [f, setF] = useState({
-    legalName: d.legalName || '', idType: d.idType || '', idLast4: d.idLast4 || '',
-    accountHolder: d.accountHolder || '', accountNumber: '', accountNumberConfirm: '',
-    ifsc: d.ifsc || '', bankName: d.bankName || '', upi: d.upi || '', address: d.address || '', consent: false,
-  });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setError(null);
-    if (f.accountNumber.replace(/\s/g, '') !== f.accountNumberConfirm.replace(/\s/g, '')) {
-      setError('The two account numbers don’t match.');
-      return;
-    }
-    setBusy(true);
-    try {
-      const { item: saved } = await submitWinnerDetails(item.id, f);
-      onSaved(saved);
-    } catch (err) {
-      setError(err.message || 'Could not save your details.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <form onSubmit={submit} noValidate className="mt-5 space-y-4 rounded-lg border border-light-border bg-white p-4">
-      <p className="text-[14px] font-bold text-light-text">Payout details</p>
-      <p className="text-[12px] text-light-text-muted">
-        Prize money is paid by bank transfer to your own account after an ID check. Your account number is stored encrypted and
-        only our finance team can see it. We will never ask for an OTP or PIN.
-      </p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="w-name" label="Full name as on your government ID">
-          <input id="w-name" className={input} value={f.legalName} onChange={set('legalName')} autoComplete="name" />
-        </Field>
-        <div className="grid grid-cols-[1fr_110px] gap-3">
-          <Field id="w-idtype" label="ID type">
-            <select id="w-idtype" className={input} value={f.idType} onChange={set('idType')}>
-              <option value="">Choose…</option>
-              {ID_TYPES.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}
-            </select>
-          </Field>
-          <Field id="w-id4" label="Last 4 of ID">
-            <input id="w-id4" className={cn(input, 'uppercase')} maxLength={4} value={f.idLast4} onChange={set('idLast4')} />
-          </Field>
-        </div>
-        <Field id="w-holder" label="Account holder name">
-          <input id="w-holder" className={input} value={f.accountHolder} onChange={set('accountHolder')} />
-        </Field>
-        <Field id="w-bank" label="Bank name (optional)">
-          <input id="w-bank" className={input} value={f.bankName} onChange={set('bankName')} />
-        </Field>
-        <Field id="w-acc" label="Account number" hint={d.accountLast4 ? `Saved: ending ${d.accountLast4}. Re-enter to update.` : undefined}>
-          <input id="w-acc" className={input} inputMode="numeric" autoComplete="off" value={f.accountNumber} onChange={set('accountNumber')} />
-        </Field>
-        <Field id="w-acc2" label="Confirm account number">
-          <input id="w-acc2" className={input} inputMode="numeric" autoComplete="off" value={f.accountNumberConfirm} onChange={set('accountNumberConfirm')} onPaste={(e) => e.preventDefault()} />
-        </Field>
-        <Field id="w-ifsc" label="IFSC code">
-          <input id="w-ifsc" className={cn(input, 'uppercase')} maxLength={11} value={f.ifsc} onChange={set('ifsc')} />
-        </Field>
-        <Field id="w-upi" label="UPI ID (optional)">
-          <input id="w-upi" className={input} value={f.upi} onChange={set('upi')} />
-        </Field>
-      </div>
-      <Field id="w-addr" label="Postal address" hint="For your certificates and any trophy or award.">
-        <textarea id="w-addr" rows={2} className={input} value={f.address} onChange={set('address')} autoComplete="street-address" />
-      </Field>
-      <label className="flex items-start gap-3 text-[13px] text-light-text">
-        <input type="checkbox" checked={f.consent} onChange={set('consent')} className="mt-0.5 h-4 w-4 accent-primary" />
-        <span>
-          I confirm these details are mine and correct, that I am not Ladli Foundation staff, jury or their family, and I agree
-          to an ID check before payment. Prize money is subject to applicable taxes.
-        </span>
-      </label>
-      {error && <p role="alert" className="rounded-lg bg-error/10 px-3 py-2 text-[13px] font-medium text-danger">{error}</p>}
-      <button type="submit" disabled={busy} className="btn-primary">
-        {busy && <Loader2 size={16} className="animate-spin" />} Submit details
-      </button>
-    </form>
-  );
-}
-
 export function WinningsSection() {
   const [data, setData] = useState(null);
-  const [editing, setEditing] = useState(null);
-
-  const load = useCallback(() => {
+  useEffect(() => {
     fetchMyWinnings().then(setData).catch(() => {});
   }, []);
-  useEffect(() => { load(); }, [load]);
 
   if (!data?.published || !data.items.length) return null;
 
   return (
     <div className="space-y-4">
-      {data.items.map((item) => {
-        const showForm = item.needsDetails && (!item.details || editing === item.id);
-        return (
-          <div key={item.id} className="rounded-xl border-2 border-amber bg-amber-dim p-5 md:p-6">
-            <div className="flex flex-wrap items-start gap-4">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-amber text-white"><Trophy size={24} /></span>
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-wide text-primary-dark">
-                  <PartyPopper size={16} /> You won · {item.trackLabel}
-                </p>
-                <p className="mt-1 text-[22px] font-extrabold text-light-text">{item.prize}</p>
-                {item.amount > 0 && <p className="text-[18px] font-bold text-light-text">₹{item.amount.toLocaleString('en-IN')}</p>}
-                <p className="mt-2 text-[13px] text-light-text-muted">
-                  Status: <span className="font-semibold text-light-text">{STATUS[item.status] || item.status}</span>
-                  {item.submittedAt ? ` · details sent ${formatDate(item.submittedAt)}` : ''}
-                </p>
-              </div>
+      {data.items.map((item) => (
+        <div key={item.id} className="rounded-xl border-2 border-amber bg-amber-dim p-5 md:p-6">
+          <div className="flex flex-wrap items-start gap-4">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-amber text-white"><Trophy size={24} /></span>
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-wide text-primary-dark">
+                <PartyPopper size={16} /> You won · {item.trackLabel}
+              </p>
+              <p className="mt-1 text-[22px] font-extrabold text-light-text">{item.prize}</p>
+              {item.amount > 0 && <p className="text-[18px] font-bold text-light-text">₹{item.amount.toLocaleString('en-IN')}</p>}
+              <p className="mt-2 text-[14px] font-semibold text-light-text">
+                {item.status === 'paid' ? 'Your prize has been paid.' : 'Our team will contact you about your prize.'}
+              </p>
+              <p className="mt-1 text-[13px] text-light-text-muted">Status: {STATUS[item.status] || STATUS.pending}</p>
             </div>
-            {item.details && item.needsDetails && editing !== item.id && (
-              <div className="mt-4 rounded-lg bg-white p-4 text-[13px] text-light-text">
-                <p><span className="text-light-text-muted">Name:</span> {item.details.legalName}</p>
-                <p><span className="text-light-text-muted">Account:</span> ending {item.details.accountLast4} · {item.details.ifsc}</p>
-                {item.details.upi && <p><span className="text-light-text-muted">UPI:</span> {item.details.upi}</p>}
-                <button type="button" onClick={() => setEditing(item.id)} className="mt-2 font-semibold text-primary">Change details</button>
-              </div>
-            )}
-            {showForm && <PayoutForm item={item} onSaved={() => { setEditing(null); load(); }} />}
-            <p className="mt-4 text-[12px] text-light-text-muted">
-              We contact winners only from {OFFICIAL.email}. Never share an OTP or PIN with anyone.
-            </p>
           </div>
-        );
-      })}
+          <p className="mt-4 text-[12px] text-light-text-muted">
+            We contact winners only from {OFFICIAL.email}. Never share an OTP or PIN with anyone.
+          </p>
+        </div>
+      ))}
     </div>
   );
 }

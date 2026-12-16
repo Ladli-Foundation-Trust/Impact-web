@@ -150,7 +150,7 @@ export default function TeachersAdmin() {
             ))}
           </div>
           <form className="flex flex-1 gap-2" onSubmit={(e) => { e.preventDefault(); setQuery(q.trim()); setPage(1); }}>
-            <input className={inputCls} placeholder="Search name, email, mobile, TFI code, institution, city" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search teachers" />
+            <input className={inputCls} placeholder="Search name, email, mobile, class code, institution, city" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search teachers" />
             <Busy type="submit" onClick={undefined}><Search size={14} /> Search</Busy>
           </form>
         </div>

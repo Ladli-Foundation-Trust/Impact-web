@@ -126,9 +126,9 @@ export default async function HomePage() {
       <section className="container-x mt-24">
         <SectionHeading
           eyebrow="The Impact ladder"
-          title="Skill 50. Skill 500. Skill 2,000. Reach 10,000."
-          highlight="Skill 2,000."
-          intro="Impact Ambassador and Teach for Impact share the same rewards, by verified registrations: people who signed up with your code and earned their certificate. Skill 2,000 for a guaranteed ₹10,000."
+          title="Skill 50+. Skill 500+. Skill 2,000+. Reach 10,000+."
+          highlight="Skill 2,000+."
+          intro="Impact Ambassador and Teach for Impact share the same rewards, by verified registrations: people who signed up with your code and earned their certificate. Skill 2,000+ for a guaranteed ₹10,000, and 10,000+ to race for the top 10 cash prizes."
         />
         <div className="mt-10"><LevelLadder /></div>
       </section>

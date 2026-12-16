@@ -1,5 +1,5 @@
-import { ArrowRight, Check, Trophy } from 'lucide-react';
-import { SPECIAL_REWARD, inr } from '@/lib/challenge';
+import { ArrowRight, Trophy } from 'lucide-react';
+import { SPECIAL_REWARD, inr, prizeGroups } from '@/lib/challenge';
 import { registerUrl } from '@/config/site';
 import { cn } from '@/lib/cn';
 
@@ -8,10 +8,9 @@ import { cn } from '@/lib/cn';
 // is pure CSS in globals.css (.sfa-ch-*, .sfa-pod-*, .sfa-prize-*), so it is a
 // server component and renders with first paint.
 //
-// Final reward structure (15 Dec 2026), for Impact Ambassador and Teach for
-// Impact: the podium is NOT ranks. Centre = the ₹1,00,000 competition open to
-// 10,000+ qualifiers (highest count wins, not guaranteed); sides = the
-// guaranteed ₹50,000 at 10,000 and the guaranteed ₹10,000 at 2,000.
+// The podium is the top 3 of the top-10 cash prizes (SPECIAL_REWARD): the
+// highest verified counts among participants with 10,000+, separately for
+// Impact Ambassador and Teach for Impact.
 
 // Centre (place 1) is tallest and carries the pop/glow/sparkle animation.
 const PODIUM = {
@@ -28,7 +27,7 @@ function PodiumStep({ place, amount, tone, note, label }) {
       {gold ? <span className="sfa-pod-rays" aria-hidden /> : null}
       <span className={cn('sfa-pod-in relative flex flex-col items-center', `sfa-pod-in-${place}`)}>
         <span className={cn('sfa-pod-medal', `sfa-pod-medal-${tone}`, gold ? 'h-10 w-10 text-[16px]' : 'h-8 w-8 text-[13px]')}>
-          {gold ? <Trophy size={18} aria-hidden /> : <Check size={15} strokeWidth={3} aria-hidden />}
+          {gold ? <Trophy size={18} aria-hidden /> : <span className="font-black" aria-hidden>{place}</span>}
         </span>
         <span className={cn('mt-2 whitespace-nowrap font-black leading-none', p.amt, gold && 'sfa-prize-amount')}>
           {gold ? <span className="sfa-prize-glow" aria-hidden /> : null}
@@ -51,6 +50,7 @@ function PodiumStep({ place, amount, tone, note, label }) {
 }
 
 export default function PrizePodiumBanner({ className }) {
+  const [first, second, third, rest] = prizeGroups();
   return (
     <a
       href={registerUrl()}
@@ -77,8 +77,8 @@ export default function PrizePodiumBanner({ className }) {
           <span className="block text-white/80">Make a reel or skill friends.</span>
         </span>
         <span className="mt-2 block text-[14px] text-white/70 sm:text-[15px]">
-          Skill 2,000 people for a guaranteed <span className="sfa-pool font-extrabold">₹10,000</span>. Reach 10,000 for a
-          guaranteed {inr(SPECIAL_REWARD.guaranteed)} and a place in the {inr(SPECIAL_REWARD.competition)} competition.
+          Skill 2,000+ people for a guaranteed <span className="sfa-pool font-extrabold">₹10,000</span>. Reach 10,000+
+          and the 10 highest counts win up to {inr(SPECIAL_REWARD.prizes[0])}.
         </span>
         <span className="sfa-cta mt-6 hidden items-center gap-1.5 rounded-full bg-gradient-to-r from-accent to-primary px-7 py-3.5 text-[15px] font-bold lg:inline-flex">
           Register free &amp; start <ArrowRight size={17} className="sfa-cta-arrow" />
@@ -93,14 +93,17 @@ export default function PrizePodiumBanner({ className }) {
           ))}
         </span>
         <span className="sfa-offer-blink relative rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.18em] text-white">
-          💰 Cash rewards
+          💰 Top 10 cash prizes
         </span>
         <span className="relative mt-4 flex items-end justify-center gap-2 sm:gap-3">
-          <PodiumStep place={2} amount={inr(SPECIAL_REWARD.guaranteed)} tone="silver" note="Guaranteed at 10,000" label="Guaranteed" />
-          <PodiumStep place={1} amount={inr(SPECIAL_REWARD.competition)} tone="gold" note="10,000+ only · highest count wins" label="Competition" />
-          <PodiumStep place={3} amount="₹10,000" tone="bronze" note="Guaranteed at 2,000" label="Guaranteed" />
+          <PodiumStep place={2} amount={inr(second.amount)} tone="silver" note="2nd highest count" label="2nd" />
+          <PodiumStep place={1} amount={inr(first.amount)} tone="gold" note="Highest count" label="1st" />
+          <PodiumStep place={3} amount={inr(third.amount)} tone="bronze" note="3rd highest count" label="3rd" />
         </span>
-        <span className="relative mt-3 text-[11px] text-white/60">Impact Ambassador · Teach for Impact</span>
+        <span className="relative mt-3 text-[14px] font-bold">{rest.label}: {inr(rest.amount)} each</span>
+        <span className="relative mt-1 max-w-[340px] text-center text-[11px] text-white/60">
+          At 10,000+ registrations. Impact Ambassador and Teach for Impact each have their own top 10.
+        </span>
       </span>
 
       {/* Mobile CTA */}

@@ -35,8 +35,6 @@ export const submitReel = (payload) => apiClient.post('/impact/reels', payload).
 
 // Winnings + impact documents (logged in)
 export const fetchMyWinnings = () => apiClient.get('/impact/me/winnings').then(data);
-export const submitWinnerDetails = (id, body) =>
-  apiClient.post(`/impact/me/winnings/${id}/details`, body).then(data);
 export const fetchMyDocuments = () => apiClient.get('/impact/me/documents').then(data);
 
 // Authenticated file download (PDF/CSV) saved with a given name. Errors from
@@ -99,8 +97,7 @@ export const adminUpdateWinner = (id, body) => apiClient.patch(`/impact/admin/wi
 export const adminDeleteWinner = (id) => apiClient.delete(`/impact/admin/winners/${id}`).then(data);
 export const adminListTeachers = (params) => apiClient.get('/impact/admin/teachers', { params }).then(data);
 export const adminSetTeacherStatus = (userId, body) => apiClient.patch(`/impact/admin/teachers/${userId}`, body).then(data);
-// Milestone cash (Impact Hero ₹10,000, 10,000 → ₹50,000, the ₹1,00,000
-// competition). track: 'ambassador' | 'teacher'
+// Cash prizes: Impact Hero ₹10,000 at 2,000+ and the top 10 at 10,000+. track: 'ambassador' | 'teacher'
 export const adminCashSuggestions = (track = 'ambassador') =>
   apiClient.get('/impact/admin/cash-suggestions', { params: { track } }).then(data);
 // Opens the optional ID proof in a new tab (needs the bearer token).

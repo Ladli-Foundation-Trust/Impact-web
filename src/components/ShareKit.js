@@ -152,7 +152,7 @@ export default function ShareKit({ code, firstName }) {
           </button>
         </div>
         <p className="mt-3 text-[12px] text-light-text-muted">
-          Friends enter your code when they sign up, or add it once from their Skillforall profile. It counts only if
+          Share this code with your friends. They enter it when they sign up, or add it once from their Skillforall profile. It counts only if
           they add it before they earn their certificate.
         </p>
       </div>

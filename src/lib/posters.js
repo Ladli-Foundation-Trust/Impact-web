@@ -3,6 +3,8 @@
 //   post     1080×1350  Instagram feed / LinkedIn image post (portrait 4:5)
 //   story    1080×1920  Instagram / WhatsApp story
 //   linkedin 1200×627   LinkedIn / link-preview landscape
+// The certificate poster carries the learner's actual certificate (the same
+// artwork as the downloaded PDF, see lib/certificateLayout.js).
 //
 // Kinds: joined, certificate, ambassador (code + QR), level (badge),
 // reel (entry). All text is drawn by us; images are the bundled logo and a
@@ -10,6 +12,8 @@
 
 import QRCode from 'qrcode';
 import logo from '@/assets/skillforalllogo.png';
+import certificateTemplate from '@/assets/certificate/template.png';
+import { CERT_BG, CERT_H, CERT_INK, CERT_W, certificateLayout } from '@/lib/certificateLayout';
 
 const DEEP = '#501C58';
 const PURPLE = '#813287';
@@ -45,6 +49,76 @@ async function qrImage(text) {
   } catch {
     return null;
   }
+}
+
+// The actual certificate, drawn at 1600×1131 like the PDF.
+async function certificateCanvas(d) {
+  const layout = certificateLayout({ learnerName: d.name, courseTitle: d.courseTitle, issuedAt: d.issuedAt, udin: d.udin });
+  const [template, qr] = await Promise.all([
+    loadImage(certificateTemplate.src),
+    layout.qr
+      ? QRCode.toDataURL(d.verifyUrl || d.udin, { width: 360, margin: 0, errorCorrectionLevel: 'M', color: { dark: CERT_INK, light: '#0000' } }).then(loadImage)
+      : null,
+  ]);
+  if (!template) throw new Error('Certificate artwork did not load');
+  const canvas = document.createElement('canvas');
+  canvas.width = CERT_W;
+  canvas.height = CERT_H;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(template, 0, 0, CERT_W, CERT_H);
+  ctx.fillStyle = CERT_BG;
+  ctx.fillRect(layout.cover.x, layout.cover.y, layout.cover.w, layout.cover.h);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  for (const box of [layout.name, layout.course, layout.date, layout.udinLabel, layout.udinValue]) {
+    if (!box?.text) continue;
+    ctx.font = `700 ${box.size}px Helvetica, Arial, sans-serif`;
+    ctx.fillStyle = box.color;
+    ctx.fillText(box.text, box.x + box.w / 2, box.y + box.size * 0.72); // PDFKit's baseline
+  }
+  if (qr) ctx.drawImage(qr, layout.qr.x, layout.qr.y, layout.qr.size, layout.qr.size);
+  return canvas;
+}
+
+// Landscape: text left, certificate right. Portrait: headline, then the
+// certificate across the full width.
+function drawCertificatePoster(ctx, { w, h, pad, size, f, c, cert }) {
+  const landscape = size === 'linkedin';
+  const story = size === 'story';
+  const cw = landscape ? 740 : w - 80;
+  const ch = (cw * CERT_H) / CERT_W;
+  const x = landscape ? w - cw - 36 : 40;
+  const y = landscape ? (h - 14 - ch) / 2 : (h - ch) / 2 + 40;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.35)';
+  ctx.shadowBlur = 30;
+  ctx.shadowOffsetY = 10;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(cert, x, y, cw, ch);
+  ctx.restore();
+
+  ctx.fillStyle = WHITE;
+  if (landscape) {
+    const colW = x - pad - 28;
+    ctx.font = f(800, 38);
+    wrap(ctx, c.headline, colW, 5).forEach((line, i) => ctx.fillText(line, pad, 220 + i * 48));
+    fitFont(ctx, c.footer, f, 700, 22, 14, colW);
+    ctx.fillText(c.footer, pad, h - 80);
+    ctx.fillStyle = PINK;
+    ctx.font = f(600, 20);
+    ctx.fillText('#SkillForAllChallenge', pad, h - 48);
+    return;
+  }
+  ctx.textAlign = 'center';
+  const px = story ? 76 : 60;
+  ctx.font = f(800, px);
+  const lines = wrap(ctx, c.headline, w - pad * 2, 3);
+  lines.forEach((line, i) => ctx.fillText(line, w / 2, y - (story ? 110 : 56) - (lines.length - 1 - i) * px * 1.15));
+  ctx.font = f(700, story ? 40 : 32);
+  ctx.fillText(c.footer, w / 2, y + ch + (story ? 120 : 84));
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = f(600, story ? 28 : 24);
+  ctx.fillText('#SkillForAllChallenge  #LadliFoundation', w / 2, y + ch + (story ? 176 : 128));
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -184,13 +258,9 @@ function contentFor(kind, d) {
   switch (kind) {
     case 'certificate':
       return {
-        kicker: 'CERTIFIED',
         headline: 'I earned my free Adobe certificate',
-        highlight: d.courseTitle,
-        name: d.name,
-        lines: [d.issuedAt ? `Issued ${d.issuedAt}` : null, d.certNo ? `Certificate no. ${d.certNo}` : null].filter(Boolean),
         footer: `Learn free on ${site}`,
-        medal: { label: '✓', sub: 'CERTIFIED' },
+        certificate: true, // the certificate itself says the rest
       };
     case 'ambassador':
       return {
@@ -204,12 +274,14 @@ function contentFor(kind, d) {
       };
     case 'level':
       return {
-        kicker: 'LEVEL UNLOCKED',
-        headline: `I’m now ${/^[AEIOU]/i.test(d.level || 'I') ? 'an' : 'a'} ${d.level || 'Impact Ambassador'}`,
-        highlight: `${Number(d.count || 0).toLocaleString('en-IN')} people skilled`,
+        kicker: d.kicker || (d.levelNo ? `LEVEL ${d.levelNo} UNLOCKED` : 'LEVEL UNLOCKED'),
+        headline: `I’ve reached ${d.level || 'Impact Ambassador'}`,
+        highlight: d.min
+          ? `${Number(d.min).toLocaleString('en-IN')}+ verified registrations`
+          : `${Number(d.count || 0).toLocaleString('en-IN')} verified registrations`,
         name: d.name,
-        lines: ['Skilling India, one learner at a time'],
-        medal: { label: d.levelShort || '★', sub: 'IMPACT' },
+        lines: ['Impact Ambassador · Skill for All Challenge', 'Skilling India, one learner at a time'],
+        medal: { label: d.levelShort || '★', sub: d.levelNo ? `LEVEL ${d.levelNo}` : 'IMPACT' },
         footer: d.link ? d.link.replace(/^https?:\/\//, '') : site,
       };
     case 'reel':
@@ -248,7 +320,7 @@ export async function drawPoster(kind, size = 'post', data = {}) {
   const f = (weight, px) => `${weight} ${Math.round(px)}px ${family}`;
 
   const c = contentFor(kind, data);
-  const [logoImg, qr] = await Promise.all([getLogo(), qrImage(c.qr)]);
+  const [logoImg, qr, cert] = await Promise.all([getLogo(), qrImage(c.qr), c.certificate ? certificateCanvas(data) : null]);
 
   background(ctx, w, h);
 
@@ -273,9 +345,11 @@ export async function drawPoster(kind, size = 'post', data = {}) {
   ctx.fillText('Skillforall', hx, pad + logoH * 0.52);
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
   ctx.font = f(600, landscape ? 18 : 24);
-  ctx.fillText('SKILL FOR ALL CHALLENGE · LADLI FOUNDATION', hx, pad + logoH * 0.95);
+  ctx.fillText(cert && landscape ? 'LADLI FOUNDATION' : 'SKILL FOR ALL CHALLENGE · LADLI FOUNDATION', hx, pad + logoH * 0.95);
 
-  if (landscape) {
+  if (cert) {
+    drawCertificatePoster(ctx, { w, h, pad, size, f, c, cert });
+  } else if (landscape) {
     // Left column text, right column QR / medal.
     const colW = qr || c.medal ? w - pad * 2 - 380 : w - pad * 2;
     let y = pad + logoH + 54;

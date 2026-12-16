@@ -2,7 +2,7 @@
 
 import { Award, BadgeCheck, CheckCircle2, Crown, Home, Lock, Medal, ShieldCheck, Star, Trophy } from 'lucide-react';
 import { PRIZES, TRUST, TRUST_STATS } from '@/config/content';
-import { HARD_COPY_NOTE, LEVELS, SPECIAL_REWARD, inr } from '@/lib/challenge';
+import { CERTIFICATE_NOTE, CONTACT_NOTE, LEVELS, SPECIAL_REWARD, inr, prizeGroups } from '@/lib/challenge';
 import Reveal from '@/components/fx/Reveal';
 import CountUp from '@/components/fx/CountUp';
 import { useInView } from '@/components/fx/hooks';
@@ -87,25 +87,25 @@ function RewardList({ level, on }) {
   );
 }
 
-// 10,000 milestone: the guaranteed cash and the separate competition, kept
-// visually apart. The competition prize is never shown as guaranteed.
+// 10,000+: the top-10 cash prizes by verified count (never shown as
+// guaranteed).
 function SpecialRewardCard({ special, count, preview, unit }) {
   const reached = preview || count >= special.min;
   return (
     <Reveal variant="scale" className="relative isolate overflow-hidden rounded-2xl bg-primary-dark p-5 text-white shadow-lift sm:p-7">
       <div className="dot-grid pointer-events-none absolute inset-0 -z-10 opacity-30" aria-hidden="true" />
       <div className="aurora-blob pointer-events-none -right-16 -top-16 -z-10 h-56 w-56 bg-accent/40" aria-hidden="true" />
-      <div className="grid gap-4 lg:grid-cols-[0.8fr_1fr_1fr] lg:items-stretch lg:gap-5">
+      <div className="grid gap-4 lg:grid-cols-[0.8fr_2fr] lg:items-stretch lg:gap-5">
         <div className="flex flex-col justify-center">
           <span className={cn('inline-flex h-11 w-11 items-center justify-center rounded-full', reached ? 'bg-amber text-white' : 'bg-white/10 text-white/70')}>
             {reached ? <Crown size={20} /> : <Lock size={16} />}
           </span>
           <p className="mt-3 text-[11px] font-bold uppercase tracking-wide text-white/70">{special.name || 'Special Cash Rewards'}</p>
-          <p className="mt-1 text-[40px] font-extrabold leading-none text-[#FFD23F]">{formatNumber(special.min)}</p>
+          <p className="mt-1 text-[40px] font-extrabold leading-none text-[#FFD23F]">{formatNumber(special.min)}+</p>
           <p className="text-[12px] font-medium text-white/70">{unit}</p>
           {!preview && !reached && (
             <p className="mt-3 text-[12px] font-semibold text-white/85">
-              {formatNumber(count)} / {formatNumber(special.min)} · {formatNumber(special.min - count)} to go
+              {formatNumber(count)} / {formatNumber(special.min)}+ · {formatNumber(special.min - count)} to go
             </p>
           )}
           {!preview && reached && (
@@ -114,23 +114,21 @@ function SpecialRewardCard({ special, count, preview, unit }) {
         </div>
 
         <div className="rounded-xl bg-white p-4 text-light-text sm:p-5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#E3F6EA] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#14713E]">
-            <CheckCircle2 size={13} /> Guaranteed
-          </span>
-          <p className="mt-3 text-[32px] font-extrabold leading-none">{inr(special.guaranteed)}</p>
-          <p className="mt-2 text-[13px] leading-snug text-light-text-muted">
-            Cash prize for every eligible participant who reaches {formatNumber(special.min)} verified registrations.
-          </p>
-        </div>
-
-        <div className="rounded-xl border-2 border-dashed border-white/40 bg-white/5 p-4 sm:p-5">
           <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
-            <Trophy size={13} /> Competition · highest count wins
+            <Trophy size={13} /> Top 10 · highest counts win
           </span>
-          <p className="mt-3 text-[32px] font-extrabold leading-none text-white">{inr(special.competition)}</p>
-          <p className="mt-2 text-[13px] leading-snug text-white/80">
-            Everyone who reaches {formatNumber(special.min)} also qualifies for a separate {inr(special.competition)} cash prize
-            competition. It goes to the qualifier with the highest verified count, so it is not guaranteed.
+          <ul className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {prizeGroups(special).map((g, i) => (
+              <li key={g.label} className={cn('rounded-lg p-3', i === 0 ? 'bg-amber-dim' : 'bg-light-surface')}>
+                <p className="text-[12px] font-bold text-light-text-muted">{g.label}</p>
+                <p className="mt-1 text-[22px] font-extrabold leading-none sm:text-[24px]">{inr(g.amount)}</p>
+                {g.each && <p className="mt-1 text-[12px] text-light-text-muted">each</p>}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[13px] leading-snug text-light-text-muted">
+            Everyone with {formatNumber(special.min)}+ verified registrations is ranked by count. Impact Ambassador and Teach for
+            Impact each have their own top 10.
           </p>
         </div>
       </div>
@@ -219,14 +217,14 @@ export function LevelLadder({ levels: allLevels = LEVELS, count = null, special,
                     {on && !preview && !s.isCurrent && <BadgeCheck size={18} className="text-primary" aria-label="Reached" />}
                   </div>
                   <p className={cn('mt-1 text-[30px] font-extrabold leading-none transition-colors duration-500', on ? (fx.gold ? 'text-amber' : 'text-primary') : 'text-light-text-muted')}>
-                    {formatNumber(level.min)}
+                    {formatNumber(level.min)}+
                   </p>
                   <p className="text-[12px] font-medium text-light-text-muted">{unit}</p>
                   <p className={cn('mt-3 text-[15px] font-bold', on ? 'text-light-text' : 'text-light-text-muted')}>{level.name}</p>
                   <RewardList level={level} on={on} />
                   {s.isNext && (
                     <p className="mt-3 text-[12px] font-semibold text-primary">
-                      {formatNumber(count)} / {formatNumber(level.min)} · {formatNumber(level.min - count)} to go
+                      {formatNumber(count)} / {formatNumber(level.min)}+ · {formatNumber(level.min - count)} to go
                     </p>
                   )}
                 </div>
@@ -254,7 +252,7 @@ export function LevelLadder({ levels: allLevels = LEVELS, count = null, special,
     <p className="order-3 flex items-start gap-2 text-[13px] leading-relaxed text-light-text-muted">
       <Home size={15} className="mt-0.5 shrink-0 text-primary" />
       <span>
-        Soft copies are digital and can be downloaded from your dashboard. Medals and trophies are delivered too. {HARD_COPY_NOTE}
+        Digital badges download as soon as you reach a milestone. {CERTIFICATE_NOTE} {CONTACT_NOTE}
       </span>
     </p>
     </div>
@@ -307,8 +305,7 @@ function TrackPrizes({ track, compact, showTrack }) {
   );
 }
 
-// Rank prizes exist only for Best Reel (Impact Ambassador and Teach for
-// Impact reward milestones instead: see LevelLadder).
+// Best Reel prizes. Impact Ambassador and Teach for Impact: see LevelLadder.
 export function PrizeCards({ track, compact = false }) {
   if (track) return <TrackPrizes track={track} compact={compact} />;
   return <TrackPrizes track="Best Reel" compact={compact} showTrack />;

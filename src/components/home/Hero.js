@@ -7,15 +7,15 @@ import { BrandTag } from '@/components/fx/Highlight';
 import { Countdown, useAgeBand, useSummary } from '@/components/LiveStats';
 import { useAuth } from '@/components/AuthProvider';
 import { ageRange } from '@/config/content';
-import { PRIZE_LADDER, inr } from '@/lib/challenge';
+import { PRIZE_LADDER, SPECIAL_REWARD, inr } from '@/lib/challenge';
 import { registerUrl } from '@/config/site';
 
 const PHRASES = ['Tum seekho.', 'Doston ko sikhao.', 'Rewards jeeto.'];
 
 // Each milestone's own reward (never summed across milestones).
 const PRIZES = [
-  ['₹10,000', 'guaranteed at 2,000 people skilled'],
-  ['₹50,000', 'guaranteed at 10,000, plus entry to a ₹1,00,000 competition'],
+  ['₹10,000', 'guaranteed at 2,000+ people skilled'],
+  [inr(SPECIAL_REWARD.prizes[0]), '1st prize at 10,000+, with cash for the top 10'],
   [inr(PRIZE_LADDER.reel[0]), 'Best Reel, 1st prize'],
 ];
 

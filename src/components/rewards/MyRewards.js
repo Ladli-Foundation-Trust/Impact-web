@@ -5,7 +5,7 @@
 // SPECIAL_REWARD). <MyRewards> loads GET /impact/me/documents: the level
 // reached, progress to the next milestone, every soft copy (PDF download or
 // the milestone that unlocks it), the physical rewards of the level reached
-// and any guaranteed cash. <RewardLadder> is the full 50 → 10,000 ladder.
+// and the cash prizes. <RewardLadder> is the full 50+ → 10,000+ ladder.
 // Message links open it at /dashboard#rewards.
 
 import { useEffect, useState } from 'react';
@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { downloadMyDocument, fetchMyDocuments } from '@/api/impact';
 import { Section } from '@/components/journey/Kit';
-import { DOC_TYPES, HARD_COPY_NOTE, LEVELS, SPECIAL_REWARD, inr, milestonesOf, num, progressOf } from '@/lib/challenge';
+import { CERTIFICATE_NOTE, CONTACT_NOTE, DOC_TYPES, LEVELS, SPECIAL_REWARD, inr, milestonesOf, num, prizeLine, progressOf } from '@/lib/challenge';
 import { cn } from '@/lib/cn';
 
 // Same list, shape and wording as the backend's listDocuments, computed
@@ -56,7 +56,7 @@ function Progress({ docs }) {
         <p className="text-[14px] font-semibold text-light-text">
           {num(toNext)} more to <span className="text-primary">{next.name}</span>
         </p>
-        <p className="text-[12px] text-light-text-muted">{num(counted)} / {num(next.min)}</p>
+        <p className="text-[12px] text-light-text-muted">{num(counted)} / {num(next.min)}+</p>
       </div>
       <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-light-surface" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progress to ${next.name}`}>
         <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
@@ -69,7 +69,7 @@ function SoftCopy({ item, busy, onDownload }) {
   const Icon = item.type === 'badge' ? Award : FileText;
   const open = item.available || item.reached;
   const unlocks = item.needs != null
-    ? `Unlocks at ${num(item.needs)} registrations${item.unlockLevel ? ` (${item.unlockLevel})` : ''}`
+    ? `Unlocks at ${num(item.needs)}+ registrations${item.unlockLevel ? ` (${item.unlockLevel})` : ''}`
     : 'Not part of the current rewards';
   return (
     <li className={cn('flex items-center gap-3 rounded-lg px-3 py-3', open ? 'bg-primary/5' : 'bg-light-surface')}>
@@ -79,7 +79,7 @@ function SoftCopy({ item, busy, onDownload }) {
       <div className="min-w-0 flex-1">
         <p className={cn('text-[14px] font-semibold', open ? 'text-light-text' : 'text-light-text-muted')}>{item.title}</p>
         <p className="text-[12px] text-light-text-muted">
-          {item.available ? `Soft copy · ${item.format || 'PDF'} · personalised with your name` : item.reached ? 'Reached (preview: downloads need a real count)' : unlocks}
+          {item.available ? `Soft copy · ${item.format || 'PDF'} · personalised with your name` : item.reached ? 'Unlocked! You can download it here about a week after reaching this milestone.' : unlocks}
         </p>
       </div>
       {item.available ? (
@@ -151,10 +151,16 @@ export default function MyRewards({ campaign, previewCount = null, id = 'rewards
               </p>
             </div>
             <Progress docs={docs} />
+            {docs.level ? (
+              <p className="mt-3 text-[13px] font-semibold text-light-text">
+                Congratulations on reaching {docs.level.name}! Our team will contact you about your rewards.
+              </p>
+            ) : null}
           </div>
 
           <div>
-            <p className="mb-2 text-[14px] font-bold text-light-text">Soft copies (PDF)</p>
+            <p className="text-[14px] font-bold text-light-text">Soft copies (PDF)</p>
+            <p className="mb-2 mt-0.5 text-[12px] text-light-text-muted">{CERTIFICATE_NOTE}</p>
             <ul className="space-y-2">
               {docs.items.map((item) => <SoftCopy key={item.type} item={item} busy={busy} onDownload={download} />)}
             </ul>
@@ -174,40 +180,33 @@ export default function MyRewards({ campaign, previewCount = null, id = 'rewards
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-2 text-[12px] font-semibold text-light-text-muted">Delivered to your registered home address.</p>
+                  <p className="mt-2 text-[12px] font-semibold text-light-text-muted">Our team will contact you about these.</p>
                 </>
               ) : (
                 <p className="mt-2 text-[13px] text-light-text-muted">
-                  Start at 500 registrations (Impact Leader): a medal and hard copies of your certificates and LOR. {HARD_COPY_NOTE}
+                  Start at 500+ registrations (Impact Leader): a medal and hard copies of your certificates and LOR.
                 </p>
               )}
             </div>
 
             <div className="rounded-lg bg-light-surface p-4">
-              <p className="flex items-center gap-2 text-[14px] font-bold text-light-text"><IndianRupee size={16} className="text-primary" /> Guaranteed cash</p>
+              <p className="flex items-center gap-2 text-[14px] font-bold text-light-text"><IndianRupee size={16} className="text-primary" /> Cash prizes</p>
               <ul className="mt-2 space-y-2 text-[13px]">
                 <li className="flex items-start gap-2">
                   {docs.cash > 0 || docs.special ? <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-success" /> : <Lock size={14} className="mt-0.5 shrink-0 text-light-text-muted" />}
                   <span className={docs.cash > 0 || docs.special ? 'font-semibold text-light-text' : 'text-light-text-muted'}>
-                    Guaranteed {inr(hero.cash)} at {num(hero.min)} registrations ({hero.name})
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  {docs.special ? <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-success" /> : <Lock size={14} className="mt-0.5 shrink-0 text-light-text-muted" />}
-                  <span className={docs.special ? 'font-semibold text-light-text' : 'text-light-text-muted'}>
-                    Guaranteed {inr(sp.guaranteed)} at {num(sp.min)} registrations
+                    Guaranteed {inr(hero.cash)} at {num(hero.min)}+ registrations ({hero.name})
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   {docs.special ? <Trophy size={15} className="mt-0.5 shrink-0 text-primary" /> : <Lock size={14} className="mt-0.5 shrink-0 text-light-text-muted" />}
                   <span className={docs.special ? 'font-semibold text-light-text' : 'text-light-text-muted'}>
-                    {docs.special
-                      ? `You're in the ${inr(sp.competition)} competition (highest verified count wins)`
-                      : `At ${num(sp.min)}: entry to a separate ${inr(sp.competition)} competition (highest verified count wins)`}
+                    {docs.special ? 'You’re in the race for the top 10 cash prizes' : `At ${num(sp.min)}+: top 10 cash prizes`}, by highest verified
+                    count: {prizeLine(sp)}
                   </span>
                 </li>
               </ul>
-              <p className="mt-2 text-[12px] text-light-text-muted">Paid after verification. Winners get a payout form at the top of this dashboard.</p>
+              <p className="mt-2 text-[12px] text-light-text-muted">Paid after verification. Our team will contact the winners.</p>
             </div>
           </div>
         </div>
@@ -216,7 +215,7 @@ export default function MyRewards({ campaign, previewCount = null, id = 'rewards
   );
 }
 
-// The full ladder: five levels then the 10,000 Special Cash Rewards. With
+// The full ladder: five levels then the top-10 cash prizes. With
 // `count`, reached milestones are marked and the next shows how close you are.
 export function RewardLadder({ campaign, count = null }) {
   const steps = milestonesOf(campaign || undefined);
@@ -264,14 +263,14 @@ export function RewardLadder({ campaign, count = null }) {
                 ))}
               </ul>
               {isNext ? (
-                <p className="mt-3 text-[12px] font-semibold text-primary">{num(count)} / {num(s.min)} · {num(s.min - count)} to go</p>
+                <p className="mt-3 text-[12px] font-semibold text-primary">{num(count)} / {num(s.min)}+ · {num(s.min - count)} to go</p>
               ) : null}
             </li>
           );
         })}
       </ol>
       <p className="mt-3 text-[12px] text-light-text-muted">
-        Soft copies download from My Rewards as soon as you reach a milestone. {HARD_COPY_NOTE}
+        Badges download from My Rewards as soon as you reach a milestone. {CERTIFICATE_NOTE} {CONTACT_NOTE}
       </p>
     </div>
   );

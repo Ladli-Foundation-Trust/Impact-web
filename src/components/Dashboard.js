@@ -7,7 +7,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { fetchLeaderboard, fetchMyImpact, fetchMyReel } from '@/api/impact';
 import ShareKit from '@/components/ShareKit';
 import Confetti from '@/components/fx/Confetti';
-import { BadgesSection, WinningsSection } from '@/components/DashboardExtras';
+import { WinningsSection } from '@/components/DashboardExtras';
 import { SafetyNote } from '@/components/Blocks';
 import MyRewards, { RewardLadder } from '@/components/rewards/MyRewards';
 import { CertificateCard, ChoosePath, ConsentCard } from '@/components/JourneyCards';
@@ -15,8 +15,8 @@ import ReelKit from '@/components/journey/ReelKit';
 import { AmbassadorBoardSection, FairPlay, Learners } from '@/components/journey/AmbassadorKit';
 import PosterStudio from '@/components/journey/PosterStudio';
 import Preferences from '@/components/journey/Preferences';
-import { HASHTAGS, campaignOf, fmtDate, inr, progressOf } from '@/lib/challenge';
-import { MAIN_SITE_URL, coursesUrl, inviteUrl, learningUrl } from '@/config/site';
+import { HASHTAGS, campaignOf, inr, prizeLine, progressOf } from '@/lib/challenge';
+import { coursesUrl, inviteUrl, learningUrl } from '@/config/site';
 import { formatNumber, timeAgo } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
@@ -60,10 +60,10 @@ function NextLevel({ me }) {
   if (!next) {
     return (
       <div className="card p-5">
-        <p className="text-[15px] font-bold text-light-text">You&apos;ve reached {formatNumber(sp.min)} verified registrations! 🎉</p>
+        <p className="text-[15px] font-bold text-light-text">You&apos;ve reached {formatNumber(sp.min)}+ verified registrations! 🎉</p>
         <p className="mt-1 text-[14px] text-light-text-muted">
-          {current?.name ? `All ${current.name} rewards, ` : ''}a guaranteed {inr(sp.guaranteed)}, and you&apos;re in the {inr(sp.competition)} competition
-          (highest verified count wins), so keep going. See <a href="#rewards" className="font-semibold text-primary">My Rewards</a>.
+          {current?.name ? `All ${current.name} rewards are yours, and you’re` : 'You’re'} in the race for the top 10 cash prizes ({prizeLine(sp)}).
+          The highest counts win, so keep going. See <a href="#rewards" className="font-semibold text-primary">My Rewards</a>.
         </p>
       </div>
     );
@@ -76,7 +76,7 @@ function NextLevel({ me }) {
         <p className="text-[15px] font-bold text-light-text">
           {formatNumber(toNext)} more to <span className="text-primary">{next.name}</span>
         </p>
-        <p className="text-[13px] text-light-text-muted">{formatNumber(me.counts.counted)} / {formatNumber(next.min)}</p>
+        <p className="text-[13px] text-light-text-muted">{formatNumber(me.counts.counted)} / {formatNumber(next.min)}+</p>
       </div>
       <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-light-surface" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
@@ -86,83 +86,63 @@ function NextLevel({ me }) {
   );
 }
 
-// Posters for every stage (certificate, ambassador, level, reel). Locked ones
-// show what unlocks them.
-function postersFor(me, reel) {
-  const campaign = campaignOf(me);
+// One "I've reached <level>" badge poster per level. A level's poster unlocks
+// once your verified registrations reach it; the rest show what unlocks them.
+function levelPosters(me) {
   const tags = HASHTAGS.join(' ');
-  const link = me.ambassadorActive ? inviteUrl(me.referralCode) : `${MAIN_SITE_URL}/register`;
-  const cert = me.firstCertificate;
-  const levelIdx = me.level?.current ? campaign.levels.findIndex((l) => l.name === me.level.current.name) : -1;
-  return [
-    {
-      kind: 'joined',
-      label: 'I’ve joined',
-      data: { name: me.fullName, courseTitle: cert?.courseTitle, link, siteUrl: MAIN_SITE_URL },
-      caption: `I’ve joined the Skill for All Challenge by Ladli Foundation: free Adobe courses and a free certificate. Join me: ${link}\n\n${tags}`,
-      shareUrl: link,
+  const link = inviteUrl(me.referralCode);
+  const count = me.counts?.counted || 0;
+  const campaign = campaignOf(me);
+  const top = campaign.specialReward?.min || 10000;
+  const levels = campaign.levels.map((lvl, i) => ({
+    kind: 'level',
+    id: `level-${i + 1}`,
+    label: lvl.name,
+    locked: count >= lvl.min ? null : `Unlocks at ${formatNumber(lvl.min)}+ verified registrations`,
+    data: {
+      name: me.fullName,
+      level: lvl.name,
+      levelNo: i + 1,
+      levelShort: `${formatNumber(lvl.min)}+`,
+      min: lvl.min,
+      count,
+      link,
     },
-    {
-      kind: 'certificate',
-      label: 'Certificate',
-      locked: me.certified ? null : 'Unlocks when you earn your certificate',
-      data: {
-        name: me.fullName,
-        courseTitle: cert?.courseTitle,
-        issuedAt: fmtDate(cert?.issuedAt),
-        certNo: cert?.udin || cert?.certificateId,
-        siteUrl: MAIN_SITE_URL,
-      },
-      caption: `I just earned my free Adobe certificate in ${cert?.courseTitle || 'a Skillforall course'}! 🎓 Learnt for free on Skillforall by Ladli Foundation. ${link}\n\n${tags} #Adobe`,
-      shareUrl: cert?.udin ? `${MAIN_SITE_URL}/verify-certificate/${encodeURIComponent(cert.udin)}` : link,
+    caption: `I’ve reached ${lvl.name} (Level ${i + 1}) as an Impact Ambassador in the Skill for All Challenge by Ladli Foundation! ${formatNumber(lvl.min)}+ people skilled with free Adobe courses. Learn free with me: ${link}\n\n${tags}`,
+    shareUrl: link,
+  }));
+  // The top milestone (10,000+): not a level, but the badge for the cash race.
+  levels.push({
+    kind: 'level',
+    id: 'level-top',
+    label: `${formatNumber(top)}+ Club`,
+    locked: count >= top ? null : `Unlocks at ${formatNumber(top)}+ verified registrations`,
+    data: {
+      name: me.fullName,
+      level: `the ${formatNumber(top)}+ Club`,
+      kicker: 'TOP MILESTONE UNLOCKED',
+      levelShort: `${formatNumber(top)}+`,
+      min: top,
+      count,
+      link,
     },
-    {
-      kind: 'ambassador',
-      label: 'Impact Ambassador',
-      locked: me.ambassadorActive ? null : 'Unlocks when you become an Impact Ambassador',
-      data: { name: me.fullName, code: me.referralCode, link: inviteUrl(me.referralCode) },
-      caption: `I’m an Impact Ambassador in the Skill for All Challenge by Ladli Foundation. Learn Adobe skills for free and earn a free certificate. Sign up with my link (code ${me.referralCode}): ${inviteUrl(me.referralCode)}\n\n${tags}`,
-      shareUrl: inviteUrl(me.referralCode),
-    },
-    {
-      kind: 'level',
-      label: me.level?.current?.name || 'Level badge',
-      locked: me.ambassadorActive && me.level?.current
-        ? null
-        : `Unlocks at ${campaign.levels[0]?.name || 'the first level'} (${formatNumber(campaign.levels[0]?.min || 50)} verified registrations)`,
-      data: {
-        name: me.fullName,
-        level: me.level?.current?.name,
-        levelShort: levelIdx >= 0 ? String(levelIdx + 1) : '★',
-        count: me.counts?.counted,
-        link: inviteUrl(me.referralCode),
-      },
-      caption: `I’m now an ${me.level?.current?.name || 'Impact Ambassador'} in the Skill for All Challenge: ${formatNumber(me.counts?.counted || 0)} people skilled so far! Learn free with me: ${inviteUrl(me.referralCode)}\n\n${tags}`,
-      shareUrl: inviteUrl(me.referralCode),
-    },
-    {
-      kind: 'reel',
-      label: 'My reel',
-      locked: reel?.entry ? null : 'Unlocks when you submit your reel',
-      data: {
-        name: me.fullName,
-        entryId: reel?.entry?.entryId,
-        platform: reel?.entry?.platform === 'youtube' ? 'YouTube Shorts' : reel?.entry ? 'Instagram' : null,
-        reelUrl: reel?.entry?.url,
-      },
-      caption: `My reel is in the Skill for All Challenge by Ladli Foundation! Watch, like and share: ${reel?.entry?.url || ''}\n\n${tags}`,
-      shareUrl: reel?.entry?.url,
-    },
-  ];
+    caption: `I’ve crossed ${formatNumber(top)}+ verified registrations as an Impact Ambassador in the Skill for All Challenge by Ladli Foundation! ${formatNumber(top)}+ people skilled with free Adobe courses. Learn free with me: ${link}\n\n${tags}`,
+    shareUrl: link,
+  });
+  return levels;
 }
 
-function Posters({ me, reel }) {
-  const initial = me.ambassadorActive ? (me.level?.current ? 'level' : 'ambassador') : reel?.entry ? 'reel' : me.certified ? 'certificate' : 'joined';
+function LevelPosters({ me }) {
+  const posters = levelPosters(me);
+  const reached = posters.filter((p) => !p.locked);
+  const initial = reached[reached.length - 1]?.id;
   return (
     <section id="posters" className="scroll-mt-24">
-      <p className="text-[18px] font-bold text-light-text">Share your journey</p>
-      <p className="mb-3 mt-0.5 text-[14px] text-light-text-muted">Ready-made posters for LinkedIn and Instagram. New ones unlock as you go.</p>
-      <PosterStudio posters={postersFor(me, reel)} initialKind={initial} />
+      <p className="text-[18px] font-bold text-light-text">Share your level badge</p>
+      <p className="mb-3 mt-0.5 text-[14px] text-light-text-muted">
+        A ready-made badge for every level, sized for LinkedIn and Instagram. Each one unlocks when you reach that level.
+      </p>
+      <PosterStudio posters={posters} initialKind={initial} />
     </section>
   );
 }
@@ -179,7 +159,7 @@ function NotCertified({ me, onUpdated }) {
           <p className="mt-1 text-[14px] text-light-text-muted">
             {me.nextStep?.label ? <><span className="font-semibold text-light-text">Next step: {me.nextStep.label}.</span> </> : null}
             Your free Adobe certificate unlocks Best Reel (10 cash prizes, up to {inr(campaignOf(me).reelPrize)}) and Impact Ambassador (rewards
-            from {formatNumber(campaignOf(me).levels[0]?.min || 50)} verified registrations, with guaranteed cash at 2,000 and 10,000). Choose one or
+            from {formatNumber(campaignOf(me).levels[0]?.min || 50)}+ verified registrations, with cash prizes at 2,000+ and 10,000+). Choose one or
             both here, and as an ambassador your code <span className="font-bold tracking-wider text-light-text">{me.referralCode}</span> starts
             working. 20 minutes a day is enough.
           </p>
@@ -195,7 +175,6 @@ function NotCertified({ me, onUpdated }) {
         <p className="mb-3 text-[16px] font-bold text-light-text">What ambassadors can unlock</p>
         <RewardLadder campaign={campaignOf(me)} />
       </div>
-      <Posters me={me} reel={null} />
       <Preferences me={me} onUpdated={onUpdated} />
     </div>
   );
@@ -487,14 +466,13 @@ export default function Dashboard() {
                   <RewardLadder campaign={campaignOf(me)} count={me.counts.counted} />
                 </div>
 
-                <BadgesSection levels={me.campaign.levels} count={me.counts.counted} name={user?.fullName || me.firstName} />
+                <LevelPosters me={me} />
 
                 <AmbassadorBoardSection me={me} board={board} />
                 <FairPlay />
               </div>
             )}
 
-            <Posters me={me} reel={reel} />
             <Preferences me={me} onUpdated={setMe} />
             <SafetyNote />
           </div>

@@ -13,9 +13,9 @@ export const revalidate = 60;
 
 const HOW = [
   { Icon: UserPlus, title: 'Sign up as a teacher', body: 'Register on Skill for All as a Teacher, then finish one free course. Your class code unlocks with your certificate.' },
-  { Icon: QrCode, title: 'Share your class code', body: 'Put the QR poster in your class, or share your link. Students sign up free with your code.' },
+  { Icon: QrCode, title: 'Share your class code', body: 'Put the QR poster in your class, or share your link with your students or beneficiaries. They sign up free with your code.' },
   { Icon: Users, title: 'Help them finish', body: 'Your dashboard shows who signed up, who is learning and who is certified.' },
-  { Icon: Trophy, title: 'Reach milestones', body: 'Each student who earns their free certificate counts. Rewards unlock at 50, 100, 500, 1,000, 2,000 and 10,000 students.' },
+  { Icon: Trophy, title: 'Reach milestones', body: 'Each student who earns their free certificate counts. Rewards unlock at 50+, 100+, 500+, 1,000+, 2,000+ and 10,000+ students.' },
 ];
 
 export default async function TeachForImpactPage() {
@@ -24,7 +24,7 @@ export default async function TeachForImpactPage() {
     <>
       <PageHero
         tone="dark"
-        eyebrow="Track 3 · ₹10,000 guaranteed at 2,000 students"
+        eyebrow="Track 3 · ₹10,000 guaranteed at 2,000+ students"
         title="Teach for Impact"
         highlight="Impact"
         intro={`For teachers, lecturers, trainers and instructors. Bring free Adobe courses and certificates to your students (aged ${ageRange(band)}), and earn the same milestone rewards as Impact Ambassadors for the skills you build in your class.`}
@@ -54,9 +54,9 @@ export default async function TeachForImpactPage() {
       <section className="container-x mt-20">
         <SectionHeading
           eyebrow="Rewards ladder"
-          title="The same rewards as Impact Ambassadors, at 50, 100, 500, 1,000, 2,000 and 10,000 students"
-          highlight="10,000 students"
-          intro="Counted in verified registrations: students who signed up with your class code and earned their certificate. Reach 2,000 for a guaranteed ₹10,000."
+          title="The same rewards as Impact Ambassadors, at 50+, 100+, 500+, 1,000+, 2,000+ and 10,000+ students"
+          highlight="10,000+ students"
+          intro="Counted in verified registrations: students who signed up with your class code and earned their certificate. Reach 2,000+ for a guaranteed ₹10,000."
         />
         <div className="mt-10"><LevelLadder unit="verified students" /></div>
       </section>

@@ -8,7 +8,7 @@ import { useAgeBand } from '@/components/LiveStats';
 import { cn } from '@/lib/cn';
 
 const shareText = (band) =>
-  `Free Adobe courses + certificate by Ladli Foundation, plus badges, certificates, medals, trophies and a guaranteed ₹10,000 when you skill 2,000 friends! Ages ${ageRange(band)}. #SkillForAllChallenge`;
+  `Free Adobe courses + certificate by Ladli Foundation, plus badges, certificates, medals, trophies and a guaranteed ₹10,000 when you skill 2,000+ friends! Ages ${ageRange(band)}. #SkillForAllChallenge`;
 
 // Native share sheet where available, WhatsApp otherwise.
 export default function ShareButton({ className, label = 'Share this challenge', url, light = false }) {

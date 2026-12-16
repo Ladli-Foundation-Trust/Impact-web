@@ -1,6 +1,5 @@
 // Skill for All Challenge: copy and helpers for the Impact dashboard (the
-// participant dashboard of the journey PDF) and its posters. Ported from
-// LmsWeb src/lib/challenge.js: keep the two in step.
+// participant dashboard of the journey PDF) and its posters.
 //
 // Source: "Skill for All Challenge — User Journey and Messages" (Ladli
 // Foundation, 10 Dec 2026). Numbers the backend also enforces (levels, prizes,
@@ -12,15 +11,15 @@ export const INSTAGRAM_HANDLE = '@ladlifoundation_official';
 export const SAFETY_LINE =
   'Skill for All is 100% free. Ladli Foundation never asks for money, OTP or bank details.';
 
-// ── FINAL reward structure (approved 15 Dec 2026) ─────────────────────────
+// ── FINAL reward structure (confirmed 16 Dec 2026) ────────────────────────
 // The ONLY rewards for Impact Ambassador AND Teach for Impact (identical for
 // both). Mirrors adobe-lms-backend src/config/impact.js (the backend's
 // GET /impact/me → campaign.levels / campaign.specialReward win at runtime).
-// There are no rank-based / top-10 prizes in either initiative.
+// On top of the milestones: the top-10 cash prizes (SPECIAL_REWARD).
 // `min` = verified registrations: a learner who signed up with the code and
 // earned their certificate.
 //   digital  = soft copies, downloadable from My Rewards on the dashboard
-//   physical = delivered to the registered home address
+//   physical = medals, trophies, hard copies (the team contacts the person)
 //   cash     = guaranteed cash prize at this milestone
 export const LEVELS = [
   {
@@ -55,15 +54,42 @@ export const LEVELS = [
   },
 ];
 
-// 10,000 verified registrations: ₹50,000 GUARANTEED for every eligible
-// participant who gets there, and entry to a SEPARATE ₹1,00,000 competition
-// (one per initiative), won by the qualifier with the highest verified count.
-// The ₹1,00,000 is NOT guaranteed: never present it as such.
+// Top-10 cash prizes, separately for each initiative: everyone with 10,000+
+// verified registrations is ranked by verified count; prizes[0] goes to the
+// highest. NOT guaranteed by reaching 10,000: never present them as such.
 export const SPECIAL_REWARD = {
-  key: 'special', name: 'Special Cash Rewards', min: 10000, guaranteed: 50000, competition: 100000,
+  key: 'special',
+  name: 'Top 10 Cash Prize Race',
+  min: 10000,
+  prizes: [100000, 51000, 31000, 11000, 11000, 11000, 11000, 11000, 11000, 11000],
 };
 
-export const HARD_COPY_NOTE = 'Hard copies are delivered to your registered home address.';
+const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
+
+// Prizes with equal neighbouring ranks grouped:
+// [{ label: '1st', amount }, …, { label: '4th to 10th', amount, each: true }].
+export function prizeGroups(special = SPECIAL_REWARD) {
+  const groups = [];
+  (special?.prizes || SPECIAL_REWARD.prizes).forEach((amount, i) => {
+    const last = groups[groups.length - 1];
+    if (last?.amount === amount) Object.assign(last, { label: `${last.from} to ${ORDINAL[i]}`, each: true });
+    else groups.push({ amount, from: ORDINAL[i], label: ORDINAL[i], each: false });
+  });
+  return groups;
+}
+
+// "1st ₹1,00,000, …, 4th to 10th ₹11,000 each"
+export const prizeLine = (special) =>
+  prizeGroups(special).map((g) => `${g.label} ${inr(g.amount)}${g.each ? ' each' : ''}`).join(', ');
+
+// Formats of these certificates are still being confirmed (backend
+// config/impact.js CERTIFICATES); the digital badge downloads at once.
+export const CERTIFICATE_NOTE =
+  'Certificates and letters can be downloaded from your dashboard about a week after you reach the milestone.';
+
+// Shown once a level is reached. The site never asks for bank or address
+// details.
+export const CONTACT_NOTE = 'Our team will contact you about your medal, trophy, hard copies and cash prize.';
 
 // Soft copies (GET /impact/me/documents/:type returns the PDF).
 export const DOC_TYPES = {
@@ -74,9 +100,9 @@ export const DOC_TYPES = {
   'recommendation-letter': 'Letter of Recommendation (LOR)',
 };
 
-// Best Reel: a separate jury competition (revised 15 Dec 2026), ranks 1–10,
-// ₹1,00,000 in all.
-export const REEL_PRIZES = [50000, 30000, 4000, 3000, 2500, 2500, 2000, 2000, 2000, 2000];
+// Best Reel: a separate jury competition (confirmed 16 Dec 2026), ranks 1–10,
+// ₹99,000 in all.
+export const REEL_PRIZES = [30000, 20000, 14000, 5000, 5000, 5000, 5000, 5000, 5000, 5000];
 
 export const FALLBACK = {
   reelPrize: REEL_PRIZES[0],
@@ -87,22 +113,21 @@ export const FALLBACK = {
   specialReward: SPECIAL_REWARD,
 };
 
-// Rank prizes exist only for Best Reel now.
+// Best Reel's jury ranks.
 export const PRIZE_LADDER = { reel: REEL_PRIZES };
 export const prizeTotal = (track) => (PRIZE_LADDER[track] || []).reduce((a, b) => a + b, 0);
 
-// The five levels then the 10,000 special cash rewards, in ascending order.
+// The five levels then the 10,000+ top-10 cash prizes, in ascending order.
 export function milestonesOf(campaign = FALLBACK) {
   const levels = campaign.levels || LEVELS;
   const sp = campaign.specialReward || SPECIAL_REWARD;
   return [
     ...levels,
     {
-      key: sp.key, name: sp.name, min: sp.min, cash: sp.guaranteed, special: true,
+      key: sp.key, name: sp.name, min: sp.min, cash: 0, special: true,
       digital: [], physical: [],
       rewards: [
-        `Guaranteed ₹${Number(sp.guaranteed).toLocaleString('en-IN')} cash prize, for every eligible participant who reaches 10,000`,
-        `Entry to the ₹${Number(sp.competition).toLocaleString('en-IN')} cash prize competition (won by the highest verified count; not guaranteed)`,
+        ...prizeGroups(sp).map((g) => `${g.label === '1st' ? 'Highest' : `${g.label} highest`} count: ${inr(g.amount)}${g.each ? ' each' : ''}`),
       ],
     },
   ];

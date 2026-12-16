@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Award, BadgeCheck, Clock, Crown, HeartHandshake, Lock, Medal, Star, Trophy } from 'lucide-react';
-import { HARD_COPY_NOTE, LEVELS, SPECIAL_REWARD, inr, milestonesOf } from '@/lib/challenge';
+import { CERTIFICATE_NOTE, CONTACT_NOTE, LEVELS, SPECIAL_REWARD, milestonesOf, prizeLine } from '@/lib/challenge';
 import { formatNumber } from '@/lib/format';
 import { useSummary, DEFAULT_END } from '@/components/LiveStats';
 import { useNow } from '@/components/fx/hooks';
@@ -58,12 +58,12 @@ const SHORT = {
 };
 const shortOf = (t) =>
   t.special
-    ? `Guaranteed ${inr(t.cash)}, plus entry to the ${inr(t.competition || SPECIAL_REWARD.competition)} competition`
+    ? `Cash for the top 10: ${prizeLine(t)}`
     : SHORT[t.key] || (t.rewards || [t.reward]).filter(Boolean).join(', ');
 
 // "How many people will you skill?" → the milestone reached and its own
 // rewards (never summed across milestones), volunteering hours and the
-// weekly pace needed. No rank prizes: there are none for this track.
+// weekly pace needed.
 export default function ImpactCalculator() {
   const id = useId();
   const summary = useSummary();
@@ -82,9 +82,9 @@ export default function ImpactCalculator() {
     prevRef.current = n;
   }, [n]);
 
-  // The five levels, then the 10,000 special cash rewards as the final rung.
+  // The five levels, then the 10,000+ top-10 cash prizes as the final rung.
   const tiers = useMemo(
-    () => milestonesOf({ levels, specialReward: special }).map((t) => (t.special ? { ...t, competition: special.competition } : t)),
+    () => milestonesOf({ levels, specialReward: special }).map((t) => (t.special ? { ...t, prizes: special.prizes } : t)),
     [levels, special],
   );
   const scale = useMemo(() => makeScale(tiers.map((t) => t.min)), [tiers]);
@@ -181,7 +181,7 @@ export default function ImpactCalculator() {
               )}
               style={{ left: `${pct(t.min)}%` }}
             >
-              {short(t.min)}
+              {short(t.min)}+
             </span>
           ))}
         </div>
@@ -197,7 +197,7 @@ export default function ImpactCalculator() {
                 n === q ? 'border-primary bg-primary text-white shadow-primary-cta' : 'border-light-border text-light-text hover:-translate-y-0.5 hover:border-primary/40',
               )}
             >
-              {formatNumber(q)}
+              {formatNumber(q)}+
             </button>
           ))}
         </div>
@@ -231,8 +231,8 @@ export default function ImpactCalculator() {
           </p>
           <p className="text-[14px] text-light-text-muted">
             {next
-              ? `${formatNumber(next.min - n)} more to ${next.name} (${formatNumber(next.min)})`
-              : `Every milestone reached. You qualify for the ${inr(special.competition)} competition: the highest verified count wins.`}
+              ? `${formatNumber(next.min - n)} more to ${next.name} (${formatNumber(next.min)}+)`
+              : 'Every milestone reached. You are in the race for the top 10 cash prizes: the highest verified counts win.'}
           </p>
         </div>
 
@@ -240,7 +240,7 @@ export default function ImpactCalculator() {
         {reached && (
           <div key={reached.key || reached.min} className={cn('relative mt-5 animate-pop rounded-xl border p-4', reached.special || reached.cash > 0 ? 'border-amber/50 bg-amber-dim' : 'border-primary/20 bg-primary/5')}>
             <p className="text-[11px] font-bold uppercase tracking-wide text-light-text-muted">
-              At {formatNumber(reached.min)}: {reached.name}
+              At {formatNumber(reached.min)}+: {reached.name}
             </p>
             <ul className="mt-2 space-y-1">
               {reachedRewards.map((r) => (
@@ -249,8 +249,9 @@ export default function ImpactCalculator() {
                 </li>
               ))}
             </ul>
+            {!reached.special && <p className="mt-2 text-[12px] text-light-text-muted">{CERTIFICATE_NOTE}</p>}
             {!reached.special && (reached.physical ? reached.physical.length > 0 : reached.min >= 500) && (
-              <p className="mt-2 text-[12px] text-light-text-muted">{HARD_COPY_NOTE}</p>
+              <p className="mt-2 text-[12px] text-light-text-muted">{CONTACT_NOTE}</p>
             )}
           </div>
         )}
@@ -287,7 +288,7 @@ export default function ImpactCalculator() {
                 </span>
                 <span className="relative z-10 min-w-0 flex-1 text-[13px] leading-snug">
                   <span className="flex items-center gap-2">
-                    <span className={cn('font-bold', on ? 'text-light-text' : 'text-light-text-muted')}>{t.name} · {formatNumber(t.min)}</span>
+                    <span className={cn('font-bold', on ? 'text-light-text' : 'text-light-text-muted')}>{t.name} · {formatNumber(t.min)}+</span>
                     {isCurrent && <span className="tier-tag rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">You&apos;re here</span>}
                   </span>
                   <span className={cn('block', on ? 'text-light-text-muted' : 'text-light-text-muted/70')}>{shortOf(t)}</span>

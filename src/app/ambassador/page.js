@@ -16,9 +16,9 @@ export const revalidate = 60;
 const HOW = [
   { Icon: CheckCircle2, title: 'Get certified', body: 'Finish any one free course and earn your free Adobe certificate.' },
   { Icon: UserPlus, title: 'Become an ambassador', body: 'On your dashboard, choose "Become an Impact Ambassador". Your code and link start working right away. Under 18? A parent gives consent first.' },
-  { Icon: Share2, title: 'Share your link', body: 'Send your link on WhatsApp, or download your poster and QR code to share.' },
+  { Icon: Share2, title: 'Share your link', body: 'Send your link to your friends on WhatsApp, or download your poster and QR code to share.' },
   { Icon: Users, title: 'Help them finish', body: 'A person counts only when they earn their certificate. Your dashboard shows who has signed up, who is learning and who is done.' },
-  { Icon: Clock, title: 'Reach milestones', body: 'Counts update every few minutes. Rewards unlock at 50, 100, 500, 1,000, 2,000 and 10,000 people skilled.' },
+  { Icon: Clock, title: 'Reach milestones', body: 'Counts update every few minutes. Rewards unlock at 50+, 100+, 500+, 1,000+, 2,000+ and 10,000+ people skilled.' },
 ];
 
 export default async function AmbassadorPage() {
@@ -27,7 +27,7 @@ export default async function AmbassadorPage() {
     <>
       <PageHero
         tone="dark"
-        eyebrow="Track 1 · ₹10,000 guaranteed at 2,000 people skilled"
+        eyebrow="Track 1 · ₹10,000 guaranteed at 2,000+ people skilled"
         title="Become an Impact Ambassador"
         highlight="Impact Ambassador"
         intro={`For certified young people aged ${ageRange(band)} who go on to skill others with their personal referral code. Earn badges, certificates, a medal, a trophy and guaranteed cash as you reach each milestone.`}
@@ -59,8 +59,8 @@ export default async function AmbassadorPage() {
       <section className="container-x mt-20">
         <SectionHeading
           eyebrow="Rewards ladder"
-          title="Rewards unlock at 50, 100, 500, 1,000, 2,000 and 10,000 people skilled"
-          highlight="10,000"
+          title="Rewards unlock at 50+, 100+, 500+, 1,000+, 2,000+ and 10,000+ people skilled"
+          highlight="10,000+"
           intro="Counted in verified registrations: people who signed up with your code and earned their certificate. Each verified person skilled also adds 1 hour to your Volunteering Certificate."
         />
         <div className="mt-10"><LevelLadder /></div>

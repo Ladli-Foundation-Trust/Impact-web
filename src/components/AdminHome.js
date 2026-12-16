@@ -14,7 +14,7 @@ const TOOLS = [
   { href: '/admin/teachers', Icon: GraduationCap, title: 'Teachers (Teach for Impact)', body: 'All teachers, counts, rank, ID proofs; suspend for fraud.' },
   { href: '/admin/verification', Icon: PhoneCall, title: 'Verification calls', body: 'Ambassadors: 10% of the 50 highest. Teachers: 5% of the 10 highest. Check milestone cash qualifiers too.' },
   { href: '/admin/flags', Icon: ShieldAlert, title: 'Fair-play flags', body: 'Many signups from one network, courses finished too fast.' },
-  { href: '/admin/winners', Icon: Trophy, title: 'Winners', body: 'Milestone cash qualifiers (₹10,000 at 2,000, ₹50,000 at 10,000, the ₹1,00,000 competition), Best Reel winners, payouts.' },
+  { href: '/admin/winners', Icon: Trophy, title: 'Winners', body: 'Milestone cash qualifiers (₹10,000 at 2,000+), the top 10 cash prizes (10,000+), Best Reel winners, payouts.' },
   { href: '/admin/settings', Icon: Settings, title: 'Settings', body: 'Dates, age band, leaderboard sizes, publish results. Reward structure (read-only).' },
 ];
 
@@ -88,7 +88,7 @@ export default function AdminHome() {
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="Referral or class code, e.g. AB12C or TFI-7K3P9Q"
+              placeholder="Referral or class code, e.g. AB12C"
               aria-label="Referral code"
               className="flex-1 rounded-[10px] border border-light-border px-3 py-2 text-[14px] uppercase tracking-wider outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />

@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {
-  Award, CheckCircle2, Clapperboard, ExternalLink, Image as ImageIcon, Linkedin, Loader2, Lock, Send, ShieldCheck, Users,
+  Award, CheckCircle2, Clapperboard, ExternalLink, Linkedin, Loader2, Lock, Send, ShieldCheck, Users,
 } from 'lucide-react';
 import { choosePath, savePreferences } from '@/api/impact';
 import { PATHS } from '@/config/content';
@@ -62,7 +62,6 @@ export function CertificateCard({ me }) {
             View certificate <ExternalLink size={15} />
           </a>
         )}
-        <a href="#posters" className="btn-secondary"><ImageIcon size={17} /> Posters to share</a>
       </div>
     </div>
   );
@@ -148,8 +147,8 @@ export function ChoosePath({ me, onChosen, closed, locked }) {
   const consentOk = me.consent?.ok !== false;
   // Best Reel: rank prizes. Impact Ambassador: milestone rewards only.
   const prizes = {
-    reel: `Win up to ${inr(me.campaign?.reelPrize, '₹50,000')}`,
-    ambassador: `Rewards from ${(me.campaign?.levels?.[0]?.min || 50).toLocaleString('en-IN')} registrations · guaranteed cash at 2,000 and 10,000`,
+    reel: `Win up to ${inr(me.campaign?.reelPrize, '₹30,000')}`,
+    ambassador: `Rewards from ${(me.campaign?.levels?.[0]?.min || 50).toLocaleString('en-IN')}+ registrations · cash prizes at 2,000+ and 10,000+`,
   };
   const chosen = me.paths || {};
   const none = !chosen.reel && !chosen.ambassador;

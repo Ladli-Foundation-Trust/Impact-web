@@ -57,8 +57,7 @@ export default async function RulesPage() {
             ))}
             <p className="text-[14px] text-light-text-muted">
               Soft copies of badges, certificates and Letters of Recommendation are issued digitally after final
-              verification. From 500 verified registrations, medals, trophies and hard copies are delivered to your registered
-              home address.
+              verification. From 500+ verified registrations, our team will contact you about medals, trophies and hard copies.
             </p>
           </div>
 
