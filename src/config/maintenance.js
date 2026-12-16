@@ -12,7 +12,7 @@
 // src/middleware.js reads this file.
 
 export const MAINTENANCE = {
-  enabled: true,
+  enabled: false,
   title: 'We’ll be back soon',
   message:
     'The Skill for All Challenge site is down for scheduled maintenance. Please check back in a little while.',
