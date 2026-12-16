@@ -5,6 +5,10 @@ const data = (r) => r.data?.data;
 // Public
 export const fetchSummary = () => apiClient.get('/impact/summary').then(data);
 export const fetchLeaderboard = () => apiClient.get('/impact/leaderboard').then(data);
+// "Find my standing": q is an email or referral code.
+// → { found: false } | { found, name, track, peopleSkilled, rank, totalRanked, level, rankUpdatedAt }
+export const lookupStanding = (q) =>
+  apiClient.get('/impact/leaderboard/lookup', { params: { q } }).then(data);
 export const fetchTeacherLeaderboard = () => apiClient.get('/impact/teachers/leaderboard').then(data);
 export const fetchInvite = (code) => apiClient.get(`/impact/invite/${encodeURIComponent(code)}`).then(data);
 

@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 import { AGE_BAND } from '@/config/content';
 
 // Closing instant: 28 Feb 2027, 11:59:59 pm IST (overridden by the backend).
-export const DEFAULT_END = '2027-02-28T23:59:59+05:30';
+export const DEFAULT_END = '2027-03-26T23:59:59+05:30';
 
 let cache = { at: 0, promise: null };
 const loadSummary = () => {

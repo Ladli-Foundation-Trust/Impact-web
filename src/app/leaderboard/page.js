@@ -3,6 +3,7 @@ import LeaderboardTabs from '@/components/LeaderboardTabs';
 import PageHero from '@/components/home/PageHero';
 import ActivityTicker from '@/components/home/ActivityTicker';
 import ShareButton from '@/components/fx/ShareButton';
+import MyStanding from '@/components/MyStanding';
 
 export const metadata = { title: 'Leaderboard' };
 
@@ -19,6 +20,7 @@ export default function LeaderboardPage() {
       </PageHero>
       <section className="container-x py-10">
         <ActivityTicker />
+        <div className="mt-8"><MyStanding /></div>
         <div className="mt-8">
           <Suspense fallback={null}><LeaderboardTabs /></Suspense>
         </div>
