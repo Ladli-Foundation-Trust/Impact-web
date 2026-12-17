@@ -30,7 +30,7 @@ export default function Hero() {
     <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#813287] via-[#6A2A72] to-[#501C58] text-white">
       <div className="pointer-events-none absolute -right-40 -top-40 -z-10 h-[600px] w-[600px] rounded-full bg-accent/10 blur-3xl" aria-hidden="true" />
 
-      <div className="hl-play container-x grid gap-12 pb-28 pt-14 md:pt-20 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+      <div className="hl-play container-x grid gap-8 pb-20 pt-8 md:pt-12 lg:gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
         <div>
           <p className="line-up inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-[12px] font-bold uppercase tracking-[1.2px] text-white/90 ring-1 ring-white/20">
             <span className="relative flex h-2 w-2">

@@ -38,7 +38,7 @@ function parseReward(text, level) {
   const s = String(text);
   const m = s.match(/\s*\((soft copy(?:\s*\+\s*hard copy)?)\)\s*$/i);
   if (m) return { label: s.slice(0, m.index), copy: /hard/i.test(m[1]) ? 'hard' : 'soft' };
-  return { label: s, copy: (level.physical || []).includes(s) ? 'home' : null };
+  return { label: s, copy: (level.physical || []).includes(s)};
 }
 
 const rewardsOf = (level) => {
@@ -49,14 +49,13 @@ const rewardsOf = (level) => {
 const COPY_TAG = {
   soft: { text: 'Soft copy', className: 'bg-primary/10 text-primary' },
   hard: { text: 'Soft + hard copy', className: 'bg-amber-dim text-light-text' },
-  home: { text: 'Delivered', className: 'bg-amber-dim text-light-text' },
 };
 
 function CopyTag({ copy }) {
   const tag = COPY_TAG[copy];
   if (!tag) return null;
   return (
-    <span className={cn('ml-1 inline-block whitespace-nowrap rounded-full px-1.5 py-px align-middle text-[10px] font-bold uppercase tracking-wide', tag.className)}>
+    <span className={cn('inline-block whitespace-nowrap rounded-full px-1.5 py-px align-middle text-[10px] font-bold uppercase tracking-wide', tag.className)}>
       {tag.text}
     </span>
   );
@@ -79,7 +78,7 @@ function RewardList({ level, on }) {
         {items.map(({ label, copy }) => (
           <li key={label} className="flex gap-1.5 text-[13px] leading-snug text-light-text-muted">
             <CheckCircle2 size={14} className={cn('mt-0.5 shrink-0', on ? 'text-primary' : 'text-light-text-muted')} />
-            <span>{label}<CopyTag copy={copy} /></span>
+            <span>{label} <CopyTag copy={copy} /></span>
           </li>
         ))}
       </ul>
@@ -146,8 +145,10 @@ function SpecialRewardCard({ special, count, preview, unit }) {
 // reached levels unlock and the next one shows how close you are.
 // `levels` may come from the backend (campaign.levels) or milestonesOf();
 // a `special` entry in it is moved to the 10,000 card. `special`: the
-// backend's campaign.specialReward, or false to hide the card.
-export function LevelLadder({ levels: allLevels = LEVELS, count = null, special, unit = 'people skilled' }) {
+// backend's campaign.specialReward, or false to hide the card. `header`: a
+// SectionHeading; on desktop it fills the empty corner above steps 1 and 2
+// (its own grid row, so it can never overlap them), on mobile it sits on top.
+export function LevelLadder({ levels: allLevels = LEVELS, count = null, special, unit = 'people skilled', header }) {
   const [ref, inView] = useInView({ threshold: 0.2 });
   const preview = count == null;
   const levels = allLevels.filter((l) => !l.special);
@@ -172,13 +173,16 @@ export function LevelLadder({ levels: allLevels = LEVELS, count = null, special,
 
   return (
     <div ref={ref} className="flex flex-col gap-6">
+    {header && <div className="lg:hidden">{header}</div>}
     <div className="relative order-2 lg:order-1">
       {/* Mobile rail, filling from the bottom */}
       <div className="absolute bottom-8 left-[22px] top-8 w-[3px] -translate-x-1/2 overflow-hidden rounded-full bg-light-border lg:hidden" aria-hidden="true">
         <div className="absolute inset-x-0 bottom-0 rounded-full bg-primary transition-[height] duration-[1800ms] ease-out" style={{ height: inView ? `${railPct}%` : 0 }} />
       </div>
 
-      <ol className="relative flex flex-col-reverse gap-4 lg:grid lg:grid-cols-5 lg:items-end lg:gap-3">
+      <div className="lg:grid lg:grid-cols-5 lg:grid-rows-[1fr_auto] lg:items-end lg:gap-x-3">
+      {header && <div className="hidden self-start pb-6 pr-6 lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:block">{header}</div>}
+      <ol className="relative flex flex-col-reverse gap-4 lg:contents">
         {levels.map((level, i) => {
           const s = state[i];
           const on = inView && s.reached;
@@ -187,12 +191,12 @@ export function LevelLadder({ levels: allLevels = LEVELS, count = null, special,
           return (
             <li
               key={level.key || level.name}
-              className="relative flex gap-4 lg:flex-col lg:gap-3"
+              className={cn('relative flex gap-4 lg:flex-col lg:gap-0', i < 2 ? 'lg:row-start-2' : 'lg:row-span-2 lg:row-start-1')}
               style={{ '--tier-delay': `${delay}ms` }}
             >
               <span
                 className={cn(
-                  'relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-4 ring-white transition-colors duration-500 lg:mx-auto',
+                  'relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-4 ring-white transition-colors duration-500 lg:-mb-5 lg:ml-4',
                   on ? cn(fx.anim, fx.gold ? 'bg-amber text-white' : 'bg-primary text-white') : 'bg-light-surface text-light-text-muted',
                   on && s.isCurrent && 'tier-current',
                 )}
@@ -202,7 +206,7 @@ export function LevelLadder({ levels: allLevels = LEVELS, count = null, special,
 
               <div
                 className={cn(
-                  'tier card card-hover relative flex-1 p-4 lg:min-h-[260px]',
+                  'tier card card-hover relative flex-1 p-4 shadow-card lg:rounded-b-none lg:border-b-0 lg:pt-8 lg:hover:translate-y-0',
                   on && 'is-on',
                   fx.gold && 'tier-gold',
                   on && (fx.gold ? 'border-amber/50' : 'border-primary/30'),
@@ -230,8 +234,8 @@ export function LevelLadder({ levels: allLevels = LEVELS, count = null, special,
                 </div>
               </div>
 
-              {/* Desktop step: taller for each level, fills from the bottom */}
-              <div className="relative hidden overflow-hidden rounded-t-xl bg-primary/5 lg:block" style={{ height: 24 + i * 26 }} aria-hidden="true">
+              {/* Desktop step the card stands on: taller for each level, fills from the bottom */}
+              <div className="relative hidden overflow-hidden bg-primary/5 lg:block" style={{ height: 14 + i * 18 }} aria-hidden="true">
                 <div
                   className={cn('ladder-pillar absolute inset-0 origin-bottom', fx.gold ? 'bg-amber' : 'bg-primary')}
                   style={{ transform: `scaleY(${inView ? s.frac : 0})` }}
@@ -241,6 +245,7 @@ export function LevelLadder({ levels: allLevels = LEVELS, count = null, special,
           );
         })}
       </ol>
+      </div>
       {/* Floor the steps stand on */}
       <div className="hidden h-[3px] rounded-full bg-light-border lg:block" aria-hidden="true" />
     </div>

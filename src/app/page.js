@@ -37,30 +37,54 @@ export default async function HomePage() {
     <>
       <Hero />
 
+      {/* Cash rewards podium: overlaps the hero so it shows with little scrolling */}
+      <section className="container-x relative z-10 -mt-12">
+        <PrizePodiumBanner />
+      </section>
+
       {/* Live counters + activity */}
-      <section className="container-x relative z-10 -mt-12 space-y-3">
+      <section className="container-x mt-8 space-y-3">
         <HomeCounters />
         <ActivityTicker />
       </section>
 
-      {/* Cash rewards podium */}
-      <section className="container-x mt-12">
-        <PrizePodiumBanner />
-      </section>
-
       <div className="mt-12"><HookMarquee /></div>
+
 
       {/* Steps */}
       <section className="container-x mt-20" id="how">
         <SectionHeading
           eyebrow="How it works"
-          title="Five steps to your free certificate"
-          highlight="free certificate"
-          intro="No design or computer experience needed. Learn on your phone, at your own pace. Your certificate unlocks both competitions."
+          title="Get your free certificate in 4 easy steps"
+          highlight="4 easy steps"
+          intro="Register for free, complete a course and earn your certificate. It's that simple!"
         />
-        <ol className="relative mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {STEPS.map((s, i) => (
-            <Reveal as="li" key={s.title} delay={i * 90} className="card card-hover relative p-5">
+
+        <ol className="relative mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              title: "Register & Enrol",
+              body: "Create your free account and choose a course."
+            },
+            {
+              title: "Start Learning",
+              body: "Watch videos and complete the lessons."
+            },
+            {
+              title: "Take the Quiz",
+              body: "Test your knowledge with a quick quiz."
+            },
+            {
+              title: "Get Certified",
+              body: "Download your certificate and join the competitions!"
+            }
+          ].map((s, i) => (
+            <Reveal
+              as="li"
+              key={s.title}
+              delay={i * 90}
+              className="card card-hover relative p-5"
+            >
               <span className="absolute -top-4 left-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-[15px] font-extrabold text-white shadow-primary-cta">
                 {i + 1}
               </span>
@@ -69,11 +93,17 @@ export default async function HomePage() {
             </Reveal>
           ))}
         </ol>
+
         <Reveal className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href={registerUrl()} className="btn-primary">Start step 1: register free <ArrowRight size={18} /></a>
-          <a href={coursesUrl} className="btn-secondary">See the 6 courses</a>
+          <a href={registerUrl()} className="btn-primary">
+            Register Free <ArrowRight size={18} />
+          </a>
+          <a href={coursesUrl} className="btn-secondary">
+            Explore 6 Free Courses
+          </a>
         </Reveal>
       </section>
+
 
       {/* Three paths */}
       <section className="container-x mt-24">
@@ -123,14 +153,17 @@ export default async function HomePage() {
       </section>
 
       {/* Ladder */}
-      <section className="container-x mt-24">
-        <SectionHeading
-          eyebrow="The Impact ladder"
-          title="Skill 50+. Skill 500+. Skill 2,000+. Reach 10,000+."
-          highlight="Skill 2,000+."
-          intro="Impact Ambassador and Teach for Impact share the same rewards, by verified registrations: people who signed up with your code and earned their certificate. Skill 2,000+ for a guaranteed ₹10,000, and 10,000+ to race for the top 10 cash prizes."
+      <section className="container-x mt-14">
+        <LevelLadder
+          header={(
+            <SectionHeading
+              eyebrow="Reward ladder"
+              title="Every step up brings a reward"
+              highlight="reward"
+              intro="Skill more people to climb from Junior Change Maker to Impact Hero."
+            />
+          )}
         />
-        <div className="mt-10"><LevelLadder /></div>
       </section>
 
       {/* Leaderboards */}
@@ -221,11 +254,16 @@ export default async function HomePage() {
             <div className="aurora-blob -bottom-24 -right-10 h-72 w-72 animate-blob bg-primary-dark" style={{ animationDelay: '-8s' }} />
             <div className="dot-grid absolute inset-0 opacity-40" />
           </div>
+
           <h2 className="text-[28px] font-extrabold leading-[1.25] tracking-[-0.8px] sm:text-[38px]">
-            Ek <span className="text-[#FFD23F]">certificate.</span> Phir{' '}
-            <Swoosh color="#FFD23F" className="text-[#FFD23F]">100 logon</Swoosh> ko sikhao.
+            Ek course karo. <Swoosh color="#FFD23F" className="text-[#FFD23F]">100 logon</Swoosh> ko sikhao.
+            Impact badhao!
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-[15px] text-white/85">Badge, certificates, medal, trophy: har milestone pe. Start with a free course today.</p>
+          <p className="mx-auto mt-3 max-w-xl text-[18px] text-white/85">
+            Khud seekho, doston ko sikhao aur har milestone par paao badges,
+            certificates aur exciting rewards!
+          </p>
+
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
             <a href={registerUrl()} className="btn-light">Register free <ArrowRight size={18} /></a>
             <Link href="/dashboard" className="btn-ghost-light">Open my Impact dashboard</Link>
