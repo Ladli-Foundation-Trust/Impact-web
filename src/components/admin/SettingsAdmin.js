@@ -48,7 +48,7 @@ function RewardStructure({ campaign }) {
       <p className="text-[15px] font-bold text-light-text">Reward structure (fixed)</p>
       <p className="mt-1 text-[13px] text-light-text-muted">
         Impact Ambassador and Teach for Impact, by verified registrations. Not editable here. The team contacts people
-        about medals, trophies, hard copies and cash.
+        about trophies, hard copies and cash.
       </p>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[560px] text-left text-[13px]">

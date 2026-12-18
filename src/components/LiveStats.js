@@ -7,8 +7,8 @@ import { useNow } from '@/components/fx/hooks';
 import { cn } from '@/lib/cn';
 import { AGE_BAND } from '@/config/content';
 
-// Closing instant: 28 Feb 2027, 11:59:59 pm IST (overridden by the backend).
-export const DEFAULT_END = '2027-03-26T23:59:59+05:30';
+// Closing instant: 31 Mar 2027, 11:59:59 pm IST (overridden by the backend).
+export const DEFAULT_END = '2027-03-31T23:59:59+05:30';
 
 let cache = { at: 0, promise: null };
 const loadSummary = () => {

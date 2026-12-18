@@ -1,17 +1,14 @@
-
-
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, BookOpen, ChevronDown, Film, GraduationCap, Users } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, ChevronDown, ClipboardCheck, Film, GraduationCap, PlayCircle, UserPlus, Users } from 'lucide-react';
 import adobeLogo from '@/assets/adobeLogo.png';
-import { COURSES, STEPS, TRACKS, faqFor } from '@/config/content';
+import { COURSES, TRACKS, faqFor } from '@/config/content';
 import { coursesUrl, registerUrl } from '@/config/site';
 import { getAgeBand } from '@/lib/campaign';
 import { inr, prizeTotal } from '@/lib/challenge';
 import { LevelLadder, PrizeCards, SafetyNote, SectionHeading, TrustStrip } from '@/components/Blocks';
 import { HomeCounters, HomeLeaderboards } from '@/components/HomeLive';
 import Hero from '@/components/home/Hero';
-import HookMarquee from '@/components/home/HookMarquee';
 import ActivityTicker from '@/components/home/ActivityTicker';
 import ImpactCalculator from '@/components/home/ImpactCalculator';
 import Timeline from '@/components/home/Timeline';
@@ -31,6 +28,13 @@ const TRACK_TONES = {
   teacher: 'bg-amber text-white',
 };
 
+const HOW_STEPS = [
+  { Icon: UserPlus, title: 'Register & Enrol', body: 'Create your free account and choose a course.' },
+  { Icon: PlayCircle, title: 'Start Learning', body: 'Watch videos and complete the lessons.' },
+  { Icon: ClipboardCheck, title: 'Take the Quiz', body: 'Test your knowledge with a quick quiz.' },
+  { Icon: Award, title: 'Get Certificate', body: 'Download your certificate and join the competitions!' },
+];
+
 export default async function HomePage() {
   const FAQ = faqFor(await getAgeBand());
   return (
@@ -43,91 +47,75 @@ export default async function HomePage() {
       </section>
 
       {/* Live counters + activity */}
-      <section className="container-x mt-8 space-y-3">
+      <section className="container-x mt-5 space-y-3">
         <HomeCounters />
         <ActivityTicker />
       </section>
 
-      <div className="mt-12"><HookMarquee /></div>
+      {/* Steps: each card lights up in turn (CSS only, .step-card) */}
+      <section className="container-x mt-12 lg:mt-14" id="how">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <SectionHeading
+            eyebrow="How it works"
+            title="Get your free certificate in 4 easy steps"
+            highlight="4 easy steps"
+            intro="Register for free, complete a course and earn your certificate. It's that simple!"
+          />
+          <Reveal className="flex shrink-0 flex-col gap-3 sm:flex-row">
+            <a href={registerUrl()} className="btn-primary">
+              Register Free <ArrowRight size={18} />
+            </a>
+            <a href={coursesUrl} className="btn-secondary">
+              Explore 6 Free Courses
+            </a>
+          </Reveal>
+        </div>
 
-
-      {/* Steps */}
-      <section className="container-x mt-20" id="how">
-        <SectionHeading
-          eyebrow="How it works"
-          title="Get your free certificate in 4 easy steps"
-          highlight="4 easy steps"
-          intro="Register for free, complete a course and earn your certificate. It's that simple!"
-        />
-
-        <ol className="relative mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              title: "Register & Enrol",
-              body: "Create your free account and choose a course."
-            },
-            {
-              title: "Start Learning",
-              body: "Watch videos and complete the lessons."
-            },
-            {
-              title: "Take the Quiz",
-              body: "Test your knowledge with a quick quiz."
-            },
-            {
-              title: "Get Certified",
-              body: "Download your certificate and join the competitions!"
-            }
-          ].map((s, i) => (
-            <Reveal
-              as="li"
-              key={s.title}
-              delay={i * 90}
-              className="card card-hover relative p-5"
-            >
-              <span className="absolute -top-4 left-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-[15px] font-extrabold text-white shadow-primary-cta">
-                {i + 1}
-              </span>
-              <p className="mt-4 text-[15px] font-bold text-light-text">{s.title}</p>
-              <p className="mt-1 text-[13px] leading-snug text-light-text-muted">{s.body}</p>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {HOW_STEPS.map(({ Icon, title, body }, i) => (
+            <Reveal as="li" key={title} delay={i * 90}>
+              <div className="step-card card card-hover relative h-full overflow-hidden p-5" style={{ '--step': i }}>
+                <div className="flex items-center justify-between">
+                  <span className="step-icon inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white">
+                    <Icon size={21} />
+                  </span>
+                  <span className="text-[34px] font-extrabold leading-none text-primary/20" aria-hidden="true">{i + 1}</span>
+                </div>
+                <p className="mt-4 text-[17px] font-bold text-light-text">{title}</p>
+                <p className="mt-1 text-[14px] leading-snug text-light-text-muted">{body}</p>
+                <span className="step-bar" aria-hidden="true" />
+              </div>
             </Reveal>
           ))}
         </ol>
-
-        <Reveal className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href={registerUrl()} className="btn-primary">
-            Register Free <ArrowRight size={18} />
-          </a>
-          <a href={coursesUrl} className="btn-secondary">
-            Explore 6 Free Courses
-          </a>
-        </Reveal>
       </section>
 
-
       {/* Three paths */}
-      <section className="container-x mt-24">
+      <section className="container-x mt-12 lg:mt-14">
         <SectionHeading
           eyebrow="Then choose your path"
           title="Three paths, real rewards"
           highlight="real rewards"
           highlightTone="pink"
           intro="Learners: once you are certified, pick Make my reel, Become an Impact Ambassador, or both. Teachers: sign up as a teacher and skill your students with your class code."
+          wide
         />
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="mt-6 grid gap-5 md:grid-cols-3">
           {TRACKS.map((t, i) => {
             const Icon = TRACK_ICONS[t.key];
             return (
               <Reveal key={t.key} delay={i * 120} variant="scale">
                 <Tilt className="h-full rounded-xl">
-                  <Link href={t.href} className="card group flex h-full flex-col p-6 transition hover:border-primary/40 hover:shadow-glow">
-                    <span className={`inline-flex h-12 w-12 items-center justify-center rounded-xl ${TRACK_TONES[t.key]}`}>
-                      <Icon size={24} />
+                  <Link href={t.href} className="card path-card group flex h-full flex-col p-5 transition hover:border-primary/40 hover:shadow-glow">
+                    <span className="flex items-center gap-3">
+                      <span className={`path-icon inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${TRACK_TONES[t.key]}`}>
+                        <Icon size={24} />
+                      </span>
+                      <span className="text-[21px] font-bold leading-tight text-light-text">{t.title}</span>
                     </span>
-                    <p className="mt-5 text-[21px] font-bold text-light-text">{t.title}</p>
-                    <p className="mt-1 text-[14px] font-bold text-accent-dark">{t.prize}</p>
-                    <p className="mt-3 flex-1 text-[14px] leading-relaxed text-light-text-muted">{t.blurb}</p>
-                    <span className="mt-5 inline-flex items-center gap-1 text-[14px] font-semibold text-primary">
+                    <p className="mt-3 text-[14px] font-bold text-accent-dark">{t.prize}</p>
+                    <p className="mt-2 flex-1 text-[14px] leading-relaxed text-light-text-muted">{t.blurb}</p>
+                    <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-semibold text-primary">
                       {t.cta} <ArrowRight size={16} className="transition group-hover:translate-x-1" />
                     </span>
                   </Link>
@@ -139,7 +127,7 @@ export default async function HomePage() {
       </section>
 
       {/* Calculator */}
-      <section className="mt-24 bg-light-surface py-20" id="calculator">
+      <section className="mt-12 bg-light-surface py-10 lg:mt-14 lg:py-12" id="calculator">
         <div className="container-x">
           <SectionHeading
             eyebrow="Impact calculator"
@@ -148,39 +136,41 @@ export default async function HomePage() {
             intro="Every person you skill adds 1 point and 1 volunteering hour. See which milestone you reach and what it brings."
             center
           />
-          <Reveal className="mt-10"><ImpactCalculator /></Reveal>
+          <Reveal className="mt-6"><ImpactCalculator /></Reveal>
         </div>
+        
       </section>
 
       {/* Ladder */}
-      <section className="container-x mt-14">
+      <section className="container-x mt-12">
         <LevelLadder
           header={(
             <SectionHeading
               eyebrow="Reward ladder"
               title="Every step up brings a reward"
               highlight="reward"
-              intro="Skill more people to climb from Junior Change Maker to Impact Hero."
+              intro="Skill more people to climb from Change Maker to Impact Hero."
             />
           )}
         />
       </section>
 
       {/* Leaderboards */}
-      <section className="container-x mt-24" id="leaderboard">
+      <section className="container-x mt-12 lg:mt-14" id="leaderboard">
         <SectionHeading
           eyebrow="Live leaderboard"
           title="Who is skilling the most people?"
           highlight="the most people"
           highlightTone="pink"
           intro="Counts update every few minutes. Rewards unlock at each milestone you reach."
+          wide
         />
-        <div className="mt-10"><HomeLeaderboards /></div>
+        <div className="mt-6"><HomeLeaderboards /></div>
       </section>
 
       {/* Courses */}
-      <section className="container-x mt-24">
-        <Reveal className="card grid gap-8 overflow-hidden p-6 md:grid-cols-[1fr_1.3fr] md:p-10">
+      <section className="container-x mt-12 lg:mt-14">
+        <Reveal className="card grid items-center gap-6 overflow-hidden p-5 md:grid-cols-[1fr_1.5fr] md:p-7">
           <div>
             <Image src={adobeLogo} alt="Adobe" style={{ height: 34, width: 'auto' }} />
             <h2 className="h-section mt-4">
@@ -204,26 +194,27 @@ export default async function HomePage() {
       </section>
 
       {/* Prizes */}
-      <section className="container-x mt-24" id="prizes">
+      <section className="container-x mt-12 lg:mt-14" id="prizes">
         <SectionHeading
           eyebrow="Best Reel prizes"
           title={`${inr(prizeTotal('reel'))} for the top 10 reels`}
           highlight={inr(prizeTotal('reel'))}
           intro="Best Reel is a separate jury competition. You can enter it and be an Impact Ambassador too."
+          wide
         />
-        <div className="mt-10"><PrizeCards /></div>
+        <div className="mt-6"><PrizeCards track="Best Reel" /></div>
       </section>
 
       {/* Timeline */}
-      <section className="container-x mt-24">
-        <SectionHeading eyebrow="Key dates" title="15 Dec 2026 to 28 Feb 2027" />
-        <div className="mt-10"><Timeline /></div>
+      <section className="container-x mt-12 lg:mt-14">
+        <SectionHeading eyebrow="Key dates" title="15 Dec 2026 to 31 Mar 2027" />
+        <div className="mt-6"><Timeline /></div>
       </section>
 
       {/* FAQ teaser */}
-      <section className="container-x mt-24">
+      <section className="container-x mt-12 lg:mt-14">
         <SectionHeading eyebrow="Quick answers" title="Before you start" />
-        <div className="mt-8 grid gap-3 md:grid-cols-2">
+        <div className="mt-5 grid gap-3 md:grid-cols-2">
           {FAQ.slice(0, 4).map((f, i) => (
             <Reveal key={f.q} delay={i * 70}>
               <details className="card group h-full p-5 transition open:shadow-lift">
@@ -241,14 +232,14 @@ export default async function HomePage() {
         </Reveal>
       </section>
 
-      <section className="container-x mt-24 space-y-4">
+      <section className="container-x mt-12 space-y-3 lg:mt-14">
         <TrustStrip />
         <SafetyNote />
       </section>
 
       {/* Final CTA */}
-      <section className="container-x mt-16">
-        <Reveal variant="scale" className="relative isolate overflow-hidden rounded-2xl bg-primary px-6 py-12 text-center text-white md:px-12">
+      <section className="container-x mt-6">
+        <Reveal variant="scale" className="relative isolate overflow-hidden rounded-2xl bg-primary px-6 py-9 text-center text-white md:px-12">
           <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
             <div className="aurora-blob -left-20 -top-20 h-64 w-64 animate-blob bg-accent" />
             <div className="aurora-blob -bottom-24 -right-10 h-72 w-72 animate-blob bg-primary-dark" style={{ animationDelay: '-8s' }} />

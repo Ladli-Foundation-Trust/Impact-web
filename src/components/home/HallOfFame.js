@@ -140,7 +140,7 @@ export default function HallOfFame() {
           </div>
           <CalendarClock size={30} className="mx-auto text-amber" />
           <p className="mt-3 text-[26px] font-extrabold sm:text-[32px]">Winners announced after verification</p>
-          <p className="mt-2 text-[15px] text-white/85">Counts close on 28 Feb 2027, and every top entry is verified before results.</p>
+          <p className="mt-2 text-[15px] text-white/85">Counts close on 31 Mar 2027, and every top entry is verified before results.</p>
         </Reveal>
       )}
       <ImpactWall wall={board.data?.wall || []} loading={board.loading} />

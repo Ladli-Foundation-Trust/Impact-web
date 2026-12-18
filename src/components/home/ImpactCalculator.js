@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Award, BadgeCheck, Clock, Crown, HeartHandshake, Lock, Medal, Star, Trophy } from 'lucide-react';
+import { Award, BadgeCheck, Clock, Crown, HeartHandshake, Lock, ScrollText, Star, Trophy } from 'lucide-react';
 import { CERTIFICATE_NOTE, CONTACT_NOTE, LEVELS, SPECIAL_REWARD, milestonesOf, prizeLine } from '@/lib/challenge';
 import { formatNumber } from '@/lib/format';
 import { useSummary, DEFAULT_END } from '@/components/LiveStats';
@@ -41,7 +41,7 @@ function makeScale(mins) {
 const TIER_FX = [
   { Icon: Star, anim: 'unlock-pop' },
   { Icon: BadgeCheck, anim: 'unlock-flip' },
-  { Icon: Medal, anim: 'unlock-drop' },
+  { Icon: ScrollText, anim: 'unlock-drop' },
   { Icon: Award, anim: 'unlock-spin' },
   { Icon: Trophy, anim: 'unlock-burst', gold: true },
   { Icon: Crown, anim: 'unlock-crown', gold: true },
@@ -52,9 +52,9 @@ const TIER_FX = [
 const SHORT = {
   junior: 'Digital badge, Appreciation Certificate (soft copy)',
   volunteer: 'Digital badge, Volunteering and Impact Certificates (soft copy)',
-  leader: 'Medal, plus 3 documents in soft + hard copy',
-  champion: 'Trophy, medal, plus 3 documents in soft + hard copy',
-  hero: 'Guaranteed ₹10,000, trophy, medal, plus 3 documents in soft + hard copy',
+  leader: '3 documents in soft + hard copy',
+  champion: 'Trophy, plus 3 documents in soft + hard copy',
+  hero: 'Guaranteed ₹10,000, trophy, plus 3 documents in soft + hard copy',
 };
 const shortOf = (t) =>
   t.special
@@ -113,14 +113,14 @@ export default function ImpactCalculator() {
   const fresh = tiers.filter((t) => t.min > prev && t.min <= n).map((t) => t.min);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+    <div className="grid gap-5 lg:grid-cols-2">
       {/* ── Left: the slider ───────────────────────────────────────── */}
-      <div className="card p-6 shadow-lift sm:p-8">
+      <div className="card flex flex-col p-5 shadow-lift sm:p-6">
         <label htmlFor={`${id}-r`} className="text-[15px] font-semibold text-light-text">
-          How many people will you skill by 28 Feb?
+          How many people will you skill by 31 Mar?
         </label>
-        <div className="relative mt-4 flex items-end gap-2">
-          <p className="text-[64px] font-extrabold leading-none tracking-[-2px] text-primary tabular-nums" aria-live="polite">{formatNumber(n)}</p>
+        <div className="relative mt-2 flex items-end gap-2">
+          <p className="text-[56px] font-extrabold leading-none tracking-[-2px] text-primary tabular-nums" aria-live="polite">{formatNumber(n)}</p>
           <span className="pb-2 text-[16px] font-semibold text-light-text-muted">people</span>
           {current && (
             <span key={current.name} className="levelup-toast absolute -top-2 right-0 inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-[12px] font-bold text-white shadow-primary-cta">
@@ -130,7 +130,7 @@ export default function ImpactCalculator() {
         </div>
 
         {/* Custom track; the real <input> sits invisibly on top for drag + keyboard. */}
-        <div className="relative mt-12 h-11">
+        <div className="relative mt-9 h-11">
           <input
             id={`${id}-r`}
             type="range"
@@ -202,12 +202,12 @@ export default function ImpactCalculator() {
           ))}
         </div>
 
-        <dl className="mt-7 grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-light-surface p-4">
+        <dl className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-xl bg-light-surface p-3">
             <dt className="flex items-center gap-1.5 text-[12px] font-semibold text-light-text-muted"><HeartHandshake size={14} /> Volunteering</dt>
             <dd className="mt-1 text-[24px] font-extrabold text-light-text tabular-nums">{formatNumber(n * hoursPer)} <span className="text-[13px] font-semibold text-light-text-muted">hours</span></dd>
           </div>
-          <div className="rounded-xl bg-light-surface p-4">
+          <div className="rounded-xl bg-light-surface p-3">
             <dt className="flex items-center gap-1.5 text-[12px] font-semibold text-light-text-muted"><Clock size={14} /> Your pace</dt>
             <dd className="mt-1 text-[24px] font-extrabold text-light-text tabular-nums">
               {perWeek == null ? '—' : formatNumber(perWeek)} <span className="text-[13px] font-semibold text-light-text-muted">a week</span>
@@ -219,26 +219,10 @@ export default function ImpactCalculator() {
             That&apos;s about {formatNumber(perWeek)} {perWeek === 1 ? 'person' : 'people'} a week for the {weeksLeft} weeks left. Sharing your link with one class of 40 can get you there fast.
           </p>
         )}
-      </div>
-
-      {/* ── Right: the ladder, unlocking bottom → top ─────────────── */}
-      <div className="card relative flex flex-col overflow-hidden p-6 sm:p-8">
-        <div className="dot-grid-dark absolute inset-0 opacity-50" aria-hidden="true" />
-        <div className="relative">
-          <p className="text-[13px] font-semibold uppercase tracking-wider text-light-text-muted">You&apos;d become</p>
-          <p key={current?.name || 'none'} className="mt-1 animate-pop text-[28px] font-extrabold text-light-text sm:text-[32px]">
-            {current ? current.name : 'An Impact Ambassador'}
-          </p>
-          <p className="text-[14px] text-light-text-muted">
-            {next
-              ? `${formatNumber(next.min - n)} more to ${next.name} (${formatNumber(next.min)}+)`
-              : 'Every milestone reached. You are in the race for the top 10 cash prizes: the highest verified counts win.'}
-          </p>
-        </div>
 
         {/* The milestone reached and its own rewards (not added to others) */}
         {reached && (
-          <div key={reached.key || reached.min} className={cn('relative mt-5 animate-pop rounded-xl border p-4', reached.special || reached.cash > 0 ? 'border-amber/50 bg-amber-dim' : 'border-primary/20 bg-primary/5')}>
+          <div key={reached.key || reached.min} className={cn('relative mt-4 animate-pop rounded-xl border p-4', reached.special || reached.cash > 0 ? 'border-amber/50 bg-amber-dim' : 'border-primary/20 bg-primary/5')}>
             <p className="text-[11px] font-bold uppercase tracking-wide text-light-text-muted">
               At {formatNumber(reached.min)}+: {reached.name}
             </p>
@@ -256,7 +240,47 @@ export default function ImpactCalculator() {
           </div>
         )}
 
-        <ol className="relative mt-6 flex flex-col-reverse gap-2.5">
+        {/* Below the first milestone: show what it brings, so the card is never empty */}
+        {!reached && next && (
+          <div className="relative mt-4 animate-pop rounded-xl border border-primary/20 bg-primary/5 p-4">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-light-text-muted">
+              Your first reward, at {formatNumber(next.min)}+: {next.name}
+            </p>
+            <ul className="mt-2 space-y-1">
+              {(next.rewards || [next.reward]).filter(Boolean).map((r) => (
+                <li key={r} className="flex gap-1.5 text-[13px] leading-snug text-light-text">
+                  <Lock size={14} className="mt-0.5 shrink-0 text-primary" /> <span>{r}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="mt-auto pt-4">
+          {isAuthed ? (
+            <Link href="/dashboard" className="btn-primary w-full">Start with my code</Link>
+          ) : (
+            <a href={registerUrl()} className="btn-primary w-full">Start: register free</a>
+          )}
+        </div>
+      </div>
+
+      {/* ── Right: the ladder, unlocking bottom → top ─────────────── */}
+      <div className="card relative flex flex-col overflow-hidden p-5 shadow-lift sm:p-6">
+        <div className="dot-grid-dark absolute inset-0 opacity-50" aria-hidden="true" />
+        <div className="relative">
+          <p className="text-[13px] font-semibold uppercase tracking-wider text-light-text-muted">You&apos;d become</p>
+          <p key={current?.name || 'none'} className="mt-1 animate-pop text-[28px] font-extrabold text-light-text sm:text-[32px]">
+            {current ? current.name : 'An Impact Ambassador'}
+          </p>
+          <p className="text-[14px] text-light-text-muted">
+            {next
+              ? `${formatNumber(next.min - n)} more to ${next.name} (${formatNumber(next.min)}+)`
+              : 'Every milestone reached. You are in the race for the top 10 cash prizes: the highest verified counts win.'}
+          </p>
+        </div>
+
+        <ol className="relative mt-4 flex flex-1 flex-col-reverse gap-2.5">
           {tiers.map((t, i) => {
             const on = n >= t.min;
             const fx = TIER_FX[i] || TIER_FX[0];
@@ -269,7 +293,7 @@ export default function ImpactCalculator() {
             return (
               <li
                 key={t.key || t.min}
-                className={cn('tier relative flex items-start gap-3 rounded-xl border p-3', on ? 'is-on' : '', on ? (fx.gold ? 'border-amber/50' : 'border-primary/30') : 'border-light-border', fx.gold && 'tier-gold')}
+                className={cn('tier relative flex flex-1 items-start gap-3 rounded-xl border p-3', on ? 'is-on' : '', on ? (fx.gold ? 'border-amber/50' : 'border-primary/30') : 'border-light-border', fx.gold && 'tier-gold')}
                 style={{ '--tier-delay': `${delay}ms` }}
               >
                 {i > 0 && (
@@ -302,14 +326,6 @@ export default function ImpactCalculator() {
             );
           })}
         </ol>
-
-        <div className="relative mt-6">
-          {isAuthed ? (
-            <Link href="/dashboard" className="btn-primary w-full sm:w-auto">Start with my code</Link>
-          ) : (
-            <a href={registerUrl()} className="btn-primary w-full sm:w-auto">Start: register free</a>
-          )}
-        </div>
       </div>
     </div>
   );

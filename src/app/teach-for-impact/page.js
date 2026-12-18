@@ -68,7 +68,7 @@ export default async function TeachForImpactPage() {
             {[
               'They sign up with your class code or link.',
               `They are ${ageRange(band)} years old on 15 Dec 2026.`,
-              'They earn their first free certificate between 15 Dec 2026 and 28 Feb 2027.',
+              'They earn their first free certificate between 15 Dec 2026 and 31 Mar 2027.',
               'They use their own mobile number and email, and do their own course and assessments.',
             ].map((r) => (
               <li key={r} className="flex gap-3 text-[15px] text-light-text">

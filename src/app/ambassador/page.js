@@ -30,7 +30,7 @@ export default async function AmbassadorPage() {
         eyebrow="Track 1 · ₹10,000 guaranteed at 2,000+ people skilled"
         title="Become an Impact Ambassador"
         highlight="Impact Ambassador"
-        intro={`For certified young people aged ${ageRange(band)} who go on to skill others with their personal referral code. Earn badges, certificates, a medal, a trophy and guaranteed cash as you reach each milestone.`}
+        intro={`For certified young people aged ${ageRange(band)} who go on to skill others with their personal referral code. Earn badges, certificates, a trophy and guaranteed cash as you reach each milestone.`}
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link href="/dashboard" className="btn-light"><QrCode size={18} /> Get my code and poster</Link>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Crown, Medal } from 'lucide-react';
+import { Crown, TrendingUp } from 'lucide-react';
 import { fetchLeaderboard } from '@/api/impact';
 import { formatNumber, timeAgo } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -180,7 +180,7 @@ export function WeeklyBoard({ week, loading }) {
         </div>
       </div>
       <div className="card p-5">
-        <p className="eyebrow flex items-center gap-1.5"><Medal size={14} /> This week so far</p>
+        <p className="eyebrow flex items-center gap-1.5"><TrendingUp size={14} /> This week so far</p>
         {week?.thisWeek?.length ? (
           <ol className="mt-3 space-y-2">
             {week.thisWeek.map((w) => (

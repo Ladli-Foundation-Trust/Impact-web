@@ -26,7 +26,7 @@ export async function generateMetadata() {
       template: '%s · Skill for All Challenge',
     },
     description:
-      `Learn a free Adobe course, earn a certificate, then skill others or make the best reel. Badges, certificates, medals, trophies and cash prizes at 2,000+ and 10,000+ people skilled, by Ladli Foundation Trust. Ages ${ageRange(band)}. Closes 28 Feb 2027.`,
+      `Learn a free Adobe course, earn a certificate, then skill others or make the best reel. Badges, certificates, trophies and cash prizes at 2,000+ and 10,000+ people skilled, by Ladli Foundation Trust. Ages ${ageRange(band)}. Closes 31 Mar 2027.`,
     openGraph: {
       title: 'Skill for All Challenge · Learn free, skill others, earn rewards',
       description: 'Tum seekho. Doston ko sikhao. 2,000+ logon ko sikhao, ₹10,000 pakka. Free Adobe courses by Ladli Foundation.',

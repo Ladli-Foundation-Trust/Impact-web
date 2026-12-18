@@ -51,7 +51,7 @@ export default function Hero() {
 
           <p className="line-up mt-6 max-w-lg text-[16px] leading-relaxed text-white/80 sm:text-[17px]" style={{ '--d': '280ms' }}>
             Earn your certificate, then skill your friends or make the best reel. Ages {ageRange(band)}. Badges, certificates,
-            medals, trophies and <span className="font-bold text-white">guaranteed cash</span> as you reach each milestone.
+            trophies and <span className="font-bold text-white">guaranteed cash</span> as you reach each milestone.
           </p>
 
           <div className="line-up mt-8 flex flex-wrap items-center gap-x-6 gap-y-4" style={{ '--d': '380ms' }}>

@@ -5,7 +5,7 @@
 //   • mobile number required and unique
 // and the final "User Journey and Messages" plan (10 Dec 2026), updated
 // with the final numbers on 12 Dec 2026:
-//   • challenge runs 15 Dec 2026 to 28 Feb 2027
+//   • challenge runs 15 Dec 2026 to 31 Mar 2027
 //   • after the certificate the participant chooses a path (Best Reel,
 //     Impact Ambassador or both); a referral code works only after they
 //     choose Impact Ambassador
@@ -26,7 +26,7 @@ import { LEVELS as MILESTONE_LEVELS, PRIZE_LADDER, inr, prizeTotal } from '@/lib
 
 export const DATES = {
   start: '15 Dec 2026',
-  close: '28 Feb 2027, 11:59 pm',
+  close: '31 Mar 2027, 11:59 pm',
   reelFormOpens: '15 Dec 2026',
 };
 
@@ -34,8 +34,8 @@ export const DATES = {
 // no fixed date yet.
 export const TIMELINE = [
   { date: '15 Dec', at: '2026-12-15', label: 'Challenge launches' },
-  { date: '28 Feb', at: '2027-02-28', label: 'Last date to qualify (11:59 pm)', strong: true },
-  { date: 'After 28 Feb', label: 'Jury and verification' },
+  { date: '31 Mar', at: '2027-03-31', label: 'Last date to qualify (11:59 pm)', strong: true },
+  { date: 'After 31 Mar', label: 'Jury and verification' },
   { date: 'After verification', label: 'Winners announced' },
 ];
 
@@ -71,7 +71,7 @@ export const PATHS = [
     prize: '₹10,000 guaranteed at 2,000+',
     what: 'Share your personal link. Everyone who signs up with it and earns a certificate counts as a person you skilled.',
     time: 'A few minutes a day, through the challenge',
-    also: 'Badges, certificates, a medal, a trophy and a Letter of Recommendation as you reach milestones',
+    also: 'Badges, certificates, a trophy and a Letter of Recommendation as you reach milestones',
   },
 ];
 
@@ -129,7 +129,7 @@ export const PRIZES = PRIZE_LADDER.reel.map((amount, i) => ({
 
 export const skilledRules = (band = AGE_BAND) => [
   'They signed up with your link or code after you became an Impact Ambassador, or added your code once later from their Skillforall profile, before earning their certificate.',
-  'They completed all assessments and earned their certificate between 15 Dec 2026 and 28 Feb 2027, 11:59 pm.',
+  'They completed all assessments and earned their certificate between 15 Dec 2026 and 31 Mar 2027, 11:59 pm.',
   `They are ${band.min} to ${band.max} years old.`,
   'They are a real, unique person with their own mobile number, email and a single account.',
   'They pass verification if Ladli Foundation calls them.',
@@ -150,7 +150,7 @@ export const rulesFor = (band = AGE_BAND) => ({
     'Your certificate unlocks two paths: Best Reel and Impact Ambassador. Choose one or both on your dashboard.',
     'We message you about your progress by email and dashboard notifications, in Hindi or English as you chose, and never between 9 pm and 9 am.',
     'Impact Ambassador and Teach for Impact have the same rewards, by verified registrations (a learner who signed up with your code and earned their certificate): 50+, 100+, 500+, 1,000+, 2,000+ and 10,000+. At 10,000+, each also has its own top 10 cash prizes.',
-    'Soft copies of badges, certificates and Letters of Recommendation are digital. Badges download as soon as you reach the milestone; certificates and letters about a week later, from your dashboard. From 500+ verified registrations, our team will contact you about medals, trophies and hard copies.',
+    'Soft copies of badges, certificates and Letters of Recommendation are digital. Badges download as soon as you reach the milestone; certificates and letters about a week later, from your dashboard. From 500+ verified registrations, our team will contact you about trophies and hard copies.',
     'Top 10 cash prizes, separately for Impact Ambassador and Teach for Impact: participants with 10,000+ verified registrations are ranked by verified count. 1st gets ₹1,00,000, 2nd ₹51,000, 3rd ₹31,000, and 4th to 10th ₹11,000 each. Ties go to whoever reached the count first.',
     'Cash prizes are paid after verification. Our team will contact the winners.',
     'Prize money is subject to applicable taxes.',
@@ -181,7 +181,7 @@ export const rulesFor = (band = AGE_BAND) => ({
     'Teach for Impact is for teachers, lecturers, trainers and instructors aged 18 or over. Sign up on skillforall.org (choose "Teacher" when you register) with your own email and mobile number.',
     'Your 5-character class code unlocks after you finish one free course and earn your own certificate. Uploading an ID proof is optional.',
     'A teacher account is separate from a learner account. A teacher can\'t also be an Impact Ambassador, and a teacher\'s own certificates don\'t count.',
-    `A student counts when they sign up with your code and earn their first certificate between 15 Dec 2026 and 28 Feb 2027, aged ${band.min} to ${band.max}, with their own mobile number and email.`,
+    `A student counts when they sign up with your code and earn their first certificate between 15 Dec 2026 and 31 Mar 2027, aged ${band.min} to ${band.max}, with their own mobile number and email.`,
     'Teachers get exactly the same rewards as Impact Ambassadors, at 50+, 100+, 500+, 1,000+, 2,000+ and 10,000+ verified students, with their own top 10 cash prizes.',
     'Students must do their own course and assessments. Running class sessions in a lab is welcome; doing quizzes or assignments for students is not.',
     'Before results, Ladli Foundation calls a sample of teachers\' students. Fake or bulk sign-ups lead to suspension and loss of every reward.',
@@ -203,7 +203,7 @@ export const faqFor = (band = AGE_BAND) => [
   },
   {
     q: 'What do I get at each milestone?',
-    a: '50+: digital badge and Appreciation Certificate. 100+: digital badge, Volunteering Certificate and Impact Certificate. 500+: medal, plus Volunteering Certificate, Appreciation Certificate and Letter of Recommendation in soft and hard copy. 1,000+: trophy and medal, plus the same three documents. 2,000+: a guaranteed ₹10,000, trophy and medal, plus the same three documents. Certificates can be downloaded from your dashboard about a week after you reach the milestone, and our team will contact you about the medal, trophy, hard copies and cash prize. The same applies to Teach for Impact.',
+    a: '50+: digital badge and Appreciation Certificate. 100+: digital badge, Volunteering Certificate and Impact Certificate. 500+: Volunteering Certificate, Appreciation Certificate and Letter of Recommendation in soft and hard copy. 1,000+: trophy, plus the same three documents. 2,000+: a guaranteed ₹10,000 and a trophy, plus the same three documents. Certificates can be downloaded from your dashboard about a week after you reach the milestone, and our team will contact you about the trophy, hard copies and cash prize. The same applies to Teach for Impact.',
   },
   {
     q: 'What happens at 10,000+?',
@@ -219,11 +219,11 @@ export const faqFor = (band = AGE_BAND) => [
   },
   {
     q: 'Who counts as a person I skilled?',
-    a: `Someone aged ${band.min}–${band.max} who used your code (at sign-up, or added once before their certificate) and earned their certificate between 15 Dec 2026 and 28 Feb 2027, with their own mobile number and email. Parents, neighbours and siblings count if they are in that age group.`,
+    a: `Someone aged ${band.min}–${band.max} who used your code (at sign-up, or added once before their certificate) and earned their certificate between 15 Dec 2026 and 31 Mar 2027, with their own mobile number and email. Parents, neighbours and siblings count if they are in that age group.`,
   },
   {
     q: 'Why is my count "provisional"?',
-    a: 'Dashboard counts update every few minutes and are checked before results. Final counts are set after verification calls, once the challenge closes on 28 Feb.',
+    a: 'Dashboard counts update every few minutes and are checked before results. Final counts are set after verification calls, once the challenge closes on 31 Mar.',
   },
   {
     q: 'Can I take part in both Best Reel and Impact Ambassador?',
@@ -258,20 +258,6 @@ export const TRUST_STATS = [
   { value: '3.5M+', label: 'people helped directly' },
   { value: '1.5L+', label: 'youth interns and volunteers trained' },
   { value: '539', label: 'school facilities built' },
-];
-
-// Hinglish hooks from the plan (marquee). "Mummy ko bhi sikhao" was replaced
-// on 9 Dec: learners must be in the age band (16–32 since 10 Dec).
-export const HOOKS = [
-  'Ek certificate. Phir 100 logon ko sikhao.',
-  `Roz 100 reels dekhte ho. Ek banao, ${inr(PRIZE_LADDER.reel[0])} tak jeeto.`,
-  'Resume mein likho: maine 1,000 logon ko skill kiya.',
-  '100+ log = Impact Certificate.',
-  '500+ log = Medal aur Recommendation Letter.',
-  'Har dost jo seekhe = 1 ghanta volunteering.',
-  'Bhai-behen, dost ko sikhao.',
-  '2,000+ log = ₹10,000 pakka.',
-  '10,000+ log? Top 10 mein aao, ₹1,00,000 tak jeeto.',
 ];
 
 // Share copy for WhatsApp etc. (Hinglish hooks from the plan).

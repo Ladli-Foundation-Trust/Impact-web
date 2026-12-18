@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import {
-  Award, BadgeCheck, CheckCircle2, Download, FileText, Gift, IndianRupee, Loader2, Lock, Medal, Package, Trophy,
+  Award, BadgeCheck, CheckCircle2, Download, FileText, Gift, IndianRupee, Loader2, Lock, Package, Trophy,
 } from 'lucide-react';
 import { downloadMyDocument, fetchMyDocuments } from '@/api/impact';
 import { Section } from '@/components/journey/Kit';
@@ -175,8 +175,8 @@ export default function MyRewards({ campaign, previewCount = null, id = 'rewards
                   <ul className="mt-2 space-y-1">
                     {docs.physical.map((p) => (
                       <li key={p} className="flex items-start gap-2 text-[13px] text-light-text">
-                        {/trophy/i.test(p) ? <Trophy size={14} className="mt-0.5 shrink-0 text-primary" /> : /medal/i.test(p) ? <Medal size={14} className="mt-0.5 shrink-0 text-primary" /> : <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-primary" />}
-                        {/medal|trophy/i.test(p) ? p : `${p} (hard copy)`}
+                        {/trophy/i.test(p) ? <Trophy size={14} className="mt-0.5 shrink-0 text-primary" /> : <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-primary" />}
+                        {/trophy/i.test(p) ? p : `${p} (hard copy)`}
                       </li>
                     ))}
                   </ul>
@@ -184,7 +184,7 @@ export default function MyRewards({ campaign, previewCount = null, id = 'rewards
                 </>
               ) : (
                 <p className="mt-2 text-[13px] text-light-text-muted">
-                  Start at 500+ registrations (Impact Leader): a medal and hard copies of your certificates and LOR.
+                  Start at 500+ registrations (Impact Leader): hard copies of your certificates and LOR. From 1,000+, a trophy too.
                 </p>
               )}
             </div>

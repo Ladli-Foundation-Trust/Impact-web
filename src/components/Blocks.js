@@ -1,6 +1,6 @@
 'use client';
 
-import { Award, BadgeCheck, CheckCircle2, Crown, Home, Lock, Medal, ShieldCheck, Star, Trophy } from 'lucide-react';
+import { Award, BadgeCheck, CheckCircle2, Crown, Home, Lock, ScrollText, ShieldCheck, Star, Trophy } from 'lucide-react';
 import { PRIZES, TRUST, TRUST_STATS } from '@/config/content';
 import { CERTIFICATE_NOTE, CONTACT_NOTE, LEVELS, SPECIAL_REWARD, inr, prizeGroups } from '@/lib/challenge';
 import Reveal from '@/components/fx/Reveal';
@@ -11,10 +11,11 @@ import { cn } from '@/lib/cn';
 import { formatNumber } from '@/lib/format';
 
 // `highlight`: part of the title to mark with the highlighter pen;
-// `highlightTone`: 'yellow' (default) or 'pink'.
-export function SectionHeading({ eyebrow, title, intro, center = false, className, highlight: part, highlightTone = 'yellow' }) {
+// `highlightTone`: 'yellow' (default) or 'pink'; `wide`: let the intro use the
+// full row instead of wrapping early.
+export function SectionHeading({ eyebrow, title, intro, center = false, wide = false, className, highlight: part, highlightTone = 'yellow' }) {
   return (
-    <Reveal className={cn('max-w-2xl', center && 'mx-auto text-center', className)}>
+    <Reveal className={cn(wide ? 'max-w-none' : 'max-w-2xl', center && 'mx-auto text-center', className)}>
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h2 className="h-section mt-2">{highlight(title, part, { tone: highlightTone })}</h2>
       {intro && <p className="mt-3 text-[15px] leading-relaxed text-light-text-muted sm:text-[16px]">{intro}</p>}
@@ -26,13 +27,13 @@ export function SectionHeading({ eyebrow, title, intro, center = false, classNam
 const LEVEL_FX = [
   { Icon: Star, anim: 'unlock-pop' },
   { Icon: BadgeCheck, anim: 'unlock-flip' },
-  { Icon: Medal, anim: 'unlock-drop' },
+  { Icon: ScrollText, anim: 'unlock-drop' },
   { Icon: Award, anim: 'unlock-spin' },
   { Icon: Trophy, anim: 'unlock-burst', gold: true },
 ];
 
 // Reward text → label + copy kind ('soft' | 'hard' = soft + hard copy |
-// 'home' = a physical item such as a medal). Reward strings end in
+// 'home' = a physical item such as a trophy). Reward strings end in
 // "(soft copy)" or "(soft copy + hard copy)" (lib/challenge LEVELS).
 function parseReward(text, level) {
   const s = String(text);
@@ -284,9 +285,16 @@ function TrackPrizes({ track, compact, showTrack }) {
         {top.map((p, i) => (
           <Reveal key={`${p.track}-${p.prize}`} delay={i * 70} variant="scale">
             <div className={cn('h-full rounded-xl p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lift', p.rank === 1 ? 'shimmer-border' : 'card')}>
-              <p className="text-[12px] font-semibold uppercase tracking-wide text-light-text-muted">{p.track}</p>
-              <p className="mt-1 text-[15px] font-bold text-light-text">{p.prize}</p>
-              <p className="mt-3 text-[30px] font-extrabold leading-none text-light-text">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[12px] font-semibold uppercase tracking-wide text-light-text-muted">{p.track}</p>
+                  <p className="mt-1 text-[15px] font-bold text-light-text">{p.prize}</p>
+                </div>
+                <span className={cn('inline-flex h-11 w-11 items-center justify-center rounded-full', p.rank === 1 ? 'icon-float bg-amber text-white' : 'bg-primary/10 text-primary')} aria-hidden="true">
+                  {p.rank === 1 ? <Trophy size={20} /> : <Star size={18} />}
+                </span>
+              </div>
+              <p className="mt-2 text-[30px] font-extrabold leading-none text-light-text">
                 <CountUp value={cashNumber(p.cash)} prefix="₹" />
               </p>
               {p.also ? <p className="mt-3 text-[13px] leading-snug text-light-text-muted">{p.also}</p> : null}
@@ -296,9 +304,9 @@ function TrackPrizes({ track, compact, showTrack }) {
       </div>
       {rest.length > 0 && (
         <Reveal className="mt-3">
-          <ol className="card grid gap-x-6 gap-y-1 p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="card grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 lg:grid-cols-7">
             {rest.map((p) => (
-              <li key={`${p.track}-${p.prize}`} className="flex items-center justify-between gap-3 py-1 text-[14px]">
+              <li key={`${p.track}-${p.prize}`} className="flex items-center justify-between gap-3 rounded-lg bg-light-surface px-3 py-2 text-[14px] sm:last:col-span-2 lg:flex-col lg:gap-0.5 lg:last:col-span-1">
                 <span className="text-light-text-muted">{p.prize}</span>
                 <span className="font-bold text-light-text">{p.cash}</span>
               </li>
@@ -350,7 +358,7 @@ export function PrizeTable({ track }) {
 
 export function TrustStrip() {
   return (
-    <Reveal className="card grid gap-6 p-6 md:grid-cols-[1.2fr_1fr] md:p-8">
+    <Reveal className="card grid gap-5 p-5 md:grid-cols-[1.2fr_1fr] md:p-6">
       <div>
         <p className="eyebrow">Why people trust us</p>
         <p className="mt-2 text-[20px] font-bold leading-snug text-light-text">

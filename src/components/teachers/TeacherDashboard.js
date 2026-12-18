@@ -397,7 +397,7 @@ export default function TeacherDashboard() {
       ) : null}
       {closed ? (
         <p className="mt-6 rounded-lg bg-amber-dim px-4 py-3 text-[14px] font-medium text-light-text">
-          The challenge closed on 28 Feb 2027. Counts are being verified; winners are announced after verification.
+          The challenge closed on 31 Mar 2027. Counts are being verified; winners are announced after verification.
         </p>
       ) : null}
 

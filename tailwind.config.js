@@ -160,10 +160,6 @@ module.exports = {
           '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
           '50%': { transform: 'translateY(-14px) rotate(6deg)' },
         },
-        marquee: {
-          from: { transform: 'translateX(0)' },
-          to: { transform: 'translateX(-50%)' },
-        },
         shimmer: {
           from: { backgroundPosition: '200% 0' },
           to: { backgroundPosition: '-200% 0' },
@@ -190,7 +186,6 @@ module.exports = {
       animation: {
         blob: 'blob 18s ease-in-out infinite',
         float: 'float 7s ease-in-out infinite',
-        marquee: 'marquee 40s linear infinite',
         shimmer: 'shimmer 6s linear infinite',
         tick: 'tick 0.35s ease-out',
         'pulse-ring': 'pulse-ring 1.8s ease-out infinite',

@@ -19,11 +19,11 @@ export const SAFETY_LINE =
 // `min` = verified registrations: a learner who signed up with the code and
 // earned their certificate.
 //   digital  = soft copies, downloadable from My Rewards on the dashboard
-//   physical = medals, trophies, hard copies (the team contacts the person)
+//   physical = trophies, hard copies (the team contacts the person)
 //   cash     = guaranteed cash prize at this milestone
 export const LEVELS = [
   {
-    key: 'junior', name: 'Junior Change Maker', min: 50, cash: 0,
+    key: 'junior', name: 'Change Maker', min: 50, cash: 0,
     digital: ['badge', 'appreciation-certificate'],
     physical: [],
     rewards: ['Personalised Digital Badge (soft copy)', 'Appreciation Certificate (soft copy)'],
@@ -37,20 +37,20 @@ export const LEVELS = [
   {
     key: 'leader', name: 'Impact Leader', min: 500, cash: 0,
     digital: ['volunteering-certificate', 'appreciation-certificate', 'recommendation-letter'],
-    physical: ['Medal', 'Volunteering Certificate', 'Appreciation Certificate', 'Letter of Recommendation'],
-    rewards: ['Medal', 'Volunteering Certificate (soft copy + hard copy)', 'Appreciation Certificate (soft copy + hard copy)', 'Letter of Recommendation (LOR) (soft copy + hard copy)'],
+    physical: ['Volunteering Certificate', 'Appreciation Certificate', 'Letter of Recommendation'],
+    rewards: ['Volunteering Certificate (soft copy + hard copy)', 'Appreciation Certificate (soft copy + hard copy)', 'Letter of Recommendation (LOR) (soft copy + hard copy)'],
   },
   {
     key: 'champion', name: 'Impact Champion', min: 1000, cash: 0,
     digital: ['volunteering-certificate', 'appreciation-certificate', 'recommendation-letter'],
-    physical: ['Trophy', 'Medal', 'Volunteering Certificate', 'Appreciation Certificate', 'Letter of Recommendation'],
-    rewards: ['Trophy', 'Medal', 'Volunteering Certificate (soft copy + hard copy)', 'Appreciation Certificate (soft copy + hard copy)', 'Letter of Recommendation (LOR) (soft copy + hard copy)'],
+    physical: ['Trophy', 'Volunteering Certificate', 'Appreciation Certificate', 'Letter of Recommendation'],
+    rewards: ['Trophy', 'Volunteering Certificate (soft copy + hard copy)', 'Appreciation Certificate (soft copy + hard copy)', 'Letter of Recommendation (LOR) (soft copy + hard copy)'],
   },
   {
     key: 'hero', name: 'Impact Hero', min: 2000, cash: 10000,
     digital: ['volunteering-certificate', 'appreciation-certificate', 'recommendation-letter'],
-    physical: ['Trophy', 'Medal', 'Volunteering Certificate', 'Appreciation Certificate', 'Letter of Recommendation'],
-    rewards: ['Guaranteed ₹10,000 cash prize', 'Trophy', 'Medal', 'Volunteering Certificate (soft copy + hard copy)', 'Appreciation Certificate (soft copy + hard copy)', 'Letter of Recommendation (LOR) (soft copy + hard copy)'],
+    physical: ['Trophy', 'Volunteering Certificate', 'Appreciation Certificate', 'Letter of Recommendation'],
+    rewards: ['Guaranteed ₹10,000 cash prize', 'Trophy', 'Volunteering Certificate (soft copy + hard copy)', 'Appreciation Certificate (soft copy + hard copy)', 'Letter of Recommendation (LOR) (soft copy + hard copy)'],
   },
 ];
 
@@ -89,7 +89,7 @@ export const CERTIFICATE_NOTE =
 
 // Shown once a level is reached. The site never asks for bank or address
 // details.
-export const CONTACT_NOTE = 'Our team will contact you about your medal, trophy, hard copies and cash prize.';
+export const CONTACT_NOTE = 'Our team will contact you about any trophy, hard copies or cash prize.';
 
 // Soft copies (GET /impact/me/documents/:type returns the PDF).
 export const DOC_TYPES = {
