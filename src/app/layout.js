@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ScrollProgress from '@/components/fx/ScrollProgress';
 import StickyCta from '@/components/fx/StickyCta';
+import { AnalyticsScripts, AnalyticsNoScript } from '@/components/Analytics';
 import { IMPACT_SITE_URL } from '@/config/site';
 import { ageRange } from '@/config/content';
 import { getAgeBand } from '@/lib/campaign';
@@ -43,6 +44,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={poppins.variable}>
       <body className="flex min-h-screen flex-col">
+        <AnalyticsNoScript />
+        <AnalyticsScripts />
         <AuthProvider>
           <ScrollProgress />
           <Header />

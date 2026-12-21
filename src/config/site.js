@@ -9,6 +9,11 @@ export const API_ORIGIN = strip(
 );
 export const API_BASE_URL = '/api/v1';
 
+// Same GTM container and Meta Pixel as www.skillforall.org, so both sites
+// report into one setup. Set either env var to '' to switch that tag off.
+export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? 'GTM-PPC8XT8V';
+export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '2340646396674894';
+
 // Signup and courses live on the main site. A ?ref= link pre-fills (and the
 // sfa_attr cookie remembers) the referral code there.
 export const registerUrl = (code) => {
