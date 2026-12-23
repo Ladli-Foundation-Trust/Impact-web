@@ -6,7 +6,8 @@ const data = (r) => r.data?.data;
 export const fetchSummary = () => apiClient.get('/impact/summary').then(data);
 export const fetchLeaderboard = () => apiClient.get('/impact/leaderboard').then(data);
 // "Find my standing": q is an email or referral code.
-// → { found: false } | { found, name, track, peopleSkilled, rank, totalRanked, level, rankUpdatedAt }
+// → { found: false } | { found, name, track, peopleSkilled, rank, totalRanked, level, rankUpdatedAt,
+//     certified, breakdown: { invited, counted, pending, rejected }, reasons: [{ status, reason, label, n }] }
 export const lookupStanding = (q) =>
   apiClient.get('/impact/leaderboard/lookup', { params: { q } }).then(data);
 export const fetchTeacherLeaderboard = () => apiClient.get('/impact/teachers/leaderboard').then(data);
