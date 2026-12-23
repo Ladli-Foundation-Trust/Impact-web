@@ -17,7 +17,7 @@ import PosterStudio from '@/components/journey/PosterStudio';
 import Preferences from '@/components/journey/Preferences';
 import { HASHTAGS, campaignOf, inr, prizeLine, progressOf } from '@/lib/challenge';
 import { coursesUrl, inviteUrl, learningUrl } from '@/config/site';
-import { formatNumber, timeAgo } from '@/lib/format';
+import { formatDate, formatNumber, timeAgo } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
 function Stat({ Icon, value, label, sub }) {
@@ -144,6 +144,45 @@ function LevelPosters({ me }) {
       </p>
       <PosterStudio posters={posters} initialKind={initial} />
     </section>
+  );
+}
+
+// Ladli Foundation team (staff) accounts, e.g. LFT codes: their code always
+// works but is not part of the prize race, so there are no challenge counts,
+// levels or rank. Show the same challenge-window numbers as "Find your
+// standing" on the leaderboard page (backend: me.team), the share link and
+// everyone who signed up with the code.
+function TeamImpact({ me }) {
+  const { team } = me;
+  const from = formatDate(team.from);
+  const to = formatDate(team.to);
+  return (
+    <div id="team" className="scroll-mt-24 space-y-6">
+      <div className="card p-5">
+        <p className="flex items-center gap-2 text-[18px] font-bold text-light-text">
+          <ShieldCheck size={20} className="text-primary" /> Team account
+        </p>
+        <p className="mt-2 text-[14px] text-light-text">
+          This is a Ladli Foundation team code. Team codes aren’t part of the prize race, so they don’t get a rank, a level or rewards.
+          The numbers below show what your code achieved during the challenge ({from} to {to}).
+        </p>
+      </div>
+
+      <ShareKit code={me.referralCode} firstName={me.firstName} />
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat Icon={Clock} value={formatNumber(team.before.signedUp)} label={`Joined before ${from}`} sub="Not in the challenge numbers" />
+        <Stat Icon={Users} value={formatNumber(team.during.signedUp)} label="Joined during the challenge" />
+        <Stat Icon={HeartHandshake} value={formatNumber(team.during.enrolled)} label="Of those, enrolled" />
+        <Stat Icon={Trophy} value={formatNumber(team.during.certified)} label="Of those, certified" />
+      </div>
+      <p className="text-[13px] text-light-text-muted">
+        Team numbers skip the ambassador checks (age, verified email, mobile number), so they aren’t comparable to the leaderboard.
+        They match “Find your standing” and update every few minutes.
+      </p>
+
+      <Learners code={me.referralCode} team />
+    </div>
   );
 }
 
@@ -346,7 +385,9 @@ export default function Dashboard() {
           <h1 className="mt-1 text-[30px] font-extrabold tracking-[-0.8px] text-light-text">
             Hi {me.firstName || user?.fullName?.split(' ')[0]}!
           </h1>
-          {me.ambassadorActive ? (
+          {me.team ? (
+            <p className="mt-1 text-[14px] text-light-text-muted">Team account · not part of the prize race</p>
+          ) : me.ambassadorActive ? (
             <p className="mt-1 text-[14px] text-light-text-muted">
               {me.level.current ? `${me.level.current.name} · ` : 'Impact Ambassador · '}
               {me.rank ? `Rank #${formatNumber(me.rank)} (provisional, updated ${timeAgo(me.rankUpdatedAt)})` : 'Not ranked yet: skill your first person to get on the board'}
@@ -396,6 +437,8 @@ export default function Dashboard() {
 
       <div className="mt-8"><WinningsSection /></div>
 
+      {me.team && <div className="mt-8"><TeamImpact me={me} /></div>}
+
       <div className="mt-8">
         {!me.certified ? (
           <NotCertified me={me} onUpdated={setMe} />
@@ -434,7 +477,17 @@ export default function Dashboard() {
 
             {activeTab === 'reel' && <ReelKit me={me} reel={reel} reelError={reelError} board={board} />}
 
-            {activeTab === 'ambassador' && !me.ambassadorActive && (
+            {activeTab === 'ambassador' && me.team && (
+              <div id="ambassador" className="card flex scroll-mt-24 items-start gap-3 p-5">
+                <ShieldCheck size={20} className="mt-0.5 shrink-0 text-primary" />
+                <p className="text-[14px] text-light-text">
+                  Team codes aren’t part of the Impact Ambassador prize race. Your code’s numbers and the people who joined with it are in{' '}
+                  <a href="#team" className="font-semibold text-primary">Team account</a> above.
+                </p>
+              </div>
+            )}
+
+            {activeTab === 'ambassador' && !me.team && !me.ambassadorActive && (
               <div id="ambassador" className="card flex scroll-mt-24 items-start gap-3 p-5">
                 <ShieldCheck size={20} className="mt-0.5 shrink-0 text-amber" />
                 <p className="text-[14px] text-light-text">
@@ -443,7 +496,7 @@ export default function Dashboard() {
               </div>
             )}
 
-            {activeTab === 'ambassador' && me.ambassadorActive && (
+            {activeTab === 'ambassador' && !me.team && me.ambassadorActive && (
               <div id="ambassador" className="scroll-mt-24 space-y-6">
                 <p className="text-[18px] font-bold text-light-text">Your Impact Ambassador dashboard</p>
                 <ShareKit code={me.referralCode} firstName={me.firstName} />

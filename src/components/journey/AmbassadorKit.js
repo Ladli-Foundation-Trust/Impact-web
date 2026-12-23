@@ -19,6 +19,8 @@ const STAGES = {
   learning: { label: 'Learning', tone: 'bg-amber-dim text-light-text' },
   counted: { label: 'Skilled ✓', tone: 'bg-primary/10 text-primary' },
   not_counted: { label: 'Not counted', tone: 'bg-error/10 text-danger' },
+  // Team accounts only: certified during the challenge (not a challenge count).
+  certified: { label: 'Certified ✓', tone: 'bg-primary/10 text-primary' },
 };
 
 function WhatsAppButton({ text, label = 'WhatsApp' }) {
@@ -34,7 +36,9 @@ function WhatsAppButton({ text, label = 'WhatsApp' }) {
   );
 }
 
-export function Learners({ code }) {
+// `team`: a Ladli Foundation team account. The list is everyone who signed up
+// with the code during the challenge (backend: getTeamReferrals).
+export function Learners({ code, team = false }) {
   const [page, setPage] = useState(1);
   const [state, setState] = useState({ loading: true, data: null, error: '' });
 
@@ -58,13 +62,17 @@ export function Learners({ code }) {
       id="learners"
       icon={Users}
       title="People you invited"
-      subtitle="A person counts when they earn their certificate. Help anyone still learning to finish."
+      subtitle={team
+        ? 'Everyone who signed up with your code since the challenge began. Help anyone still learning to earn their certificate.'
+        : 'A person counts when they earn their certificate. Help anyone still learning to finish.'}
     >
       {error ? <p className="text-[13px] text-danger">{error}</p> : null}
       {loading && !data ? <p className="text-[13px] text-light-text-muted">Loading…</p> : null}
       {data && data.total === 0 ? (
         <p className="rounded-[12px] bg-light-surface p-4 text-[14px] text-light-text">
-          No one has signed up with your link yet. Share it above with friends, classmates and family on WhatsApp.
+          {team
+            ? 'No one has signed up with your code since the challenge began. Share your link above.'
+            : 'No one has signed up with your link yet. Share it above with friends, classmates and family on WhatsApp.'}
         </p>
       ) : null}
       {stuck ? (
@@ -88,7 +96,7 @@ export function Learners({ code }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-semibold text-light-text">{r.name}</span>
                   <span className="block truncate text-[12px] text-light-text-muted">
-                    {r.reason || (r.stage === 'counted' ? `Certified ${formatDate(r.countedAt)}` : `Joined ${formatDate(r.signedUpAt)}`)}
+                    {r.reason || (['counted', 'certified'].includes(r.stage) ? `Certified ${formatDate(r.countedAt)}` : `Joined ${formatDate(r.signedUpAt)}`)}
                   </span>
                 </span>
                 <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold', s.tone)}>{s.label}</span>
