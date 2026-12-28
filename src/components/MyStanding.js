@@ -9,6 +9,7 @@ import { useAgeBand } from '@/components/LiveStats';
 import { useAuth } from '@/components/AuthProvider';
 import { ageRange } from '@/config/content';
 import { coursesUrl, learningUrl } from '@/config/site';
+import TeamFunnel from '@/components/TeamFunnel';
 
 // The steps that switch a code on (backend: sharerSteps), with what to do.
 const STEP_COPY = {
@@ -126,8 +127,8 @@ function Mini({ value, label, tone }) {
   );
 }
 
-// Team (staff) codes: not part of the prize race, so no ledger. Show what the
-// code did before and during the challenge window instead (backend: team).
+// Team (staff) codes: not part of the prize race, so no ledger. Show the
+// code's signup funnel instead, matching the admin dashboard (backend: team).
 function TeamCounts({ team }) {
   const from = formatDate(team.from);
   const to = formatDate(team.to);
@@ -136,22 +137,9 @@ function TeamCounts({ team }) {
       <p className="text-[13px] font-semibold text-light-text">Team account</p>
       <p className="mt-1 text-[14px] text-light-text">
         This is a Ladli Foundation team code. Team codes aren’t part of the prize race, so they don’t get a rank or a level.
-        The numbers below show what this code achieved during the challenge ({from} to {to}).
+        The table shows everyone who joined through this code: before the challenge, during it ({from} to {to}), and in total.
       </p>
-
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Mini value={team.before.signedUp} label={`Joined before ${from}`} tone="text-light-text-muted" />
-        <Mini value={team.during.signedUp} label="Joined during the challenge" tone="text-light-text" />
-        <Mini value={team.during.enrolled} label="Of those, enrolled" tone="text-light-text" />
-        <Mini value={team.during.certified} label="Of those, certified" tone="text-primary" />
-      </div>
-
-      <p className="mt-3 text-[13px] text-light-text-muted">
-        Before: people who signed up with this code before the challenge began. They aren’t included in the challenge numbers.
-        During: people who signed up with it from {from}, and how many have since started a course and earned a certificate.
-        Team numbers skip the ambassador checks (age, verified email, mobile number), so they aren’t comparable to the leaderboard.
-        They update every few minutes.
-      </p>
+      <TeamFunnel team={team} className="mt-3" />
     </div>
   );
 }
@@ -301,7 +289,7 @@ export default function MyStanding() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-light-surface p-4">
               <p className="text-[13px] text-light-text-muted">
-                {r.name} · {r.team ? 'certified during the challenge' : 'people skilled'}
+                {r.name} · {r.team ? 'joined during the challenge and completed a course' : 'people skilled'}
               </p>
               <p className="mt-1 text-[28px] font-extrabold text-primary">{formatNumber(r.peopleSkilled)}</p>
               {r.level && <p className="text-[13px] font-semibold text-light-text">{r.level}</p>}
