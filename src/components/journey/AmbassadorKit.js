@@ -19,8 +19,10 @@ const STAGES = {
   learning: { label: 'Learning', tone: 'bg-amber-dim text-light-text' },
   counted: { label: 'Skilled ✓', tone: 'bg-primary/10 text-primary' },
   not_counted: { label: 'Not counted', tone: 'bg-error/10 text-danger' },
-  // Team accounts only: certified during the challenge (not a challenge count).
-  certified: { label: 'Certified ✓', tone: 'bg-primary/10 text-primary' },
+  // Team accounts only (not challenge counts): completed a course, or started
+  // signing up through the code but never verified their email.
+  certified: { label: 'Completed ✓', tone: 'bg-primary/10 text-primary' },
+  unfinished: { label: 'Signup not finished', tone: 'bg-light-surface text-light-text-muted' },
 };
 
 function WhatsAppButton({ text, label = 'WhatsApp' }) {
@@ -63,7 +65,7 @@ export function Learners({ code, team = false }) {
       icon={Users}
       title="People you invited"
       subtitle={team
-        ? 'Everyone who signed up with your code since the challenge began. Help anyone still learning to earn their certificate.'
+        ? 'Everyone who joined through your code or link since the challenge began, including people who didn’t finish signing up. Help anyone still learning to finish their course.'
         : 'A person counts when they earn their certificate. Help anyone still learning to finish.'}
     >
       {error ? <p className="text-[13px] text-danger">{error}</p> : null}
@@ -96,7 +98,9 @@ export function Learners({ code, team = false }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-semibold text-light-text">{r.name}</span>
                   <span className="block truncate text-[12px] text-light-text-muted">
-                    {r.reason || (['counted', 'certified'].includes(r.stage) ? `Certified ${formatDate(r.countedAt)}` : `Joined ${formatDate(r.signedUpAt)}`)}
+                    {r.reason || (r.stage === 'counted' || (r.stage === 'certified' && r.countedAt)
+                      ? `${r.stage === 'certified' ? 'Completed' : 'Certified'} ${formatDate(r.countedAt)}`
+                      : `Joined ${formatDate(r.signedUpAt)}`)}
                   </span>
                 </span>
                 <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold', s.tone)}>{s.label}</span>

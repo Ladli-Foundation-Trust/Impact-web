@@ -14,6 +14,7 @@ import { CertificateCard, ChoosePath, ConsentCard } from '@/components/JourneyCa
 import ReelKit from '@/components/journey/ReelKit';
 import { AmbassadorBoardSection, FairPlay, Learners } from '@/components/journey/AmbassadorKit';
 import PosterStudio from '@/components/journey/PosterStudio';
+import TeamFunnel from '@/components/TeamFunnel';
 import Preferences from '@/components/journey/Preferences';
 import { HASHTAGS, campaignOf, inr, prizeLine, progressOf } from '@/lib/challenge';
 import { coursesUrl, inviteUrl, learningUrl } from '@/config/site';
@@ -149,9 +150,9 @@ function LevelPosters({ me }) {
 
 // Ladli Foundation team (staff) accounts, e.g. LFT codes: their code always
 // works but is not part of the prize race, so there are no challenge counts,
-// levels or rank. Show the same challenge-window numbers as "Find your
-// standing" on the leaderboard page (backend: me.team), the share link and
-// everyone who signed up with the code.
+// levels or rank. Show the same funnel as "Find your standing" on the
+// leaderboard page, which matches the admin dashboard (backend: me.team), the
+// share link and everyone who joined through the code during the challenge.
 function TeamImpact({ me }) {
   const { team } = me;
   const from = formatDate(team.from);
@@ -164,22 +165,26 @@ function TeamImpact({ me }) {
         </p>
         <p className="mt-2 text-[14px] text-light-text">
           This is a Ladli Foundation team code. Team codes aren’t part of the prize race, so they don’t get a rank, a level or rewards.
-          The numbers below show what your code achieved during the challenge ({from} to {to}).
+          The numbers below show everyone who joined through your code: before the challenge, during it ({from} to {to}), and in total.
         </p>
       </div>
 
       <ShareKit code={me.referralCode} firstName={me.firstName} />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat Icon={Clock} value={formatNumber(team.before.signedUp)} label={`Joined before ${from}`} sub="Not in the challenge numbers" />
-        <Stat Icon={Users} value={formatNumber(team.during.signedUp)} label="Joined during the challenge" />
-        <Stat Icon={HeartHandshake} value={formatNumber(team.during.enrolled)} label="Of those, enrolled" />
-        <Stat Icon={Trophy} value={formatNumber(team.during.certified)} label="Of those, certified" />
+      {team.allTime && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat Icon={Users} value={formatNumber(team.allTime.signups)} label="Signups, all time" sub={`${formatNumber(team.before.signups)} before ${from}`} />
+          <Stat Icon={Clock} value={formatNumber(team.during.signups)} label="Signups during the challenge" />
+          <Stat Icon={HeartHandshake} value={`${team.allTime.enrollmentRate}%`} label="Enrollment rate, all time" sub={`${formatNumber(team.allTime.enrolled)} enrolled`} />
+          <Stat Icon={Trophy} value={formatNumber(team.allTime.completed)} label="Completed a course, all time" sub={`${formatNumber(team.during.completed)} joined during the challenge`} />
+        </div>
+      )}
+
+      <div className="card p-5">
+        <p className="text-[16px] font-bold text-light-text">Your code, step by step</p>
+        <p className="mb-3 mt-0.5 text-[13px] text-light-text-muted">Same numbers an admin sees for your code in the admin dashboard.</p>
+        <TeamFunnel team={team} />
       </div>
-      <p className="text-[13px] text-light-text-muted">
-        Team numbers skip the ambassador checks (age, verified email, mobile number), so they aren’t comparable to the leaderboard.
-        They match “Find your standing” and update every few minutes.
-      </p>
 
       <Learners code={me.referralCode} team />
     </div>
