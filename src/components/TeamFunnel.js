@@ -13,12 +13,15 @@ const COLUMNS = [
   { key: 'completed', label: 'Completed' },
 ];
 
-function Cell({ row, col, strong }) {
+function cellText(row, col) {
   const value = row?.[col.key];
-  const text = col.rate ? (row?.signups ? `${value}%` : '—') : formatNumber(value);
+  return col.rate ? (row?.signups ? `${value}%` : '—') : formatNumber(value);
+}
+
+function Cell({ row, col, strong }) {
   return (
     <td className={`px-3 py-2.5 text-right tabular-nums ${strong ? 'font-bold text-light-text' : 'text-light-text'} ${col.key === 'completed' ? 'text-primary' : ''}`}>
-      {text}
+      {cellText(row, col)}
     </td>
   );
 }
@@ -36,7 +39,27 @@ export default function TeamFunnel({ team, className = '' }) {
 
   return (
     <div className={className}>
-      <div className="overflow-x-auto rounded-lg bg-white">
+      {/* Phones: one card per row, so nothing scrolls sideways. */}
+      <div className="space-y-2 md:hidden">
+        {rows.map((r) => (
+          <div key={r.key} className="rounded-lg border border-light-border bg-white p-3">
+            <p className={`text-[14px] text-light-text ${r.strong ? 'font-bold' : 'font-semibold'}`}>{r.label}</p>
+            <p className="text-[12px] text-light-text-muted">{r.sub}</p>
+            <dl className="mt-2 divide-y divide-light-border text-[13px]">
+              {COLUMNS.map((c) => (
+                <div key={c.key} className="flex items-baseline justify-between gap-3 py-1.5">
+                  <dt className="text-light-text-muted">{c.label}</dt>
+                  <dd className={`tabular-nums ${r.strong ? 'font-bold' : 'font-semibold'} ${c.key === 'completed' ? 'text-primary' : 'text-light-text'}`}>
+                    {cellText(r.data, c)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-lg bg-white md:block">
         <table className="w-full min-w-[620px] text-[13px]">
           <thead>
             <tr className="border-b border-light-border text-[11px] font-semibold uppercase tracking-wide text-light-text-muted">

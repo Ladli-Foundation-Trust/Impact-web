@@ -286,7 +286,7 @@ export default function MyStanding() {
           </p>
         )}
         {r?.found && (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-light-surface p-4">
               <p className="text-[13px] text-light-text-muted">
                 {r.name} · {r.team ? 'joined during the challenge and completed a course' : 'people skilled'}
