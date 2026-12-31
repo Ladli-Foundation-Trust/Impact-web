@@ -8,6 +8,15 @@ import { useAuth } from '@/components/AuthProvider';
 import { MAIN_SITE_URL } from '@/config/site';
 import { startSession } from '@/api/impact';
 
+// Error codes from the backend's Google callback.
+const GOOGLE_ERRORS = {
+  google_cancelled: 'Google sign-in was cancelled.',
+  email_disposable: 'Temporary or disposable email addresses are not allowed. Please use your personal, school or work email.',
+  email_undeliverable: "This email address can't receive emails. Please use another email.",
+  email_inbox_taken: 'This email inbox already has an account. Dots and anything after "+" don\'t make a new email address. Please log in with the email you used before.',
+  default: 'Google sign-in failed. Please try again.',
+};
+
 // Google sign-in lands here (the backend redirects to `${origin}/callback`).
 //   ?token=…              existing account → logged in
 //   ?registrationToken=…  new account → finish signup on the main site, which
@@ -25,7 +34,7 @@ function CallbackInner() {
     ran.current = true;
 
     if (params.get('error')) {
-      setError(params.get('error') === 'google_cancelled' ? 'Google sign-in was cancelled.' : 'Google sign-in failed. Please try again.');
+      setError(GOOGLE_ERRORS[params.get('error')] || GOOGLE_ERRORS.default);
       return;
     }
     if (params.get('registrationToken')) {

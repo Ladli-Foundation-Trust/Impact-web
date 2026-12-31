@@ -83,7 +83,9 @@ export default function InviteLanding({ code }) {
           {!loading && invite?.exists && !invite.active && (
             <p className="mx-auto mt-7 flex max-w-lg items-start gap-2 rounded-xl bg-white/10 px-4 py-3 text-left text-[14px] text-white">
               <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber" />
-              {teacher
+              {invite.reason === 'owner_email'
+                ? 'This referral isn’t valid because the person who shared it registered with a temporary or duplicate email. Ask them to change it to a valid email, or register without the code using your own valid email.'
+                : teacher
                 ? 'This class code isn’t active right now. You can still sign up and learn for free.'
                 : <>{invite.name}&apos;s code isn&apos;t active yet. It starts working once they finish their own course and become an Impact Ambassador. You can still sign up and learn for free.</>}
             </p>

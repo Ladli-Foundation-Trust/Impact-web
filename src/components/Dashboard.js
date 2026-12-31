@@ -458,7 +458,7 @@ export default function Dashboard() {
 
             <ConsentCard me={me} onUpdated={setMe} />
             <CertificateCard me={me} />
-            <ChoosePath me={me} closed={closed} onChosen={onChosen} />
+            <ChoosePath me={me} closed={closed} onChosen={onChosen} highlight={target.path} />
 
             {tracks.length > 1 && (
               <div className="inline-flex rounded-full bg-light-surface p-1" role="tablist" aria-label="Your tracks">

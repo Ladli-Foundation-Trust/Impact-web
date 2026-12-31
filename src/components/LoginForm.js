@@ -1,19 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { MAIN_SITE_URL, googleAuthUrl, registerUrl } from '@/config/site';
-
-// Only same-site paths, so ?next= can't bounce people to another site.
-const safeNext = (value) => (value && value.startsWith('/') && !value.startsWith('//') ? value : '/dashboard');
+import { safeNext, tryMainSiteLogin } from '@/lib/sso';
 
 export default function LoginForm() {
   const { login, isAuthed, ready } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get('next'));
+  // sso=0: skillforall.org already said they aren't logged in there.
+  const askMainSite = params.get('sso') !== '0';
+  const [showForm, setShowForm] = useState(!askMainSite);
+  const leaving = useRef(false);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,8 +24,15 @@ export default function LoginForm() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (ready && isAuthed) router.replace(next);
-  }, [ready, isAuthed, next, router]);
+    if (!ready || leaving.current) return;
+    if (isAuthed) {
+      router.replace(next);
+      return;
+    }
+    // Logged in on skillforall.org? Then no login form is needed here.
+    leaving.current = askMainSite && tryMainSiteLogin(next);
+    if (!leaving.current) setShowForm(true);
+  }, [ready, isAuthed, next, router, askMainSite]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -47,6 +56,14 @@ export default function LoginForm() {
     try { sessionStorage.setItem('impact.postLoginNext', next); } catch { /* optional */ }
     window.location.href = googleAuthUrl();
   };
+
+  if (!showForm) {
+    return (
+      <div role="status" className="flex items-center justify-center gap-2 py-24 text-light-text-muted">
+        <Loader2 size={20} className="animate-spin" /> Checking your Skillforall login…
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-md rounded-xl bg-white p-6 shadow-sm sm:p-8">
