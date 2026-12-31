@@ -98,7 +98,7 @@ export function ConsentCard({ me, onUpdated }) {
   };
 
   return (
-    <div id="consent" className="rounded-xl border-2 border-amber/60 bg-amber-dim p-5 md:p-6">
+    <div id="consent" className="!scroll-mt-28 rounded-xl border-2 border-amber/60 bg-amber-dim p-5 md:p-6">
       <p className="flex items-center gap-2 text-[16px] font-bold text-light-text">
         <ShieldCheck size={19} className="text-amber" /> A parent needs to give consent
       </p>
@@ -141,7 +141,8 @@ const PATH_ICON = { reel: Clapperboard, ambassador: Users };
 
 // P1/P2: the two cards. Choosing one fires B1/B2 or A1–A3 on the backend.
 // `locked`: not certified yet, so the cards are a preview.
-export function ChoosePath({ me, onChosen, closed, locked }) {
+// `highlight`: the track a message link asked for ('reel' | 'ambassador').
+export function ChoosePath({ me, onChosen, closed, locked, highlight }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const consentOk = me.consent?.ok !== false;
@@ -167,7 +168,8 @@ export function ChoosePath({ me, onChosen, closed, locked }) {
   };
 
   return (
-    <div id="choose">
+    // ! beats the global [id] offset in globals.css: clears the header + banner.
+    <div id="choose" className="!scroll-mt-28">
       <p className="text-[18px] font-bold text-light-text">{none ? 'Choose your path' : 'Your paths'}</p>
       <p className="mt-0.5 text-[14px] text-light-text-muted">Your certificate unlocks two ways to win. You can do both.</p>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -175,7 +177,7 @@ export function ChoosePath({ me, onChosen, closed, locked }) {
           const Icon = PATH_ICON[p.key];
           const isOn = Boolean(chosen[p.key]);
           return (
-            <div key={p.key} className={cn('card flex flex-col p-5', isOn && 'border-primary/40')}>
+            <div key={p.key} className={cn('card flex flex-col p-5', isOn && 'border-primary/40', !isOn && !locked && highlight === p.key && 'ring-2 ring-primary')}>
               <div className="flex items-start gap-3">
                 <span className={cn('inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', isOn ? 'bg-primary text-white' : 'bg-primary/10 text-primary')}>
                   <Icon size={21} />

@@ -132,6 +132,8 @@ export const adminDownloadCsv = async (path, filename) => {
 // Teacher sign-up now happens on the main site (unified signup).
 export const login = (email, password) =>
   apiClient.post('/auth/login', { email, password }).then((r) => r.data);
+// Swaps the one-time code from skillforall.org for a login here (app/sso).
+export const redeemHandoff = (code) => apiClient.post('/auth/handoff/redeem', { code }).then((r) => r.data);
 export const logout = () => apiClient.post('/auth/logout').then((r) => r.data);
 export const fetchMe = () => apiClient.get('/auth/me').then((r) => r.data?.data?.user);
 // After Google sign-in: put the refresh cookie on this site (see backend

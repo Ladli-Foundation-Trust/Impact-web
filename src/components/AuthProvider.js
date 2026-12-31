@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { setAuthToken, setTokenRefreshHandler, setUnauthorizedHandler } from '@/api/client';
 import * as api from '@/api/impact';
+import { setSignedOut } from '@/lib/sso';
 
 // Access token in localStorage (same as LmsWeb), refresh token in an HttpOnly
 // cookie set through the /api proxy.
@@ -48,6 +49,7 @@ export function AuthProvider({ children }) {
   const acceptToken = useCallback(async (token) => {
     setAuthToken(token);
     writeToken(token);
+    setSignedOut(false);
     const u = await api.fetchMe();
     setUser(u);
     return u;
@@ -60,6 +62,7 @@ export function AuthProvider({ children }) {
   }, [acceptToken]);
 
   const logout = useCallback(async () => {
+    setSignedOut(true);
     try { await api.logout(); } catch { /* already logged out server-side */ }
     clear();
   }, [clear]);
